@@ -1,1 +1,1 @@
-{"name":"Hobidaş Pusula V5","short_name":"Hobidaş","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#071722","theme_color":"#081b28","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name": "Hobidaş Pusula V5.1", "short_name": "Hobidaş", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#071722", "theme_color": "#081b28", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}

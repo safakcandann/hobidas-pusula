@@ -550,6 +550,7 @@
                     maxZoom: 18, attribution: 'Imagery &copy; Esri'
                 }).addTo(mapInstance);
             }
+            if (coastlineVectorGroup) { if(styleKey === 'RADAR'){ if(!mapInstance.hasLayer(coastlineVectorGroup)) coastlineVectorGroup.addTo(mapInstance); } else if(mapInstance.hasLayer(coastlineVectorGroup)) mapInstance.removeLayer(coastlineVectorGroup); }
             // 'RADAR' seçildiğinde dış karo yüklenmez; yerleşik parlak vektör deniz radarı tam netlikle görünür
             refreshMapSize();
         }
