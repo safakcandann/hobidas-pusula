@@ -172,7 +172,11 @@
                 sheltered: 'Yıldız & Poyraz',
                 desc: 'Durgun ve berrak suyunda LRF ile ince takım istavrit, eşkina, mırmır ve ispari/karagöz avları dört mevsim keyifli sonuç verir.',
                 speciesBonus: { istavrit: 16, eskina: 16, mirmir: 17, iskorpit: 15, levrek: 13, cinekop: 11 }
-            }
+            },
+{"id": "kumburgaz", "name": "Kumburgaz Sahili", "region": "AVRUPA", "regionLabel": "Avrupa (Marmara)", "lat": 41.03, "lon": 28.4528, "bottom": "Kumsal; derinlik doğrulanmadı", "current": "Yerel akıntı ölçülmedi", "currentLevel": 1, "sheltered": "Kuzeyli rüzgârlar (yaklaşık)", "desc": "Kıyıdan LRF ve surf için keşif noktası. İstavrit, levrek ve mırmır olası hedefler; plaj yasaklarını ve dalgayı kontrol et.", "speciesBonus": {}},
+{"id": "terkos", "name": "Terkos (Durusu) Gölü", "region": "TATLI", "regionLabel": "Tatlı su • izin kontrolü gerekli", "lat": 41.32, "lon": 28.65, "bottom": "Kıyı ve dip yapısı doğrulanmadı", "current": "Akıntı ölçülmedi", "currentLevel": 1, "sheltered": "Doğrulanmadı", "desc": "Yaklaşık göl konumu; av izni, erişim ve tür varlığı doğrulanmadı. Yetkili kurumdan kontrol etmeden avlanma.", "speciesBonus": {}, "fresh": true},
+{"id": "sazlibosna", "name": "Sazlıbosna Baraj Gölü", "region": "TATLI", "regionLabel": "Tatlı su • izin kontrolü gerekli", "lat": 41.12, "lon": 28.7, "bottom": "Kıyı ve dip yapısı doğrulanmadı", "current": "Akıntı ölçülmedi", "currentLevel": 1, "sheltered": "Doğrulanmadı", "desc": "Yaklaşık göl konumu; av izni, erişim ve tür varlığı doğrulanmadı. Yetkili kurumdan kontrol etmeden avlanma.", "speciesBonus": {}, "fresh": true},
+{"id": "omerli", "name": "Ömerli Baraj Gölü", "region": "TATLI", "regionLabel": "Tatlı su • izin kontrolü gerekli", "lat": 41.08, "lon": 29.36, "bottom": "Kıyı ve dip yapısı doğrulanmadı", "current": "Akıntı ölçülmedi", "currentLevel": 1, "sheltered": "Doğrulanmadı", "desc": "Yaklaşık göl konumu; av izni, erişim ve tür varlığı doğrulanmadı. Yetkili kurumdan kontrol etmeden avlanma.", "speciesBonus": {}, "fresh": true}
         ];
 
         const QUICK_DISTRICTS = [
@@ -1077,6 +1081,7 @@
 
         function renderTackleBox(spot, wx, period) {
             const box = document.getElementById('tackleRecommendationBox');
+            if(spot.fresh){box.innerHTML='<div class="sea-subcard rounded-xl p-3">Tatlı su keşif noktası. Av izni ve türler doğrulanmadı. İzinli alanlarda hedefe göre sazan için yemli dip, tatlı su levreği için hafif spin/LRF, turna için uygun dayanıklı lider değerlendirilebilir.</div>';return;}
             const windy = wx.windSpeed >= 18;
             let cards = [];
 
