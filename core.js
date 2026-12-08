@@ -986,6 +986,7 @@
             document.getElementById('selectedDistanceTag').innerHTML = `<i class="fa-solid fa-route mr-1"></i>${distKm.toFixed(1)} km`;
             document.getElementById('selectedSpotTitle').textContent = s.name;
             document.getElementById('selectedSpotDesc').textContent = s.desc;
+            window.renderShoreNotes?.(s);
             document.getElementById('spotBottomType').textContent = s.bottom;
             document.getElementById('spotCurrentLevel').textContent = s.current;
             document.getElementById('spotShelteredWind').textContent = s.sheltered;
@@ -1294,7 +1295,7 @@
                 wrapper.classList.remove('hidden');
                 document.getElementById('toggleFormIcon').className = 'fa-solid fa-chevron-up';
                 document.getElementById('toggleFormText').textContent = 'Formu Kapat';
-                if (!document.getElementById('entryId').value && !document.getElementById('entryDateTime').value) {
+                if (!document.getElementById('entryId').value ) {
                     setDefaultDateTimeNow();
                 }
             } else {
@@ -1306,10 +1307,9 @@
         }
 
         function setDefaultDateTimeNow() {
-            const now = new Date();
-            const offsetMs = now.getTimezoneOffset() * 60000;
-            const localISOTime = new Date(now - offsetMs).toISOString().slice(0, 16);
+            const localISOTime = new Date(Date.now()+3*3600000).toISOString().slice(0,16);
             document.getElementById('entryDateTime').value = localISOTime;
+            document.getElementById('entryDateTime').max=localISOTime.slice(0,10)+'T23:59';
         }
 
         function resetJournalForm() {
@@ -1324,17 +1324,19 @@
 
         // Seçili Mera ve Anlık Open-Meteo Havasını Form Kutularına Tek Tıkla Doldur
         function autofillFormFromActiveSpot() {
-            setDefaultDateTimeNow();
             const spot = state.selectedSpot || SPOTS_DB[0];
             const wx = state.activeWeather;
-            const sky = decodeWeatherCode(wx.weatherCode);
+
 
             document.getElementById('entrySpot').value = spot.name;
             const discMap = { LRF: 'LRF', SPIN: 'Spin', SURF: 'Surf' };
             document.getElementById('entryDiscipline').value = discMap[state.discipline] || 'LRF';
 
-            const weatherSummary = `${wx.temp}°C (His: ${wx.apparent}°C), ${wx.windName} ${wx.windSpeed} km/sa, ${wx.pressure} hPa, ${sky.text}`;
-            document.getElementById('entryWeather').value = weatherSummary;
+            const weatherField = document.getElementById('entryWeather');
+            if(wx && document.getElementById('entryDateTime').value.slice(0,10)===localNow().slice(0,10)){
+                weatherField.value = `${wx.temp}°C, ${wx.windName} ${wx.windSpeed} km/sa, ${wx.pressure} hPa, ${decodeWeatherCode(wx.weatherCode).text}`;
+                weatherField.dataset.auto = weatherField.value;
+            }
 
             if (!document.getElementById('entryLure').value) {
                 const period = getActiveTimePeriod();
@@ -1345,7 +1347,7 @@
                 }
             }
 
-            showToast(`${spot.name} ve anlık hava/basınç bilgileri forma aktarıldı!`, 'fa-bolt text-amber-300');
+            showToast(`${spot.name} için form dolduruldu.`, 'fa-bolt text-amber-300');
         }
 
         function setLureChip(text) {

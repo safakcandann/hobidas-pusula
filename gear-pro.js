@@ -16,7 +16,100 @@ const shoreAccessories = [
  ['Kamış bandı','Taşırken kamış parçalarını bir arada tutar.'],
  ['Atık misina kutusu','Kesilen ipleri kıyıda bırakmadan toplamak için.']
 ];
-const hp56list=[...shoreAccessories.map(([model,spec])=>({category:"accessory",brand:"",model,spec})),...HP_OM_CATALOG,...HP_CATALOG.map(x=>{const t=hp56norm([x.model,x.spec].join(' '));let category=hp56cat(x);if(x.type==='line'&&/braid|orgu|[48] kat/.test(t))category='braid';if(x.type==='lure'){if(/silikon|soft plastic/.test(t))category='silicone';else if(/metal jig|micro jig/.test(t))category='microjig';else if(/minnow/.test(t))category='minnow';}return {...x,category};})];
+const shopProducts=[
+ {
+  "brand": "Okuma",
+  "model": "Ceymar FD CXT-10",
+  "category": "reel",
+  "spec": "CXT-10",
+  "source": "https://www.cengizbalikcilik.com.tr/urun/okuma-ceymar-fd-cxt-10-olta-makinesi"
+ },
+ {
+  "brand": "Caperlan",
+  "model": "Natori SHD 75 / GRB 80 RTC",
+  "category": "rig",
+  "spec": "3,5 g · 7,5 / 8 cm",
+  "source": "https://www.decathlon.com.tr/p/silikon-sahte-balik-seti-balikcilik-3-5-g-7-5-8-cm-natori-shd-75-grb-80-rtc/338829/c4c263c27m8737472",
+  "max": 3.5
+ },
+ {
+  "brand": "Eurofish",
+  "model": "Aluminum Pense",
+  "category": "accessory",
+  "spec": "Balıkçı pensesi",
+  "source": "https://www.spotbalik.com.tr/urun/eurofish-aluminum-pense"
+ },
+ {
+  "brand": "Okuma",
+  "model": "Long Nose 7",
+  "category": "accessory",
+  "spec": "Uzun burunlu pense",
+  "source": "https://www.spotbalik.com.tr/urun/okuma-long-nose-7-pense"
+ },
+ {
+  "brand": "Fujin",
+  "model": "Jig-X Trio 5 g",
+  "category": "microjig",
+  "spec": "5 g · Üçlü set",
+  "source": "https://www.oltasepeti.com.tr/fujin-jig-x-trio-3lu-micro-jig-5gr",
+  "max": 5
+ },
+ {
+  "brand": "Xesta",
+  "model": "Micro Bee RGDZL",
+  "category": "microjig",
+  "spec": "5 g",
+  "source": "https://www.oltasepeti.com.tr/xesta-micro-bee-jig-yem-5g-rgdzl",
+  "max": 5
+ },
+ {
+  "brand": "Anchor",
+  "model": "Special LRF 2,5 g",
+  "category": "jighead",
+  "spec": "2,5 g",
+  "source": "https://www.oltamuhendisi.com/urun/anchor-special-lrf-jighead-2-5-gr",
+  "max": 2.5
+ },
+ {
+  "brand": "Fujin",
+  "model": "Power Shockhead #8",
+  "category": "jighead",
+  "spec": "2,5 g · Mafsallı · #8",
+  "source": "https://www.oltamuhendisi.com/urun/fujin-power-shockhead-8-hareketli-mafsalli-jighead-2-5-gr",
+  "max": 2.5
+ },
+ {
+  "brand": "Remixon",
+  "model": "LND-15",
+  "category": "accessory",
+  "spec": "Katlanır kepçe · Teleskopik sap",
+  "source": "https://www.oltamuhendisi.com/urun/remixon-lnd-15-misina-torlu-kepce"
+ },
+ {
+  "brand": "Fujin",
+  "model": "Baby FRY 2,7 cm",
+  "category": "silicone",
+  "spec": "2.7 cm · LRF silikon",
+  "source": "https://www.avmarketi.com/urun/fujin-baby-fry-2-7cm-lrf-silikon-yem"
+ },
+ {
+  "brand": "Fujin",
+  "model": "UFO Micro Jig 3 g",
+  "category": "microjig",
+  "spec": "3 g",
+  "source": "https://www.avmarketi.com/urun/fujin-ufo-micro-jig-3gr",
+  "max": 3
+ },
+ {
+  "brand": "Fujin",
+  "model": "Shrimper 75",
+  "category": "rig",
+  "spec": "75 mm · 8,5 g",
+  "source": "https://www.avmarketi.com/urun/fujin-shrimper-75mm-8-5gr-silikon-karides",
+  "max": 8.5
+ }
+];
+const hp56list=[...shopProducts,...shoreAccessories.map(([model,spec])=>({category:"accessory",brand:"",model,spec})),...HP_OM_CATALOG.filter(p=>!shopProducts.some(s=>s.source===p.source)),...HP_CATALOG.map(x=>{const t=hp56norm([x.model,x.spec].join(' '));let category=hp56cat(x);if(x.type==='line'&&/braid|orgu|[48] kat/.test(t))category='braid';if(x.type==='lure'){if(/silikon|soft plastic/.test(t))category='silicone';else if(/metal jig|micro jig/.test(t))category='microjig';else if(/minnow/.test(t))category='minnow';}return {...x,category};})];
 let hp56edit=-1,hp56filter='all',hp56brand='',hp56selected=null;
 const hp56field=(id,label,placeholder='',type='text')=>`<label for="${id}">${label}</label><input id="${id}" type="${type}" ${type==='number'?'min="0" step="any"':'maxlength="150"'} placeholder="${esc(placeholder)}">`;
 const hp56schema={rod:[['length','Boy (cm)','','number'],['action','Aksiyon','Fast / Regular'],['power','Güç','UL / L / ML'],['sections','Parça sayısı','','number']],reel:[['size','Makine boyu','1000 / 2500'],['ratio','Devir oranı','5.2:1'],['drag','Kaloma (kg)','','number'],['capacity','Misina kapasitesi','PE / m']],braid:[['pe','PE numarası','0.4'],['diameter','Çap (mm)','','number'],['strands','Kat sayısı','','number'],['strength','Çeker (lb)','','number'],['meters','Uzunluk (m)','','number']],leader:[['diameter','Çap (mm)','','number'],['strength','Çeker (lb)','','number'],['meters','Uzunluk (m)','','number'],['material','Malzeme','%100 FC']],mono:[['diameter','Çap (mm)','','number'],['strength','Çeker (lb)','','number'],['meters','Uzunluk (m)','','number'],['material','Malzeme','Naylon / ester']],jighead:[['weight','Jighead ağırlığı (g)','','number'],['hook','İğne numarası','#8 / #6'],['shape','Kafa şekli','Yuvarlak / dart / mafsallı']],silicone:[['length','Boy (cm)','','number'],['weight','Silikonun kendi ağırlığı (g)','','number'],['shape','Gövde tipi','Worm / shad / karides'],['scent','Koku / UV / glow','Kokulu / UV']],snap:[['size','Boy / numara','00 / 0 / 1'],['strength','Çeker (lb)','','number']],hook:[['size','İğne numarası','#8'],['shape','İğne tipi','Single / treble / assist']],ring:[['size','Boy / numara',''],['strength','Çeker (lb)','','number']],weight:[['weight','Ağırlık (g)','','number']],rig:[['components','Bileşenler','Jighead + silikon'],['length','Boy (cm)','','number']],accessory:[['detail','Özellik','']],other:[['detail','Özellik','']]};
