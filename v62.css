@@ -6,3 +6,5 @@
 .hp62-choice details button{width:100%;padding-left:20px}
 .hp62-check input:checked+span{text-decoration:line-through;opacity:.7}
 #hpPlanPeriod{display:block;width:100%;margin:6px 0 12px}
+
+.hp-shop-pin{display:grid;place-items:center;border:2px solid white;border-radius:8px;background:#88401f;color:white;font:bold 19px system-ui;box-shadow:0 1px 4px #0006}

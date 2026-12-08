@@ -436,6 +436,7 @@
             });
 
             // Her zaman altta hazır duran Vektör Kıyı & Deniz Radarı (karolar yavaşsa veya engelliyse bile harita anında görünür)
+            addFishingShops(mapInstance);
             coastlineVectorGroup = L.layerGroup().addTo(mapInstance);
             drawLeafletVectorCoastline();
 
