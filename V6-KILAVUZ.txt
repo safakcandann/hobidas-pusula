@@ -1,0 +1,16 @@
+HOBİDAŞ PUSULA 6.0.0 — 8 Aralık 2026
+Kurulum: ZIP içeriğini mevcut GitHub deposunun main köküne çıkarıp yükleyin. Supabase değişikliği gerekmiyor. Uygulamayı silmeyin; önceki yerel kayıtlar korunur.
+40 teknik/saha dersi (10 kaynak animasyonlu düğüm, 30 diğer rehber), 34 tür kartı, 48 günlük ipucu. 52 toplam nokta, 36 yeni yaklaşık keşif bölgesi. Yeni noktalar teyit edilmiş av yerleri değildir. Deniz modeli tatlı suda kullanılmaz.
+Çizimler özgün SVG tür şemalarıdır; gerçekçi bilimsel tanı çizimi ya da fotoğraf değildir. Wikimedia Commons arama bağlantılarıyla gerçek görüntüleri karşılaştırın. Canlı video oynatımı, harita karoları ve API çağrıları ağ erişimi olmadığı için test edilmedi.
+KAYNAKLAR
+https://www.animatedknots.com/fishing-knots
+https://tembrica.com/tr/fishing-knots
+https://www.netknots.com/fishing_knots
+https://www.takemefishing.org/how-to-fish/fishing-with-lures/
+https://www.takemefishing.org/how-to-fish/fishing-with-lures/how-to-jig/
+https://www.takemefishing.org/how-to-fish/fishing-with-lures/cast-and-retrieve-fishing/
+https://openaccess.marmara.edu.tr/entities/publication/429f14c3-6034-45bb-b235-ec8f337166dc
+https://byl-fen.marmara.edu.tr/en/books/turkiye-denizlerinde-yasayan-baliklar-200-tur
+https://sehirhafizasi.sakarya.edu.tr/tr/icerik/30358/163922/balikcilik-faaliyetleri
+https://www.tarimorman.gov.tr/konular/su-urunleri/su-urunleri-avciligi
+Türlerin her noktada varlığı veya av izni doğrulanmamıştır. Güncel resmi tebliğ ve değişikliklerini kontrol edin.
