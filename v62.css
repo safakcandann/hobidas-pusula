@@ -51,3 +51,24 @@ body :is(.sea-card,.v4card) [class*="text-amber-"]{color:#755322!important}
 .hp54-sheet button,.hp62-sheet button{color:var(--ink)}.hp54-option{border-color:var(--line)!important}
 .menu-section{font:bold 12px system-ui!important;letter-spacing:.06em;color:#586849;margin:18px 0 4px;padding-bottom:4px;border-bottom:1px solid #cbcbb8}
 .shore-photo{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin:8px 0}
+
+/* Light surfaces used by the field guide, map and photo picker. */
+.shore-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
+.shore-heading small{color:#516456;font-size:12px}
+.shore-heading h2{margin:3px 0 0;font:600 clamp(20px,4vw,28px)/1.18 Georgia,serif;overflow-wrap:anywhere}
+.shore-heading>span{font-size:12px;color:#495c50;text-align:right}
+.hp57-steps li p,.hp56-check,.hp56-check b,.hp57-meta span{color:#2b4437}
+.hp57-steps li{border-color:var(--line)}
+.hp56-check{background:#f4eedf;border-left-color:#94713a}
+.hp57-links a,.hp57-meta span{color:#524525;background:#f6f1e5;border-color:#baab8b}
+.hp61-ai-input{background:#eff1e7;border-color:#819282;color:var(--ink);grid-template-columns:minmax(0,1fr)}
+.hp61-ai-input i{color:#506b51}.hp61-ai-input label{min-width:0}
+body .hp61-ai-input input[type=file]{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:6px;font-size:14px}
+.hp61-ai-input input::file-selector-button{background:#e3e9dc;color:#243f32;border:1px solid #aebbac;border-radius:5px;padding:6px}
+body #gpsBtn,body #hp53gpsbtn{background:#dce6d9!important;color:#1c432f!important;border-color:#a9bbaa!important;box-shadow:none}
+body #quickSaveToJournalBtn{background:#eee7d6;color:#503e22;border-color:#c5b99e}
+body #spotSearchInput::placeholder,body #journalSearchInput::placeholder{color:#5b685d!important;opacity:1}
+body #mapModeBadge,body #selectedRegionTag,body #spotListContainer .bg-cyan-500\/20{background:#e6ebdf!important;border-color:#aab9a6!important}
+body :is(.sea-card,.sea-subcard) button.bg-cyan-400{background:#d5e2d2!important;color:#1d4031!important;box-shadow:inset 0 0 0 1px #91a68e}
+body .hp6-regional{background:#f0f1e8;color:#374c40;border-color:var(--line)}
+body .hp6-regional button{background:#e3e9dc;color:#234633;border:1px solid #acbaaa}

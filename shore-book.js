@@ -28,7 +28,7 @@ window.renderShoreNotes = function(s) {
     if(section.dataset.signature===signature)return;
     section.dataset.signature=signature;
     const safe=escapeHtml;
-    section.innerHTML=`<div class="shore-last"><h3>Bu merada son avım</h3><p>${safe(summary||'Bu kıyıdaki ilk avını günlüğe kaydettiğinde burada göreceksin.')}</p>${trip?.lure?'<button class="v4btn" id="reuseShore">Aynı takımla planla</button>':''}</div>
+    section.innerHTML=`<div class="shore-last"><h3>Son avım</h3><p>${safe(summary||'Bu merada henüz av kaydın yok.')}</p>${trip?.lure?'<button class="v4btn" id="reuseShore">Aynı takımla planla</button>':''}</div>
     <details class="shore-info"><summary>Kıyı bilgileri</summary>
     ${typeof note.photo==='string' && note.photo.startsWith('data:image/jpeg;base64,')?'<img class="shore-photo" alt="Kendi kıyı fotoğrafım" src="'+safe(note.photo)+'">':''}
     <p><b>Zemin</b> · ${safe(note.bottom||s.bottom||'Henüz kaydedilmedi')}</p>

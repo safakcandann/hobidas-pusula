@@ -812,7 +812,7 @@
                                 ${idx === 0 ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">En Yakın</span>' : ''}
                                 <span class="text-xs sm:text-sm font-bold text-white truncate">${spot.name}</span>
                             </div>
-                            <div class="text-[11px] text-cyan-200/70 mt-0.5 truncate">${spot.discovery?'KEŞİF · ':''}${spot.bottom} • Mera akıntı notu: ${spot.current}</div>
+                            <div class="text-[11px] text-cyan-200/70 mt-0.5 truncate">${spot.discovery?'KEŞİF · ':''}${escapeHtml(spot.bottom || '')}</div>
                         </div>
                         <div class="text-right shrink-0">
                             <div class="text-xs font-extrabold text-amber-300">${spot.distanceKm.toFixed(1)} km</div>
@@ -985,6 +985,8 @@
             document.getElementById('selectedRegionTag').textContent = s.regionLabel;
             document.getElementById('selectedDistanceTag').innerHTML = `<i class="fa-solid fa-route mr-1"></i>${distKm.toFixed(1)} km`;
             document.getElementById('selectedSpotTitle').textContent = s.name;
+            document.getElementById('shoreHeadingName').textContent = s.name;
+            document.getElementById('shoreHeadingArea').textContent = s.regionLabel || '';
             document.getElementById('selectedSpotDesc').textContent = s.desc;
             window.renderShoreNotes?.(s);
             document.getElementById('spotBottomType').textContent = s.bottom;
