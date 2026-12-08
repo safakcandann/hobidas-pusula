@@ -7,6 +7,10 @@ const actions=[['FORECAST','fa-cloud-sun','7 günlük tahmin','Av zamanını pla
 const icon=i=>`<i class="fa-solid ${i}" aria-hidden="true"></i>`;
 const menuButton=el('hp54menu');const head=menuButton.parentElement;const slot=document.createElement('div');slot.id='hp54profileSlot';head.append(slot);
 const menu=document.createElement('div');menu.className='hp54-overlay';menu.hidden=true;menu.innerHTML=`<section class="hp54-sheet" role="dialog" aria-modal="true" aria-labelledby="hp54MenuTitle"><div class="hp54-row"><h2 id="hp54MenuTitle">Diğer araçlar</h2><button type="button" class="hp54-close" aria-label="Kapat">×</button></div>${actions.map(([p,i,t,d])=>`<button type="button" class="hp54-option" data-go="${p}">${icon(i)}<span><b>${t}</b><small>${d}</small></span><span>›</span></button>`).join('')}<label class="hp54-motion"><input type="checkbox" id="hp53motion"> Deniz animasyonlarını azalt</label></section>`;document.body.append(menu);
+const gameEntry=menu.querySelector('[data-go="GAME"]');
+for(const event of ['contextmenu','selectstart','dragstart']){
+ gameEntry.addEventListener(event,e=>e.preventDefault());
+}
 function closeMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false')}
 menuButton.onclick=()=>{menu.hidden=false;menuButton.setAttribute('aria-expanded','true');menu.querySelector('.hp54-close').focus()};menu.querySelector('.hp54-close').onclick=()=>{closeMenu();menuButton.focus()};menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();const b=e.target.closest('[data-go]');if(b){closeMenu();open(b.dataset.go)}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();menuButton.focus()}});
 let pendingPost=false, adviceSpecies='', lastFeed=0, feedSeq=0;

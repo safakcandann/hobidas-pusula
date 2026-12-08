@@ -8,3 +8,5 @@
 #hpPlanPeriod{display:block;width:100%;margin:6px 0 12px}
 
 .hp-shop-pin{display:grid;place-items:center;border:2px solid white;border-radius:8px;background:#88401f;color:white;font:bold 19px system-ui;box-shadow:0 1px 4px #0006}
+
+.hp54-option[data-go="GAME"],.hp54-option[data-go="GAME"] *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}

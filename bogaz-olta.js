@@ -5,6 +5,27 @@ let w,h,focal,horizon,player=0,yaw=0,phase='ready',age=0,clock=0,wait=0;
 let caught=0,range=0,tension=0,targetX=0,targetZ=20,holding=false,last=0;
 const directions=new Set();
 let drag=null;
+const game=document.querySelector('main');
+for(const event of ['contextmenu','selectstart','dragstart']){
+ game.addEventListener(event,e=>e.preventDefault());
+}
+const species=['istavrit','levrek','cinekop','zargana'].map(id=>{
+ const row=HP6_FISH.find(f=>f[0]===id);
+ const template=document.createElement('template');
+ template.innerHTML=HP6Art.fish(id);
+ const svg=template.content.firstElementChild;
+ for(const child of [...svg.children]){
+  if(!['defs','g'].includes(child.localName))child.remove();
+ }
+ svg.setAttribute('viewBox','0 42 340 130');
+ svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ const name=row[1].split(' (')[0];
+ svg.setAttribute('aria-label',name);
+ const sprite=new Image();
+ sprite.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+ return {name,svg,sprite};
+});
+let hooked=species[0];
 function resize(){
  const scale=Math.min(devicePixelRatio||1,2);
  w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
@@ -48,19 +69,35 @@ function draw(){
  if(!['ready','done'].includes(phase)){
   const fly=phase==='cast'?Math.min(1,age/.6):1;
   const p=point(player+(targetX-player)*fly,Math.sin(fly*Math.PI)*4+.1*Math.sin(clock*5),4+(targetZ-4)*fly);
+  if(phase==='fight'){
+   const size=Math.min(w*.35,focal*1.7/Math.max(4,targetZ));
+   ctx.save();ctx.translate(p[0],p[1]+size*.09);ctx.rotate(.18*Math.sin(clock*7));
+   ctx.globalAlpha=.85-.35*Math.min(1,range);
+   if(hooked.sprite.naturalWidth)ctx.drawImage(hooked.sprite,-size*.12,-size*.18,size,size*.38);
+   ctx.restore();
+   ctx.strokeStyle='#e0f3e29c';ctx.lineWidth=1.4;ctx.beginPath();
+   ctx.ellipse(p[0],p[1]+3,size*(.34+.08*Math.sin(clock*6)),size*.075,0,0,2*Math.PI);ctx.stroke();
+  }
   path([tip,[(tip[0]+p[0])/2,(tip[1]+p[1])/2+8],p],'#f6f3d9bc',1.3);dot(...p,4,'#ff805a');
  }
 }
 function state(name,text,label){phase=name;age=0;el('message').textContent=text;action.textContent=label;el('meter').hidden=name!=='fight'}
 function cast(){
+ el('landed').hidden=true;
+ el('landed').classList.remove('show');
+ hooked=species[Math.floor(Math.random()*species.length)];
  const dist=16+Math.random()*13;targetX=player+Math.sin(yaw)*dist;targetZ=Math.cos(yaw)*dist;wait=1.6+Math.random()*2;
  state('cast','Şamandırayı izle.','Geri çek');
 }
 function finish(success){
  holding=false;
- if(success){caught++;el('count').textContent=caught+' balık'}
- const species=['İstavrit','Levrek','Lüfer','Zargana'];
- state('done',success?species[Math.floor(Math.random()*species.length)]+' yakaladın!':'Balık kaçtı. Yeni bir atış dene.','Yeniden at');
+ if(success){
+  caught++;el('count').textContent=caught+' balık';
+  const display=el('landed');
+  display.replaceChildren(hooked.svg.cloneNode(true));
+  display.hidden=false;display.classList.add('show');
+ }
+ state('done',success?hooked.name+' yakaladın!':'Balık kaçtı. Yeni bir atış dene.','Yeniden at');
 }
 function press(){
  if(phase==='ready'||phase==='done')cast();
