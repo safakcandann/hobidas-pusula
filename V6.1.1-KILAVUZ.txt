@@ -1,0 +1,1 @@
+V6.1.1: Alt menü Ana Sayfa / Meralar / Balığı Tanı / Çantam / Topluluk. Orta buton mevcut hpFishAI diyaloğunu açar. Supabase değişikliği gerekmez. Tüm dosyaları GitHub kök dizinine yükleyin.

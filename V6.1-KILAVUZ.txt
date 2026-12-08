@@ -1,0 +1,1 @@
+V6.1: GitHub köküne tüm dosyaları yükle. Gemini anahtarı yalnız Supabase Secrets GEMINI_API_KEY. hp-fish-ai fonksiyonu ve üye kotası Supabase üzerinde kuruldu. Ücretsiz kota ve iPhone canlı analiz testi yapılmalı. Fotoğraf tür tespiti tahminidir.
