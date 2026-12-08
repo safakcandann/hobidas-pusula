@@ -767,12 +767,12 @@
 
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    btn.innerHTML = '<span>📍 GPS Konumumu Bul</span>';
+                    btn.innerHTML = '<span>GPS Konumumu Bul</span>';
                     updateUserCoordinates(pos.coords.latitude, pos.coords.longitude, 'GPS Canlı Konumunuz', true);
                     showToast('Konumunuz güncellendi, en yakın mera seçildi!', 'fa-location-crosshairs text-emerald-300');
                 },
                 () => {
-                    btn.innerHTML = '<span>📍 GPS Konumumu Bul</span>';
+                    btn.innerHTML = '<span>GPS Konumumu Bul</span>';
                     showToast('Konum izni alınamadı. Hızlı semt çiplerinden veya haritadan konum seçebilirsiniz.', 'fa-circle-info text-amber-300');
                 },
                 { enableHighAccuracy: true, timeout: 8000 }

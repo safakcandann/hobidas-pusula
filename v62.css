@@ -75,3 +75,25 @@ body .hp6-regional button{background:#e3e9dc;color:#234633;border:1px solid #acb
 
 #hp55search::placeholder{color:#526657;opacity:1}
 #meraMap .leaflet-popup-content a,#meraMap .leaflet-popup-close-button{color:var(--pine)}
+
+/* Text and background pairs for the light field journal. */
+:root{--inset:#edf0e6;--selected:#d9e6d6;--secondary-ink:#485d50;--warning-ink:#714e22;--error-ink:#853728}
+.v4day,.hp61-conditions>div,.hp6-guide-card,.hp53-tile,body .hp5head{
+  background:var(--sheet);color:var(--ink);border:1px solid var(--line)
+}
+.v4day.v4badge{background:var(--selected)!important;color:var(--ink)!important;border-color:#879e86!important;box-shadow:inset 0 -3px var(--pine)}
+.v4day b,.hp61-conditions b,.hp6-guide-card b,.hp5metric,.hp61-species b{color:var(--pine)}
+.hp61-conditions>div{background:var(--inset)}
+.hp61-conditions small,.hp6-guide-card small,.hp6-guide-card p,.hpGearOption small,
+.v4hero p,.v4muted,.v4card label,.hp5metric small,.hp5head small,
+.hp53-tile small,.hp62-fishcount,.hp62-choice span,.hp-profile-status,.hp-profile-launch{color:var(--secondary-ink)}
+.hp6-guide-controls :is(input,select),#hpPost :is(input:not([type=checkbox]),select,textarea){background:var(--sheet);color:var(--ink);border-color:#a6b6a6;color-scheme:light}
+:is(.hp6-guide-controls,.v4card,.hp-profile-panel,#hpPost,.hp62-sheet) :is(input,textarea)::placeholder{color:var(--secondary-ink);opacity:1}
+body .hp6-source,#hp56source a,.hp6-first-tip,.v4warn,#hpPost .hp61-extra summary,.hp62-choice i{color:var(--warning-ink)!important}
+.hp62-sheet #hpPost label{color:var(--secondary-ink)}
+#hp62PostStatus{color:var(--error-ink)}
+.hp62-tabs,.hp62-post,.hp62-choice button,.v4table :is(th,td){border-color:var(--line)}
+.hp53-tile i{color:var(--pine)}
+#journalView .bg-slate-800{background:var(--inset);border-color:var(--line)}
+#deleteConfirmModal [class*="text-rose-"]{color:var(--error-ink)}
+#photoLightbox button,#lightboxCaption{color:#fffdf5}
