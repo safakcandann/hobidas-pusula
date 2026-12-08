@@ -97,3 +97,39 @@ body .hp6-source,#hp56source a,.hp6-first-tip,.v4warn,#hpPost .hp61-extra summar
 #journalView .bg-slate-800{background:var(--inset);border-color:var(--line)}
 #deleteConfirmModal [class*="text-rose-"]{color:var(--error-ink)}
 #photoLightbox button,#lightboxCaption{color:#fffdf5}
+
+/* Shared surfaces for cards and readings throughout the field journal. */
+:root {
+  --card-fill: var(--sheet);
+  --card-rule: 1px solid var(--line);
+  --card-radius: 12px;
+  --card-padding: clamp(14px, 2vw, 20px);
+  --card-shadow: 0 2px 6px #193c300c;
+}
+body :is(.sea-card,.v4card,.v4hero,.hp5item,.hp54-panel,.hp54-sea,.hp54-rec,.hp55-daily,.hp55-nearest,.hp53-tile,.hp6-guide-card,.hp55-lesson) {
+  background: var(--card-fill) !important;
+  border: var(--card-rule) !important;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow) !important;
+}
+body :is(.sea-card,.v4card,.v4hero,.hp5item,.hp54-panel,.hp55-nearest) {padding:var(--card-padding)}
+body :is(.hp54-sheet,.hp62-sheet,.hp-profile-panel) {background:var(--card-fill)!important;border:var(--card-rule)}
+body :is(.sea-subcard,.hp56-stats>div,.hp62-counters>div,.hpGearOption:not(.on),.hp6-regional) {
+  background:var(--card-fill)!important;border:var(--card-rule)!important;border-radius:9px;box-shadow:none;
+}
+#hp61conditions .hp61-conditions,#v4marine>.v4grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px
+}
+#hp61conditions .hp61-conditions>div,#v4marine>.v4grid>.sea-subcard {
+  display:grid;align-content:start;gap:4px;min-width:0;padding:12px;
+  background:var(--card-fill)!important;color:var(--ink);
+  border:var(--card-rule);border-radius:9px!important;box-shadow:none
+}
+#hp61conditions .hp61-conditions small,#v4marine>.v4grid small {
+  display:block;color:var(--secondary-ink);font:400 13px/1.4 system-ui,sans-serif
+}
+#hp61conditions .hp61-conditions b,#v4marine>.v4grid .v4num {
+  margin:0;color:var(--pine);font:700 20px/1.25 system-ui,sans-serif!important;font-variant-numeric:tabular-nums
+}
+#hp61conditions>h3,#v4marine>h3 {margin:0 0 12px}
+#hp61conditions>p,#v4marine>.v4muted {margin:10px 0;color:var(--secondary-ink);font:400 12px/1.5 system-ui,sans-serif}
