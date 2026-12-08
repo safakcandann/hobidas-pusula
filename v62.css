@@ -10,3 +10,12 @@
 .hp-shop-pin{display:grid;place-items:center;border:2px solid white;border-radius:8px;background:#88401f;color:white;font:bold 19px system-ui;box-shadow:0 1px 4px #0006}
 
 .hp54-option[data-go="GAME"],.hp54-option[data-go="GAME"] *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+
+.hp-bag-title{margin:8px 0 18px;padding:0 0 14px;border-bottom:1px solid var(--hp54-line);background:transparent!important;position:static}
+.hp-bag-title h2,#hp53home .hp54-intro h1{font:500 clamp(29px,6vw,40px)/1.12 Georgia,serif;letter-spacing:-.035em;color:var(--hp54-ink)}
+.hp-bag-title p{margin:6px 0 0;color:var(--hp54-muted);font-size:13px;font-variant-numeric:tabular-nums}
+#hpGearEditor>summary{font-weight:600;padding:6px 0;cursor:pointer}
+#hpGearEditor[open]>summary{margin-bottom:14px}
+.hp-shore-picks>div{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.hp-shore-picks button{margin:0;min-height:42px;font-size:13px}
+#hp53home .hp54-metrics b{font-variant-numeric:tabular-nums}
