@@ -1,8 +1,9 @@
 {
-  "version": "7.0.1",
+  "version": "7.0.2",
   "date": "2026-12-09",
   "changes": [
-    "Meralar listesinin mobilde daha az yer kaplaması; dört filtre tek satırda.",
-    "Ayarlar ve güncelleme kontrolü aynı yerel sürüm bilgisini kullanır."
+    "Hedef tür kartında mobil görsel ve metin taşması düzeltildi.",
+    "Ana sayfada Tuzlu su / Tatlı su seçimine göre en yakın mera, model koşulları ve av tekniği önerisi.",
+    "Av önerileri ana sayfada öne alındı; öneriler seçilen en yakın mera ile eşleşir."
   ]
 }

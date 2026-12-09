@@ -1,0 +1,1 @@
+V7.0.2: Mevcut 7.0.1 üzerinden. Tüm dosyaları GitHub main dalına yükleyin. Supabase değişikliği yok. Ana sayfa su tercihi yalnızca cihazda saklanır. Genel teknik önerisi balık varlığı veya güvenlik garantisi değildir.

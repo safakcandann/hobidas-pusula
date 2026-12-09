@@ -175,3 +175,21 @@ body :is(.v4muted,.hp62-location,.hp62-post-head small,.hp62-comments summary,.h
  body .hp-compact-spots #spotListContainer>button .min-w-0>div:last-child{font-size:10px!important;line-height:1.3}
  body .hp-compact-spots #spotListContainer>button .min-w-0>div:first-child{gap:4px}
 }
+
+/* V7.0.2: target species card and fishing-first home. */
+body .hp-advice-species{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);align-items:center;gap:12px;min-width:0}
+body .hp-advice-species>.hp6-fish-art{width:100%;max-width:140px;height:auto;min-width:0;display:block}
+body .hp-advice-species-copy{min-width:0;overflow-wrap:break-word;word-break:normal}
+body .hp-advice-species-copy h2{min-width:0;max-width:100%}
+body .hp-advice-species-copy .hp54-link{white-space:normal;overflow-wrap:break-word;font-size:14px;line-height:1.4}
+body .hp-home-water{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 6px}
+body .hp-home-water button{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface-inset);color:var(--pine);font-size:13px;font-weight:600;touch-action:manipulation}
+body .hp-home-water button.on{background:var(--pine);color:#fff}
+body #hp53home .hp55-nearest{margin-top:0}
+body #hp53home .hp-home-advice-heading{margin:13px 0 7px}
+body #hp53home .hp-home-advice-heading h2{font-size:19px;line-height:1.3}
+body #hp53home .hp54-rec{margin-bottom:12px;align-items:center;gap:9px}
+body #hp53home .hp-home-advice-note{font-size:11px;line-height:1.45;margin-top:6px}
+body #hp53home .hp54-seaart{height:clamp(48px,13vw,80px)}
+@media(max-width:420px){body .hp-advice-species{grid-template-columns:minmax(0,104px) minmax(0,1fr);gap:10px}body .hp-advice-species>.hp6-fish-art{max-width:104px}body .hp-advice-species-copy small{letter-spacing:normal}}
+@media(max-width:340px){body .hp-advice-species{grid-template-columns:minmax(0,1fr)}body .hp-advice-species>.hp6-fish-art{max-width:160px;margin-inline:auto}}
