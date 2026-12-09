@@ -1,0 +1,40 @@
+/* One allow-listed backup format for local export and authenticated cloud backup. */
+'use strict';
+const hp68Backup=(()=>{
+ const arrayKeys=['gear','reports','plans','v5_sessions','v5_favorites','v5_private','v5_checks','v62_kits','v62_marks','v62_shopping'];
+ const objectKeys=['profile','spots'];
+ const allowed=()=>new Map([[JOURNAL_STORAGE_KEY,'array'],...arrayKeys.map(k=>['hp4_'+k,'array']),...objectKeys.map(k=>['hp4_'+k,'object']),['hp4_bearing','number'],['hp4_v5_live','nullable-object'],...SPOTS_DB.map(s=>['hp4_shore_'+s.id,'object']),['hp53_still','motion']]);
+ const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ function validate(key,raw,type){
+  if(raw===null)return;
+  if(typeof raw!=='string'||raw.length>12000000)throw Error('Geçersiz kayıt: '+key);
+  if(type==='motion'){if(!['0','1'].includes(raw))throw Error('Geçersiz hareket ayarı');return}
+  const v=JSON.parse(raw);
+  if(type==='array'&&!Array.isArray(v)||type==='object'&&!plain(v)||type==='number'&&!Number.isFinite(v)||type==='nullable-object'&&v!==null&&!plain(v))throw Error('Geçersiz kayıt türü: '+key);
+  if(type==='array'&&v.length>50000)throw Error('Çok fazla kayıt: '+key);
+  if(type==='array'&&[JOURNAL_STORAGE_KEY,'hp4_gear','hp4_reports','hp4_plans','hp4_v5_sessions','hp4_v5_private','hp4_v62_kits','hp4_v62_marks'].includes(key)&&!v.every(plain))throw Error('Geçersiz liste: '+key);
+ }
+ function snapshot(){return Object.fromEntries([...allowed().keys()].map(k=>[k,localStorage.getItem(k)]))}
+ function normalize(snap){
+  if(!plain(snap))throw Error('Yedek biçimi tanınmadı.');
+  const accepted=new Map();let skipped=0;
+  for(const [k,v] of Object.entries(snap)){const type=allowed().get(k);if(!type){skipped++;continue}validate(k,v,type);accepted.set(k,v)}
+  if(!accepted.size)throw Error('Yedekte geçerli kişisel kayıt bulunamadı.');
+  return {accepted,skipped};
+ }
+ function decode(b){
+  if(!plain(b))throw Error('Yedek dosyası geçersiz.');
+  if(b.format==='hobidas-local'&&b.version===1)return normalize(b.snapshot);
+  if(b.version===4){const names=['gear','reports','plans','profile','notes','journal'];if(!names.every(k=>Object.hasOwn(b,k)))throw Error('Eski V4 yedeği eksik.');return normalize(Object.fromEntries(names.map(k=>[k==='journal'?JOURNAL_STORAGE_KEY:'hp4_'+(k==='notes'?'spots':k),JSON.stringify(b[k])])))}
+  throw Error('Desteklenmeyen yedek sürümü.');
+ }
+ function apply({accepted}){
+  const previous=new Map([...accepted.keys()].map(k=>[k,localStorage.getItem(k)]));
+  const writeMap=m=>{for(const k of m.keys())localStorage.removeItem(k);for(const [k,v] of m)if(v!==null)localStorage.setItem(k,v)};
+  try{writeMap(accepted)}catch(e){try{writeMap(previous)}catch{throw Error('Depolama hatası. Önceki kayıtlar tamamen geri alınamadı; sakladığın JSON yedeğini kullan.')}throw Error('Depolama yetersiz veya erişim engelli. Önceki kayıtlar geri alındı.');}
+ }
+ function exportFile(){const snap=snapshot();normalize(snap);download('hobidas-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'hobidas-local',version:1,appVersion:'6.8.0',createdAt:new Date().toISOString(),snapshot:snap},null,2))}
+ return {snapshot,normalize,decode,apply,exportFile};
+})();
+function backupAll(){try{hp68Backup.exportFile();showToast('Kişisel yedek hazırlandı')}catch(e){alert('Yedek alınamadı: '+e.message)}}
+async function restoreAll(e){const input=e.target;try{const file=input.files?.[0];if(!file)return;if(file.size>20000000)throw Error('Yedek dosyası 20 MB sınırını aşıyor.');const decoded=hp68Backup.decode(JSON.parse(await file.text()));if(!confirm('Yedekteki '+decoded.accepted.size+' kayıt alanı bu cihazdaki karşılıklarının yerini alacak. Yedekte olmayan alanlar korunacak. Önce mevcut verilerin yedeğini alman önerilir. Devam edilsin mi?'))return;hp68Backup.apply(decoded);location.reload()}catch(e){alert('Yedek geri yüklenemedi: '+e.message)}finally{input.value=''}}

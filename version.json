@@ -1,9 +1,10 @@
 {
-  "version": "6.9.0",
+  "version": "7.0.0",
   "date": "2026-12-09",
   "changes": [
-    "Sade ana ekran, mera filtreleri, çanta sekmeleri ve ekip araçları.",
-    "52 mera için su tipine göre hava ve deniz verileri; Sakarya Nehri için model debisi.",
-    "Genel araç, mera ve balık araması; mevcut tahmin motoru, logolar ve topluluk korundu."
+    "Fiziksel koşul endeksi ve ayrı tür rehberi; eksik veriyle skor yok.",
+    "Mera ve saat bazlı model karşılaştırma; tür ve toplam ağırlığa göre çanta önerisi.",
+    "Yem kullanım süresi ve sıfır avlar dahil kişisel istatistik.",
+    "Eski tahmin formülleri temizlendi; görev bazlı dosya adları."
   ]
 }
