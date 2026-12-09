@@ -1,9 +1,9 @@
 {
-  "version": "8.1.0",
+  "version": "8.1.1",
   "date": "2026-12-09",
   "changes": [
-    "Haritadan ve GPS ile kişisel mera kaydı, ayrı işaret ve model verileri.",
-    "Çanta kategorileri ve ürün arama sadeleştirildi.",
-    "Boğazda Olta: 3D geometri, zemin ve takım/yem seçimi, basılı tutarak atış."
+    "Çantada kategori/marka ve kayıt filtreleri, üç aşamalı ekipman ekleme.",
+    "Oyunda su ve zemin ayrımı, kamera önünde kol ve kamış, köprü trafiği ve gece ışıkları.",
+    "Kompakt açılır oyun ayarları."
   ]
 }

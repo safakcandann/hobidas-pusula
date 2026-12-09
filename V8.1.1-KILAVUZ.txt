@@ -1,0 +1,5 @@
+V8.1.1 — oyun ve çanta düzeltmeleri
+Mevcut kayıtlar ve logolar korunur. Supabase değişikliği yok.
+Çanta: alt kategori, marka, arama ve kayıtlı ekipman filtreleri; 3 aşamalı form.
+Oyun: ayrık su ve zemin, kamera önünde kol ve kamış, köprü trafiği, gece ışıkları, açılır ayarlar.
+İzole Chromium testleri: kategori, marka, kayıt ve envanter filtresi; oyun paneli, yem seçimi, 2D atış. WebGL görüntüsü ortamda doğrulanamadı. Gerçek iPhone testi gerekir.
