@@ -1,0 +1,4 @@
+V6.9 — Sade kullanım ve mera verileri
+Tüm dosyaları GitHub ana klasörüne yükle. Supabase değişikliği yok.
+52 nokta (43 deniz, 9 tatlı su) seçildikçe model verisi sorgulanır. GloFAS yalnız Sakarya Nehri noktasına uygulanır. Veri yoksa — görünür. Göl derinliği, sıcaklığı, yerel akıntı ve av verimi uydurulmaz.
+Tahmin motoru değiştirilmedi. Önceki kayıtları ve logoları korur.
