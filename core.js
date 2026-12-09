@@ -1254,13 +1254,24 @@
         /* ------------------------------------------------------------------
            8. AV GÜNLÜĞÜ DEPOLAMA (LOCALSTORAGE) YARDIMCILARI
         ------------------------------------------------------------------ */
+        function safeJournalEntry(entry) {
+            const id = String(entry.id ?? '');
+            const photo = entry.photo;
+            return {
+                ...entry,
+                id: /^[a-zA-Z0-9_.:-]{1,160}$/.test(id) ? id : 'av_' + crypto.randomUUID(),
+                photo: typeof photo === 'string' && /^data:image\/(?:jpeg|png|webp|gif|jpg);base64,[A-Za-z0-9+/]+=*$/i.test(photo) ? photo : '',
+                count: Number.isSafeInteger(Number(entry.count)) ? Number(entry.count) : 0
+            };
+        }
+
         function loadJournalFromStorage() {
             try {
                 const raw = localStorage.getItem(JOURNAL_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) {
-                        state.journalEntries = parsed;
+                        state.journalEntries = parsed.filter(entry => entry && typeof entry === 'object').map(safeJournalEntry);
                     }
                 }
             } catch (e) {
@@ -1650,7 +1661,7 @@
                             <!-- Yakalanan Balık & Boy Özeti -->
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${isZero ? 'bg-slate-800 text-slate-300 border border-slate-600/40' : 'bg-emerald-400/15 text-emerald-300 border border-emerald-300/30'}">
-                                    <i class="fa-solid fa-fish mr-1"></i>${escapeHtml(item.species)} ${isZero ? '' : `• ${item.count} Adet`}
+                                    <i class="fa-solid fa-fish mr-1"></i>${escapeHtml(item.species)} ${isZero ? '' : `• ${escapeHtml(String(item.count))} Adet`}
                                 </span>
                                 ${item.size ? `<span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-sky-950/80 text-amber-200 border border-amber-300/25"><i class="fa-solid fa-ruler mr-1"></i>${escapeHtml(item.size)}</span>` : ''}
                             </div>
@@ -1673,7 +1684,7 @@
                             <div class="mt-3 pt-2.5 border-t border-cyan-400/10 flex gap-3 items-start">
                                 ${item.photo ? `
                                 <button type="button" onclick="openPhotoLightbox('${item.id}')" class="shrink-0 group relative rounded-xl overflow-hidden border border-cyan-300/30">
-                                    <img src="${item.photo}" alt="Av Fotoğrafı" class="w-16 h-16 object-cover group-hover:scale-105 transition">
+                                    <img src="${escapeHtml(item.photo)}" alt="Av Fotoğrafı" class="w-16 h-16 object-cover group-hover:scale-105 transition">
                                     <span class="absolute inset-0 bg-slate-950/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs transition"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
                                 </button>` : ''}
                                 ${item.notes ? `<p class="text-xs text-cyan-100/80 leading-relaxed whitespace-pre-line flex-1">${escapeHtml(item.notes)}</p>` : ''}
@@ -1733,9 +1744,10 @@
                     let addedCount = 0;
                     incoming.forEach(entry => {
                         if (entry && entry.spot && entry.species) {
-                            const safeId = entry.id || ('av_' + Date.now() + Math.random());
+                            const safeEntry = safeJournalEntry(entry);
+                            const safeId = safeEntry.id;
                             if (!existingIds.has(safeId)) {
-                                state.journalEntries.push({ ...entry, id: safeId });
+                                state.journalEntries.push(safeEntry);
                                 existingIds.add(safeId);
                                 addedCount++;
                             }
