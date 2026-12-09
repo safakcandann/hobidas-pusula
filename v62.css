@@ -133,3 +133,17 @@ body :is(.sea-subcard,.hp56-stats>div,.hp62-counters>div,.hpGearOption:not(.on),
 }
 #hp61conditions>h3,#v4marine>h3 {margin:0 0 12px}
 #hp61conditions>p,#v4marine>.v4muted {margin:10px 0;color:var(--secondary-ink);font:400 12px/1.5 system-ui,sans-serif}
+
+/* V6.8: extend existing field-journal tokens to readings, media and auxiliary cards. */
+:root{--surface-inset:#edf0e6;--surface-media:#e9eee4;--control-height:44px;--focus-ring:#805c23}
+body :is(.hp62-live-head,.hp62-counters button,.hp62-counters div,.hp56-stats>div,.hp61-conditions>div,.hpGearOption:not(.on),.hp6-regional,.sea-subcard){background:var(--surface-inset)!important;color:var(--ink)!important;border:var(--card-rule);border-radius:9px;box-shadow:none!important}
+body :is(.hp54-rec,.hp55-daily,.hp6-guide-card,.hp55-nearest,.hp53-tile,.hp54-panel){overflow-wrap:anywhere;min-width:0}
+body .hp62-post-photo{background:var(--surface-media);border:1px solid var(--line);border-radius:var(--card-radius)}
+body :is(.hp62-tabs,.hp5tabs,.hp54-chips) button{touch-action:manipulation;min-height:var(--control-height)}
+body :is(button,input,select,textarea,summary,a):focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+body :is(.hp54-metrics,.hp61-conditions,.hp62-counters)>*{min-width:0;overflow-wrap:anywhere}
+body :is(.hp62-post-head,.hp62-comments,.hp62-inline,.hp56-item) {min-width:0;overflow-wrap:anywhere}
+body :is(.hp62-comments form,.hp62-inline) {flex-wrap:wrap}
+body :is(.v4muted,.hp62-location,.hp62-post-head small,.hp62-comments summary,.hp62-empty){color:var(--secondary-ink)!important}
+@media(max-width:480px){body :is(.v4card,.sea-card,.hp54-sheet,.hp62-sheet,.hp-profile-panel) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:16px!important}body .hp62-post-photo{max-height:440px}body .hp62-comments input{flex-basis:170px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

@@ -1,0 +1,16 @@
+HOBİDAŞ PUSULA V6.8.0 — KALİTE VE OPTİMİZASYON
+Temel sürüm: kullanıcının sağladığı V6.7.6 ZIP.
+
+YÜKLEME
+ZIP içindeki tüm dosyaları GitHub main dalının köküne yükleyin. Yeni backup-v68.js dosyası dahil olmalıdır. Mevcut uygulamayı telefondan silmeyin. Supabase şemasında değişiklik yapılmadı.
+
+YENİLİKLER
+- Yerel ve bulut kişisel yedekleri ortak izinli kayıt listesi kullanır. Çanta, günlük, planlar, canlı av, seanslar, favoriler, gizli meralar, işaretler, saha notları, hazır takımlar, alışveriş ve hareket tercihi dahil. Hesap tokenları, topluluk gönderileri/sohbeti ve konuma özel geçici hava önbelleği dahil değildir.
+- V4 yerel yedekleri ve önceki snapshot biçimindeki bulut yedekleri desteklenir. Yedekte bulunmayan alanlar korunur. Doğrulama sonrası onay istenir; yazma hatasında eski değerler geri alınmaya çalışılır. Yedek dosyalarını özel tutun.
+- Bulut yedeği sorgusu yalnızca oturumdaki üyeye göre filtrelenir. Cihaz kayıtları halen hesap bazında ayrılmış değildir; ortak cihazda başka bir üyenin kayıtlarını yanlışlıkla yedeklememeye dikkat edin.
+- Kart ve form yüzeyleri, kontrast, klavye odağı, mobil dokunma, azaltılmış hareket tercihi ve gönderi görsellerinin gecikmeli yüklenmesi iyileştirildi.
+- Sürüm numaralı statik dosyalar önbellekten yüklenir. Belirli dış kütüphaneler bağlantı uygunsa önbelleğe alınabilir. Harita karoları, hava, AI, oturum ve topluluk verileri önbelleğe alınmaz. Tam çevrimdışı kullanım garanti edilmez.
+- Ayarlardaki EMODnet açıklaması güncellendi; veri kaynakları ve modeller değişmedi.
+
+TEST DURUMU
+Tüm JS sözdizimi, ZIP bütünlüğü, yerel dosya/önbellek bağlantıları, orijinal logolar ve eski dosyaların korunması kontrol edildi. Node üzerinde yedek oluşturma, eski yedeği yükleme, hatalı türü reddetme, oturum verisini hariç tutma ve simüle edilmiş depolama hatasında geri alma başarılı. Chromium yerel adresi yönetici politikası nedeniyle açmadı. Tam arayüz, gerçek iPhone, canlı Supabase/Gemini, dış CDN ve servis çalışanı çevrimdışı entegrasyon testi yapılmadı. CSS dosyalarının tamamen birleştirilmesi ve hesap bazında kişisel kayıt geçişi sonraki aşamadır.

@@ -1,5 +1,49 @@
-const CACHE='hobidas-v4-group-6.7.6';const ASSETS=['./shore-book.js?v=6.7.6','./bogaz-olta.html','./bogaz-olta.js?v=6.7.6','./pul-izi.html','./magaza.js?v=6.7.6','./ui-v62.js?v=6.7.6','./v62.css?v=6.7.6','./fish-ai.js?v=6.7.6','./ui-v61.js?v=6.7.6','./v61.css?v=6.7.6','./fish-v6.js?v=6.7.6','./lesson-v6.js?v=6.7.6','./art-v6.js?v=6.7.6','./v6.css?v=6.7.6','./ui-v6.js?v=6.7.6','./catalog-om.js?v=6.7.6','./gear-pro.js?v=6.7.6','./gear-pro.css?v=6.7.6','./index.html','./catalog.js?v=6.7.6','./core.js?v=6.7.6','./v4.js?v=6.7.6','./cloud-config.js?v=6.7.6','./cloud.js?v=6.7.6','./manifest.webmanifest','./icon.svg','./logo-192.png','./logo-512.png','./v53.css?v=6.7.6','./v54.css?v=6.7.6','./v53.js?v=6.7.6','./update.js?v=6.7.6','./v5.js?v=6.7.6','./push.js?v=6.7.6','./profile.js?v=6.7.6','./academy.js?v=6.7.6','./academy.css?v=6.7.6','./marine-depth.js?v=6.7.6'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('hobidas-v4-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));const allowedUrls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(!allowedUrls.has(u.href) && !(e.request.mode==='navigate' && u.href.startsWith(self.registration.scope)))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok && !r.redirected && allowedUrls.has(u.href)){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.open(CACHE).then(cache=>cache.match(e.request)).then(r=>r||(e.request.mode==='navigate'?caches.open(CACHE).then(cache=>cache.match('./index.html')):Response.error()))))});
+/* Versioned static shell. No authenticated requests or location-dependent data are cached. */
+const CACHE='hobidas-v4-group-6.8.0';
+const ASSETS=['./backup-v68.js?v=6.8.0','./shore-book.js?v=6.8.0','./bogaz-olta.html','./bogaz-olta.js?v=6.8.0','./pul-izi.html','./magaza.js?v=6.8.0','./ui-v62.js?v=6.8.0','./v62.css?v=6.8.0','./fish-ai.js?v=6.8.0','./ui-v61.js?v=6.8.0','./v61.css?v=6.8.0','./fish-v6.js?v=6.8.0','./lesson-v6.js?v=6.8.0','./art-v6.js?v=6.8.0','./v6.css?v=6.8.0','./ui-v6.js?v=6.8.0','./catalog-om.js?v=6.8.0','./gear-pro.js?v=6.8.0','./gear-pro.css?v=6.8.0','./index.html','./catalog.js?v=6.8.0','./core.js?v=6.8.0','./v4.js?v=6.8.0','./cloud-config.js?v=6.8.0','./cloud.js?v=6.8.0','./manifest.webmanifest','./icon.svg','./logo-192.png','./logo-512.png','./v53.css?v=6.8.0','./v54.css?v=6.8.0','./v53.js?v=6.8.0','./update.js?v=6.8.0','./v5.js?v=6.8.0','./push.js?v=6.8.0','./profile.js?v=6.8.0','./academy.js?v=6.8.0','./academy.css?v=6.8.0','./marine-depth.js?v=6.8.0'];
+const external=[
+ 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
+ 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
+ 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css',
+ 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/webfonts/fa-solid-900.woff2',
+ 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/webfonts/fa-regular-400.woff2',
+ 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+];
+const localUrls=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
+const externalUrls=new Set(external);
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ await cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));
+ // Optional dependencies must never prevent the local application shell from installing.
+ await Promise.allSettled(external.map(async url=>{
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),3500);
+  try{const r=await fetch(url,{mode:'cors',credentials:'omit',signal:abort.signal});if(r.ok&&!r.redirected)await cache.put(url,r)}finally{clearTimeout(timer)}
+ }));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('hobidas-v4-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+ const req=e.request;if(req.method!=='GET'||req.headers.has('authorization'))return;
+ const url=new URL(req.url),href=url.href;
+ const root=new URL(self.registration.scope),sameScope=url.origin===root.origin&&url.pathname.startsWith(root.pathname);
+ const nav=req.mode==='navigate'&&sameScope;
+ const page=nav?(url.pathname===root.pathname?'index.html':url.pathname.slice(root.pathname.length)):null;
+ const local=localUrls.has(href),ext=externalUrls.has(href)&&['script','style','font'].includes(req.destination);
+ if(!local&&!ext&&!(nav&&['index.html','bogaz-olta.html','pul-izi.html'].includes(page)))return;
+ e.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const fallback=()=>cache.match(nav?'./'+page:req).then(r=>r||Response.error());
+  // Versioned scripts and styles stay consistent with the installed shell.
+  if(local&&!nav){const hit=await cache.match(req);if(hit)return hit;}
+  if(ext&&href!=='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'){const hit=await cache.match(req);if(hit)return hit;}
+  try{
+   const res=await fetch(req);
+   if(res.status>=500)return (await cache.match(nav?'./'+page:req))||res;
+   if((local&&!nav||ext)&&res.ok&&!res.redirected){try{await cache.put(req,res.clone())}catch{}}
+   return res;
+  }catch{return fallback()}
+ })());
+});
 
 self.addEventListener('message',e=>{if(e.data?.type==='HP_SKIP_WAITING')self.skipWaiting()});
 

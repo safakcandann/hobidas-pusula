@@ -1,1 +1,10 @@
-{"version":"6.7.6","date":"2026-12-09","changes":["Ayarlar’a Gizlilik ve Güvenlik bölümü eklendi."]}
+{
+  "version": "6.8.0",
+  "date": "2026-12-09",
+  "changes": [
+    "Kapsamlı yerel ve bulut kişisel yedekleme; eski V4 dosyaları desteklenir.",
+    "Kart ve form yüzeyleri, kontrast ve mobil dokunma iyileştirmeleri.",
+    "Sürüm bazlı PWA önbelleği, güvenli statik dosya önbelleği ve fotoğraf optimizasyonu.",
+    "Harita açıklamaları güncellendi."
+  ]
+}
