@@ -1,0 +1,19 @@
+HOBİDAŞ PUSULA — V8.0.0 YAYIN ADAYI
+Temel: V7.0.2 ZIP. Önce kişisel kayıtların JSON yedeğini al. GitHub Pages'e yüklerken ZIP'i aç ve içeriğini mevcut repo köküne yükle. Eski dosyaları bu aşamada silme. Supabase şemasına dokunulmadı.
+
+Değişiklikler
+- Ortak açık renk paleti, alt bilgi ve açılır kartların kompakt düzeni. 8 statik CSS dosyası aynı sıra ile app-theme.css içine birleştirildi; kaynak dosyalar geri dönüş için korundu.
+- Ana sayfada seçili su türüne göre yakın dört mera ve seçili tarihin ardışık saatleri karşılaştırılır. Skor fiziksel model koşulu endeksidir. Balık varlığı, av izni, güvenlik ve erişim garantisi değildir. Yasal durum ve habitat bilinmiyorsa yerinde kontrol gerekir.
+- 34 katalog türü için ayrı kategori kuralları; bazı türlerde güvenli/yasal doğrulama olmadan otomatik takım önerisi yok. Atar, toplam ağırlık, stok, eksik model verisi ve yüksek risk kontrolleri.
+- Sakarya debi servisi için CSP izin listesi düzeltildi. Canlı servis test edilmedi.
+- Saha defterine kıyı yönü, bulanıklık, risk, izin ve derinlik gözlemi alanları eklendi. Doğrulanmamış değerler doldurulmadı.
+- 10 eski harita pini + 8 işletme kaynaklı adres. Yeni adreslerin kesin koordinatı doğrulanmadığı için harita araması ve kaynak linki verilir.
+- Canlı avda sorun bazlı kural tabanlı yardım.
+- Oyunda WebGL perspektifli su görüntüsü, gündüz/akşam/gece, grafik kalite ayarı ve mevcut Canvas çizimine geri dönüş. Tam 3D modeller/Three.js geçişi değil.
+- Yedek dosyasında sürüm bilgisi güncel meta bilgisinden okunur. AI yalnızca Balığı Tanı'da kalır.
+
+Doğrulama
+Node sözdizimi, 34 türün kural kapsaması ve tahmin motoru testleri (node tests/forecast.test.cjs), yerel dosya referansları, önceki dosyaların ve logoların korunması, örnek verilerle izole ana sayfa deniz/tatlı su geçişi ve oyun düşük grafik atış testi. WebGL çalışmadı (test ortamı); gerçek cihaz, canlı API, Supabase ve PWA güncelleme uçtan uca testleri gerekli.
+
+Tamamlanmayan kapsam
+Tam 3D balık/kamış/ortam modelleri, 52 meranın doğrulanmış saha ölçümleri ve av izinleri, bilimsel kalibrasyonlu tür-sezon/sıcaklık modelleri, tam otomatik hesap eşitleme/RLS denetimi, bildirim zamanlayıcısı, gerçekçi 34 yeni balık çizimi ve 40 animasyon, tam modüler JS refactoring, yeni sosyal özelliklerin tamamı ve gerçek iPhone/Android uçtan uca doğrulama. Bu paket tam V8 Final kabul kriterlerini karşılamaz.

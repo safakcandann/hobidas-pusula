@@ -1,9 +1,10 @@
 {
-  "version": "7.0.2",
+  "version": "8.0.0",
   "date": "2026-12-09",
   "changes": [
-    "Hedef tür kartında mobil görsel ve metin taşması düzeltildi.",
-    "Ana sayfada Tuzlu su / Tatlı su seçimine göre en yakın mera, model koşulları ve av tekniği önerisi.",
-    "Av önerileri ana sayfada öne alındı; öneriler seçilen en yakın mera ile eşleşir."
+    "Ortak renk paleti, kompakt mera detayları ve uyumlu alt bilgi.",
+    "Yakın dört mera için saatlik model karşılaştırması; 34 türe ait kategori kuralları.",
+    "Sakarya debi CSP düzeltmesi; 8 kaynak bağlantılı mağaza adresi.",
+    "Canlı avda kural tabanlı yardım; oyunda WebGL perspektifli su ve ışık/kalite seçenekleri."
   ]
 }

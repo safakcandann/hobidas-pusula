@@ -27,7 +27,7 @@ const species=['istavrit','levrek','cinekop','zargana'].map(id=>{
 });
 let hooked=species[0];
 function resize(){
- const scale=Math.min(devicePixelRatio||1,2);
+ const scale=Math.min(devicePixelRatio||1,el('quality').value==='high'?2:1.3);
  w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
  ctx.setTransform(scale,0,0,scale,0,0);focal=Math.min(w*1.2,h*.94);horizon=h*.37;
 }
@@ -42,18 +42,18 @@ function path(points,color,width=0){
 function gradient(y1,y2,top,bottom){const g=ctx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
 function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function draw(){
- ctx.fillStyle=gradient(0,horizon,'#8fcad3','#ffe4ad');ctx.fillRect(0,0,w,horizon+1);
+ const daylight=el('daylight').value,light=daylight==='night'?.15:daylight==='dusk'?.65:1;ctx.fillStyle=gradient(0,horizon,daylight==='night'?'#102536':daylight==='dusk'?'#687f99':'#8fcad3',daylight==='night'?'#46556a':'#ffe4ad');ctx.fillRect(0,0,w,horizon+1);
  const sun=point(66,34,210);dot(...sun,Math.min(w,h)*.048,'#fff1cb');
  for(let band=0;band<2;band++){
   const ridge=[];for(let x=-450;x<=450;x+=5){const y=8+4*Math.sin(x*.05+band)+3*Math.sin(x*.12+band);ridge.push(point(x,y,175-band*28))}
   path([...ridge,[w*8,horizon+20],[-w*8,horizon+20]],band?'#719897':'#9bb0a3');
  }
- ctx.fillStyle=gradient(horizon,h,'#78b3b0','#124955');ctx.fillRect(0,horizon,w,h-horizon);
+ ctx.fillStyle=gradient(horizon,h,'#78b3b0','#124955');ctx.fillRect(0,horizon,w,h-horizon);window.HPWater?.draw(ctx,w,h,horizon,clock,yaw,player,el('quality').value,light);
  // Two pylons, catenary and suspenders share the camera projection.
  for(const x of [-48,48])path([point(x,0,105),point(x,22,105)],'#506e74',4);
  const cables=[];for(let x=-48;x<=48;x+=4){const y=8+14*(x/48)**2;cables.push(point(x,y,105));path([point(x,6,105),point(x,y,105)],'#718b89',1)}
  path(cables,'#516f70',2);path([point(-165,6,105),point(165,6,105)],'#596f71',3);
- for(let i=0;i<210;i++){
+ for(let i=0;i<(el('quality').value==='low'?60:150);i++){
   const z=2+(i*73%106)+Math.sin(clock*.65+i)*.3,x=i*37%151-75;
   path([point(x,0,z),point(x+.35+z*.026,0,z)],i%4?'#a4d3c34d':'#f0dfaa99',Math.max(.7,3/z));
  }
@@ -128,4 +128,4 @@ action.onpointerdown=e=>{action.setPointerCapture(e.pointerId);press()};action.o
 action.onclick=e=>{if(e.detail===0)press()};
 onkeydown=e=>{const dir={KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right'}[e.code];if(dir){e.preventDefault();directions.add(dir)}if(e.code==='Space'&&e.target.tagName!=='A'){e.preventDefault();if(!e.repeat)press()}};
 onkeyup=e=>{directions.delete(({KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right'})[e.code]);if(e.code==='Space')holding=false};
-onblur=()=>{holding=false;directions.clear()};onresize=resize;resize();requestAnimationFrame(frame);
+onblur=()=>{holding=false;directions.clear()};onresize=resize;el('quality').onchange=resize;resize();requestAnimationFrame(frame);

@@ -34,12 +34,13 @@ window.renderShoreNotes = function(s) {
     <p><b>Zemin</b> · ${safe(note.bottom||s.bottom||'Henüz kaydedilmedi')}</p>
     <p><b>Gece ışığı</b> · ${safe(note.light||'Henüz kaydedilmedi')}</p>
     <p><b>Erişim</b> · ${safe(note.access||'Henüz kaydedilmedi')}</p>
+    <p><b>Kıyı yönü</b> · ${safe(note.bearing||'Doğrulanmadı')}</p><p><b>Su bulanıklığı</b> · ${safe(note.clarity||'Gözlem yok')}</p><p><b>Takılma / güvenlik</b> · ${safe(note.risk||'Doğrulanmadı')}</p><p><b>Av izni</b> · ${safe(note.permit||'Yerinde doğrulanmalı')}</p><p><b>Derinlik (20 / 50 / 100 m açık)</b> · ${safe(note.depthProfile||'Ölçüm yok')}</p><p><small>Derinlik ve kıyı notları kişisel gözlemdir; seyir ya da güvenlik garantisi değildir.</small></p><a href="https://www.tarimorman.gov.tr/BSGM" target="_blank" rel="noopener noreferrer">Güncel av kuralları ↗</a>
     ${note.updated?'<small>Kendi saha gözlemin · '+safe(note.observed||'')+'</small>':''}
     <details><summary>Saha gözlemi kaydet</summary><form>
     <label>Zemin<input name="bottom" maxlength="140" placeholder="Kumsal, taşlık…" value="${safe(note.bottom||'')}"></label>
     <label>Gece ışığı<input name="light" maxlength="100" placeholder="Örn. İskele çevresi aydınlık" value="${safe(note.light||'')}"></label>
     <label>Kıyıya erişim<input name="access" maxlength="180" placeholder="Park yeri, yürüyüş süresi…" value="${safe(note.access||'')}"></label>
-    <label>Kıyı fotoğrafı<input name="photo" type="file" accept="image/*"></label><label>Gözlem tarihi<input name="observed" type="date" required max="${localNow().slice(0,10)}" value="${safe(note.observed||localNow().slice(0,10))}"></label>
+    <label>Kıyı yönü<input name="bearing" maxlength="80" placeholder="Örn. güneybatıya bakıyor" value="${safe(note.bearing||'')}"></label><label>Su bulanıklığı<input name="clarity" maxlength="100" placeholder="Berrak, bulanık…" value="${safe(note.clarity||'')}"></label><label>Takılma / güvenlik<input name="risk" maxlength="200" value="${safe(note.risk||'')}"></label><label>Av izni / kaynak<input name="permit" maxlength="200" placeholder="Resmî kaynak, tarih" value="${safe(note.permit||'')}"></label><label>Derinlik gözlemi (20 / 50 / 100 m)<input name="depthProfile" maxlength="160" placeholder="Yalnızca ölçtüğün / kaynaklı değerler" value="${safe(note.depthProfile||'')}"></label><label>Kıyı fotoğrafı<input name="photo" type="file" accept="image/*"></label><label>Gözlem tarihi<input name="observed" type="date" required max="${localNow().slice(0,10)}" value="${safe(note.observed||localNow().slice(0,10))}"></label>
     <button class="v4btn">Kaydet</button></form></details></details>`;
     if(trip?.lure)section.querySelector('#reuseShore').onclick=()=>{
         reusedTackle={area:s.name,lure:trip.lure};

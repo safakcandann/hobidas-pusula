@@ -33,7 +33,7 @@ const hp68Backup=(()=>{
   const writeMap=m=>{for(const k of m.keys())localStorage.removeItem(k);for(const [k,v] of m)if(v!==null)localStorage.setItem(k,v)};
   try{writeMap(accepted)}catch(e){try{writeMap(previous)}catch{throw Error('Depolama hatası. Önceki kayıtlar tamamen geri alınamadı; sakladığın JSON yedeğini kullan.')}throw Error('Depolama yetersiz veya erişim engelli. Önceki kayıtlar geri alındı.');}
  }
- function exportFile(){const snap=snapshot();normalize(snap);download('hobidas-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'hobidas-local',version:1,appVersion:'6.8.0',createdAt:new Date().toISOString(),snapshot:snap},null,2))}
+ function exportFile(){const snap=snapshot();normalize(snap);download('hobidas-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'hobidas-local',version:1,appVersion:window.hpRelease?.version||'unknown',createdAt:new Date().toISOString(),snapshot:snap},null,2))}
  return {snapshot,normalize,decode,apply,exportFile};
 })();
 function backupAll(){try{hp68Backup.exportFile();showToast('Kişisel yedek hazırlandı')}catch(e){alert('Yedek alınamadı: '+e.message)}}
