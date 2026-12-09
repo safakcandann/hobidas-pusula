@@ -1,10 +1,8 @@
 {
-  "version": "7.0.0",
+  "version": "7.0.1",
   "date": "2026-12-09",
   "changes": [
-    "Fiziksel koşul endeksi ve ayrı tür rehberi; eksik veriyle skor yok.",
-    "Mera ve saat bazlı model karşılaştırma; tür ve toplam ağırlığa göre çanta önerisi.",
-    "Yem kullanım süresi ve sıfır avlar dahil kişisel istatistik.",
-    "Eski tahmin formülleri temizlendi; görev bazlı dosya adları."
+    "Meralar listesinin mobilde daha az yer kaplaması; dört filtre tek satırda.",
+    "Ayarlar ve güncelleme kontrolü aynı yerel sürüm bilgisini kullanır."
   ]
 }

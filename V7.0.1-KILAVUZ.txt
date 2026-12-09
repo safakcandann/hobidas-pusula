@@ -1,0 +1,4 @@
+V7.0.1
+Meralar listesinin mobilde daha az yer kaplaması; dört filtre tek satırda.
+Ayarlar ve güncelleme kontrolü aynı yerel sürüm bilgisini kullanır.
+Mevcut V7.0 dosyalarının üzerine paketin tamamını yükleyin. Kişisel verileri temizlemeyin.
