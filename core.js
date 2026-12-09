@@ -427,6 +427,7 @@
                 mapInstance = null;
             }
             mapContainer.innerHTML = '';
+            spotMarkersMap = {};
 
             mapInstance = L.map('meraMap', {
                 center: [41.015, 28.88],
@@ -456,12 +457,12 @@
             // Mera işaretçileri
             SPOTS_DB.forEach(spot => {
                 const marker = L.marker([spot.lat, spot.lon], {
-                    icon: createFishMarkerIcon(false)
+                    icon: createFishMarkerIcon(false,spot.personal)
                 }).addTo(mapInstance);
 
                 marker.bindPopup(`
                     <div class="text-xs">
-                        <strong class="text-cyan-300 text-sm">${spot.name}</strong>
+                        <strong class="text-cyan-300 text-sm">${escapeHtml(spot.name)}</strong>
                         <div class="text-cyan-100/80 mt-0.5">${spot.bottom}</div>
                         <div class="text-amber-300 font-semibold mt-0.5">Akıntı: ${spot.current}</div>
                     </div>
@@ -595,8 +596,8 @@
                 const isSel = sel && sel.id === sp.id;
                 return `
                     <g onclick="event.stopPropagation(); selectSpotById('${sp.id}')" style="cursor:pointer">
-                        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isSel ? 13 : 9}" fill="${isSel ? '#10b981' : '#0284c7'}" stroke="${isSel ? '#fde047' : '#67e8f9'}" stroke-width="2.2"/>
-                        <text x="${px.toFixed(1)}" y="${(py - 15).toFixed(1)}" text-anchor="middle" fill="${isSel ? '#fde047' : '#bae6fd'}" font-size="${isSel ? '12' : '10'}" font-weight="700">${isSel ? sp.name.split(' ')[0] : ''}</text>
+                        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isSel ? 13 : 9}" fill="${sp.personal?'#ad8039':isSel ? '#10b981' : '#0284c7'}" stroke="${sp.personal?'#fff4ce':isSel ? '#fde047' : '#67e8f9'}" stroke-width="2.2"/>
+                        <text x="${px.toFixed(1)}" y="${(py - 15).toFixed(1)}" text-anchor="middle" fill="${sp.personal?'#ad8039':isSel ? '#fde047' : '#bae6fd'}" font-size="${isSel ? '12' : '10'}" font-weight="700">${isSel ? escapeHtml(sp.name.split(' ')[0]) : ''}</text>
                     </g>
                 `;
             }).join('');
@@ -659,10 +660,10 @@
             updateMapVisuals();
         }
 
-        function createFishMarkerIcon(isActive) {
+        function createFishMarkerIcon(isActive, personal=false) {
             return L.divIcon({
                 className: '',
-                html: `<div class="fish-marker ${isActive ? 'active-spot' : ''}"><i class="fa-solid fa-fish text-xs"></i></div>`,
+                html: `<div class="fish-marker ${isActive ? 'active-spot' : ''} ${personal?'hp-personal-marker':''}"><i class="fa-solid fa-fish text-xs"></i></div>`,
                 iconSize: [32, 32],
                 iconAnchor: [16, 16]
             });
@@ -810,7 +811,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
                                 ${idx === 0 ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">En Yakın</span>' : ''}
-                                <span class="text-xs sm:text-sm font-bold text-white truncate">${spot.name}</span>
+                                <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(spot.name)}</span>
                             </div>
                             <div class="text-[11px] text-cyan-200/70 mt-0.5 truncate">${spot.discovery?'KEŞİF · ':''}${escapeHtml(spot.bottom || '')}</div>
                         </div>
@@ -851,7 +852,7 @@
 
             Object.keys(spotMarkersMap).forEach(id => {
                 const isActive = (state.selectedSpot.id === id);
-                spotMarkersMap[id].setIcon(createFishMarkerIcon(isActive));
+                spotMarkersMap[id].setIcon(createFishMarkerIcon(isActive,SPOTS_DB.find(s=>s.id===id)?.personal));
             });
 
             if (distanceLine) {
@@ -1086,7 +1087,7 @@
 
         function populateMeraDatalist() {
             const dl = document.getElementById('meraDatalist');
-            dl.innerHTML = SPOTS_DB.map(s => `<option value="${s.name}"></option>`).join('');
+            dl.innerHTML = SPOTS_DB.map(s => `<option value="${escapeHtml(s.name)}"></option>`).join('');
         }
 
         function toggleJournalForm(forceState) {

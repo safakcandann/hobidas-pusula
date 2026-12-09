@@ -1,10 +1,9 @@
 {
-  "version": "8.0.0",
+  "version": "8.1.0",
   "date": "2026-12-09",
   "changes": [
-    "Ortak renk paleti, kompakt mera detayları ve uyumlu alt bilgi.",
-    "Yakın dört mera için saatlik model karşılaştırması; 34 türe ait kategori kuralları.",
-    "Sakarya debi CSP düzeltmesi; 8 kaynak bağlantılı mağaza adresi.",
-    "Canlı avda kural tabanlı yardım; oyunda WebGL perspektifli su ve ışık/kalite seçenekleri."
+    "Haritadan ve GPS ile kişisel mera kaydı, ayrı işaret ve model verileri.",
+    "Çanta kategorileri ve ürün arama sadeleştirildi.",
+    "Boğazda Olta: 3D geometri, zemin ve takım/yem seçimi, basılı tutarak atış."
   ]
 }

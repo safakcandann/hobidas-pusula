@@ -1,0 +1,14 @@
+/* Progressive disclosure, keeping all existing catalogue and inventory fields. */
+'use strict';
+(()=>{
+const original=renderGear;
+const groups=[['Kamış',['rod']],['Makine',['reel']],['Sahte yem',['silicone','microjig','minnow','topwater','spoon','rig']],['Misina / lider',['braid','leader','mono']],['İğne / jighead',['jighead','hook','snap','ring','weight']],['Aksesuar',['accessory','other']]];
+renderGear=function(){original();const form=$('hpGearEditor')?.querySelector('form'),category=$('gType'),name=$('gName'),results=$('hpGearResults'),brand=$('hp56brand');if(!form||!category||!name||!results||!brand)return;
+const heading=document.createElement('p');heading.className='hp-gear-step';heading.textContent='1 · Ekipman türünü seç';form.prepend(heading);const grid=document.createElement('div');grid.className='hp-gear-categories';heading.after(grid);
+const categoryLabel=category.previousElementSibling;categoryLabel.textContent='Alt kategori';const chips=[];function update(){for(const [b,keys] of chips)b.setAttribute('aria-pressed',String(keys.includes(category.value)));const keys=groups.find(g=>g[1].includes(category.value))?.[1]||[];for(const o of category.options)o.hidden=!keys.includes(o.value);category.hidden=keys.length===1;categoryLabel.hidden=category.hidden;}
+for(const [label,keys] of groups){const b=document.createElement('button');b.type='button';b.className='v4btn';b.textContent=label;b.onclick=()=>{if(!keys.includes(category.value)){category.value=keys[0];hp56change()}update()};grid.append(b);chips.push([b,keys])}category.addEventListener('change',update);update();
+const searchLabel=name.previousElementSibling;searchLabel.textContent='2 · Marka / model yaz';name.placeholder='Örn. Fujin Sniper, Daiwa';const filter=document.createElement('details');filter.className='hp69-disclosure';const summary=document.createElement('summary');summary.textContent='Markaya göre filtrele';filter.append(summary);brand.previousElementSibling.before(filter);filter.append(brand.previousElementSibling,brand);searchLabel.before(filter);
+const manual=document.createElement('p');manual.className='v4muted';manual.textContent='Listede yoksa ürün adını kendin yazıp kaydedebilirsin.';results.after(manual);const h=document.createElement('p');h.className='hp-gear-step';h.textContent='3 · Adet ve gerekli bilgiler';$('hp56fields').before(h);
+const count=$('hp56count');const hint=document.createElement('p');hint.className='v4muted';hint.textContent='Aramaya başla veya marka filtresi seç. Katalogda olmayan ürünler de eklenebilir.';results.before(hint);const refresh=()=>{const empty=!name.value.trim()&&!brand.value;results.hidden=empty;count.hidden=empty;hint.hidden=!empty};name.addEventListener('input',refresh);brand.addEventListener('change',refresh);category.addEventListener('change',refresh);for(const [b] of chips)b.addEventListener('click',refresh);refresh();
+};
+})();

@@ -1,0 +1,13 @@
+HOBİDAŞ PUSULA V8.1.0 — 1 HAFTALIK EKİP TESTİ
+
+Mevcut V8.0 üzerine kurulmuştur. Yüklemeden önce Ayarlar > Kişisel kayıtları JSON olarak indir seçeneğiyle yedek alın. ZIP'i açıp dosyaların tamamını mevcut GitHub deposunun main dalına yükleyin. V8.0 dosyalarını silmeyin. Supabase'de yeni işlem gerekmez.
+
+Test senaryoları:
+1. Ayarlar: yüklü ve yayımlanan sürüm 8.1.0 olmalı.
+2. Meralar > Meralarım: haritadan nokta seç, ad ver ve Tuzlu/Tatlı su seç. Altın pin, koşullar, liste filtresi, uygulama yeniden açıldığında kayıt. Kendi meran sadece cihazında saklanır; ekip paylaşımı ve hesap eşitlemesi bu pakette yok. Konum model servisine gönderilir. Gerçek saha ölçümü değildir.
+3. Çantam: kategori seç, model ara, ürün seç veya elle ekle, adet/atar gir, kaydet, düzenle. Aynı özellikte aynı ürün adedini artırmalı. Katalog 301 kayıt (model aileleri dahil); her modelin her varyantı bulunmaz.
+4. Boğazda Olta: grafik Orta/Yüksek 3D WebGL; Düşük 2D. LRF/Spin/Surf, yem ve zemin seç. Atış tuşunu basılı tut, bırak, vuruşta tasmala, gerilime göre sar. 3D basit prosedürel geometri, gerçekçi fizik ve tür modelleri tamamlanmış değildir. WebGL başarısızsa 2D'ye döner.
+5. Balığı Tanı, topluluk, bildirimler, mevcut çanta, av kayıtları ve yedekleme kontrolü.
+6. Geri bildirim: cihaz/işletim sistemi; ekran; yapılan işlem; beklenen ve gözlenen sonuç; ekran görüntüsü. Hata varsa yeniden üretme adımları.
+
+Doğrulama: tüm JS sözdizimi, 34 tür/tahmin testi, izole Chromium ortamında kişisel mera kaydı, backup snapshot, çanta kategori geçişi, 2D oyun atışı. Tam URL navigasyonu yönetici politikası nedeniyle engellendi; canlı API, WebGL, gerçek telefon ve uçtan uca testler yapılmadı.
