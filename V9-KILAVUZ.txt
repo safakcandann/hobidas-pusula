@@ -1,0 +1,16 @@
+HOBİDAŞ PUSULA  /  V9.0.0  /  9 Aralık 2026
+
+Boğazda Olta
+Diğer araçlar menüsünde Ayarlar’ın üzerinde. Sağa sola sürükleyerek yön seç. Olta at düğmesini basılı tutup bırak. Su altı kamerasıyla yemi takip edebilirsin. Sar düğmesine basılı tutarak topla, Aksiyon ile kamışa kısa hareket ver. Takılmada iki kısa hareket dene. Vuruşta Tasmala’ya dokun. Gerilim yükselirse sarmayı bırak veya kalamayı gevşet. A/D ile yürü, ok tuşlarıyla yönel, boşluk tuşuyla at ve sar. F aksiyon, C kamera.
+Av ayarlarında 7 temsili kıyı, 3 ışık, 4 hava ve 3 görüntü seçeneği var. Tarayıcı 3D çizimi açamazsa 2D görünüm kullanılır. Çantam’dan stokta olan, geçerli atarlı kamışlar ve gramajı bilinen uyumlu yemler listelenir. Yerel koleksiyon toplam sayıyı, her türün ağırlık rekorunu ve son 50 sanal avı tutar. Oyun kayıtları gerçek avları, bulut yedeğini ve lig sıralamasını etkilemez. Tüm hava, derinlik, ağırlık ve balık hareketleri oyun içi simülasyondur.
+
+Saha
+GPS yoksa Büyükçekmece örnek noktası etiketlenir. Elle seçilen konum aynı açık oturumda otomatik konum yenilemesinden korunur. Av planı yakın dört noktayı karşılaştırır. Fiziksel puan ayrı gösterilir. Saat tercihleri, kıyı özellikleri ve kayıtlı mera notları sıralamaya katkı verir. Tür tercihleri sezgiseldir. Av olasılığı ölçülmez.
+Canlı av başlangıcında Çantam’a kayıtlı kamış ve makine isteğe bağlı seçilebilir. Av günlüğüm içindeki Canlı av istatistiklerim bölümünde mera ve ekipman bazında süre, vuruş, sıfır av ve saat başına yakalama gösterilir. Eski kayıtlarda bulunmayan ekipman bilgileri tahmin edilmez.
+
+Kurulum ve test
+ZIP içindeki index.html yayın kökünde olmalı. Yerel deneme için bu klasörde python -m http.server 8080 --bind 127.0.0.1 çalıştırıp http://127.0.0.1:8080 adresini aç. PWA için HTTPS veya localhost kullan.
+node tests/forecast.test.cjs
+node tests/game.test.cjs
+node tests/release.test.cjs
+Mevcut Supabase şeması ve orijinal logolar korunur. Sürüm kontrolü Ayarlar’dan yapılabilir. Site verilerini silmek yedeksiz yerel kayıtları kaybettirebilir.

@@ -199,7 +199,7 @@
         const state = {
             userLat: 41.0155,
             userLon: 28.5850,
-            userLabel: 'Büyükçekmece, İstanbul',
+            userLabel: 'Örnek konum · Büyükçekmece', locationSource:'demo',
             selectedSpot: null,
             timeMode: 'LIVE',
             discipline: 'LRF',
@@ -447,12 +447,12 @@
             // Kullanıcı mavi radar noktası
             const userIcon = L.divIcon({
                 className: '',
-                html: '<div class="user-radar-dot" title="Sizin Konumunuz"></div>',
+                html: '<div class="user-radar-dot" title="Mesafe başlangıcı"></div>',
                 iconSize: [16, 16],
                 iconAnchor: [8, 8]
             });
             userMarker = L.marker([state.userLat, state.userLon], { icon: userIcon }).addTo(mapInstance);
-            userMarker.bindPopup('<strong>Konumunuz</strong><br><span class="text-xs">Mesafeler buradan ölçülür</span>');
+            userMarker.bindPopup('<strong>'+escapeHtml(state.userLabel)+'</strong><br><span class="text-xs">Mesafeler buradan ölçülür</span>');
 
             // Mera işaretçileri
             SPOTS_DB.forEach(spot => {
@@ -739,10 +739,14 @@
             state.userLat = lat;
             state.userLon = lon;
             state.userLabel = label;
+            state.locationSource = label === 'GPS Canlı Konumunuz' ? 'gps' : 'manual';
+            document.getElementById('hp9origin').textContent = label + ' · kuş uçuşu mesafeler';
+            window.dispatchEvent(new Event('hp-position'));
             document.getElementById('userLocText').textContent = `Konum: ${label}`;
 
             if (userMarker && mapInstance) {
                 userMarker.setLatLng([lat, lon]);
+                userMarker.setPopupContent('<strong>'+escapeHtml(label)+'</strong><br>Mesafeler buradan ölçülür');
             }
 
             renderSpotList();

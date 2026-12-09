@@ -1,141 +1,135 @@
+(() => {
 'use strict';
-const el=id=>document.getElementById(id);
-const canvas=el('scene'), ctx=canvas.getContext('2d'), action=el('action');
-let w,h,focal,horizon,player=0,yaw=0,phase='ready',age=0,clock=0,wait=0;
-let caught=0,range=0,tension=0,targetX=0,targetZ=20,holding=false,last=0;
-const directions=new Set();
-let drag=null;
-const game=document.querySelector('main');
-for(const event of ['contextmenu','selectstart','dragstart']){
- game.addEventListener(event,e=>e.preventDefault());
+const $=id=>document.getElementById(id),B=window.Bosphorus,engine=B.create(),s=engine.s,view=HPGame3D.create();
+const read=(key,otherwise)=>{try{return JSON.parse(localStorage.getItem(key))??otherwise}catch{return otherwise}};
+let stored=true;function save(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch{stored=false}}
+const bag=B.bag(read('hp4_gear',[])),book=read('hp9_fishing_book',{}),prefs=read('hp9_tackle',{});
+let records=Array.isArray(book?.records)?book.records:[],total=Number(book?.count)||0,best=book?.best&&typeof book.best==='object'?book.best:{};
+const set=(id,val)=>{if($(id).textContent!==val)$(id).textContent=val};
+const toggle=(id,on)=>{if($(id).hidden===!!on)$(id).hidden=!on};
+const entries=(id,list)=>{const select=$(id);select.replaceChildren();list.forEach((x,i)=>select.add(new Option(x.name,i)))};
+entries('site',B.sites);entries('rod',bag.rods);
+const choice=(id,value)=>{if(Array.from($(id).options).some(o=>o.value===String(value)))$(id).value=String(value)};
+function lures(){
+ const rod=bag.rods[+$('rod').value],select=$('lure'),old=select.value;select.replaceChildren();
+ bag.lures.forEach((l,i)=>{if(l.g>=rod.min&&l.g<=rod.max)select.add(new Option(l.name,i))});
+ choice('lure',old);$('apply').disabled=!select.options.length;
+ set('bag',select.options.length?(bag.rods.length>3||bag.lures.length>9?'Çantam’dan '+(bag.rods.length-3)+' kamış ve '+(bag.lures.length-9)+' yem okundu. Yalnızca atar aralığına uyan yemler listelenir.':'Çantam’a eklediğin kamış ve ağırlığı bilinen uyumlu yemleri burada kullanabilirsin.'):'Bu kamışın atar aralığına uygun yem yok. Başka bir kamış seç.')
 }
-const species=['istavrit','levrek','cinekop','zargana'].map(id=>{
- const row=HP6_FISH.find(f=>f[0]===id);
- const template=document.createElement('template');
- template.innerHTML=HP6Art.fish(id);
- const svg=template.content.firstElementChild;
- for(const child of [...svg.children]){
-  if(!['defs','g'].includes(child.localName))child.remove();
+$('rod').onchange=lures;$('site').onchange=()=>{$('ground').value=B.sites[+$('site').value].ground};
+const fields=['site','ground','rod','light','weather','quality'];
+function configure(){
+ for(const id of fields)choice(id,prefs?.[id]);
+ lures();choice('lure',prefs?.lure??2);
+ if(!$('lure').options.length){$('rod').value='0';lures()}
+}
+function apply(){
+ engine.reset();s.site=B.sites[+$('site').value];s.rod=bag.rods[+$('rod').value];s.lure=bag.lures[+$('lure').value];
+ for(const key of ['ground','light','weather','quality'])s[key]=$(key).value;
+ s.under=false;s.yaw=0;s.player=0;set('locationName',s.site.name);set('sea','BOĞAZDA OLTA');set('count',String(total));
+}
+configure();apply();
+const inputs=()=>{s.speed=+$('speed').value;s.drag=+$('drag').value/100;set('speedRead',s.speed.toFixed(2).replace('.',',')+'×');set('dragRead','%'+$('drag').value)};
+$('speed').oninput=$('drag').oninput=inputs;inputs();
+const open=()=>$('setup').open||$('collection').open;
+$('setupToggle').onclick=()=>{
+ for(const key of ['ground','light','weather','quality'])$(key).value=s[key];
+ $('site').value=B.sites.indexOf(s.site);$('rod').value=bag.rods.indexOf(s.rod);lures();$('lure').value=bag.lures.indexOf(s.lure);
+ set('renderInfo',s.renderReason?'3D kullanılamıyor. Tasarruflu görünüm etkin.':'Etkin görünüm · '+s.renderMode);
+ $('setup').showModal()
+};
+$('apply').onclick=()=>{apply();save('hp9_tackle',Object.fromEntries([...fields,'lure'].map(id=>[id,$(id).value])));$('setup').close();sync()};
+document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
+const size=r=>r.cm+' cm · '+(r.g<1000?r.g+' g':(r.g/1000).toFixed(2).replace('.',',')+' kg');
+function record(){
+ const f=s.fish,r={id:f.id,cm:f.cm,g:f.g,site:s.site.name,lure:s.lure.name,day:new Date().toLocaleDateString('tr-TR')};
+ const isBest=!best[f.id]||best[f.id].g<r.g;if(isBest)best[f.id]=r;
+ records=[r,...records].slice(0,50);total++;save('hp9_fishing_book',{count:total,best,records});
+ set('count',String(total));set('record',!stored?'CİHAZA KAYDEDİLEMEDİ':isBest?'KİŞİSEL REKOR':'YAKALADIN');set('size',size(r));set('fishName',f.name)
+}
+$('album').onclick=()=>{
+ const root=$('records');root.replaceChildren();
+ function add(tag,title,val=''){const el=document.createElement(tag);if(val){const b=document.createElement('b');b.textContent=val;el.append(b)}el.append(document.createTextNode(title));root.append(el)}
+ add('strong',total+' balık · '+B.species.filter(f=>best[f.id]).length+'/4 tür');
+ B.species.forEach(f=>add('div',f.name,best[f.id]?size(best[f.id]):'Henüz yok'));
+ if(records.length)add('strong','Son avlar');else add('p','İlk balığını yakaladığında tür, boy, ağırlık ve mera burada görünür.');
+ for(const r of records)if(r&&B.species[r.id]){add('div',B.species[r.id].name,size(r));add('p',[r.day,r.site,r.lure].join(' · '))}
+ $('collection').showModal()
+};
+let previous='',charge=false,walk=new Set(),aim=null,pressed=false,last=0,acc=0,lastDraw=0;
+const moving=()=>['ready','done','landed'].includes(s.phase);
+function stop(){charge=false;s.charge=0;s.holding=pressed=false;walk.clear();s.walk=0;aim=null}
+function sync(){
+ const p=s.phase,changed=previous!==p;
+ if(changed){
+  previous=p;charge=pressed=false;
+  if(p==='landed'){s.under=false;record()}
+  if(p==='done')s.under=false;
+  const retrieve=p==='retrieve',fight=p==='fight',snag=p==='snag';
+  toggle('landed',p==='landed');toggle('move',moving());toggle('view',retrieve||fight||snag||p==='bite');
+  toggle('recall',retrieve||snag);toggle('twitch',retrieve||snag);toggle('sliders',retrieve||fight);
+  $('setupToggle').disabled=!moving();$('action').disabled=p==='cast';$('album').disabled=!moving();
  }
- svg.setAttribute('viewBox','0 42 340 130');
- svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
- const name=row[1].split(' (')[0];
- svg.setAttribute('aria-label',name);
- const sprite=new Image();
- sprite.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
- return {name,svg,sprite};
+ const metric=engine.distance().toFixed(1)+' m · '+s.depth.toFixed(1)+' m derinlik';
+ set('depth',metric);set('wind',s.wind.toFixed(1)+' m/sn');set('drift',(s.drift<0?'← ':'→ ')+Math.abs(s.drift).toFixed(2)+' m/sn');
+ set('sky',s.rain>.08?'Yağmur':s.wind>5?'Rüzgârlı':s.light==='night'?'Gece':s.light==='day'?'Gündüz':'Gün batımı');
+ set('cameraText',s.under?'Kıyı':'Su altı');
+ const states={
+  ready:['Atışını hazırla','Yön için ekranı sürükle. Güç için basılı tut ve bırak.','Olta at'],
+  cast:['Yem havada','Atış mesafesi · '+s.dist.toFixed(1)+' m','Atılıyor…'],
+  retrieve:[s.follow>.16?'Yemi takip ediyor':s.depth>=engine.bottom()-.04?'Yem dipte':s.holding?'Yemi sarıyorsun':'Yem suda','Sar düğmesine basılı tut. Kısa hareketler için Aksiyon’a dokun.','Sar'],
+  bite:['Vuruş var!','Balığı kaçırmadan tasmala.','Tasmala'],
+  snag:['Yem takıldı','Sarmayı bırak. İki kısa hareketle yemi kurtar.','Aksiyon'],
+  fight:[s.tension>.8?'Sarmayı bırak!':s.run>.42?'Balık direniyor':'Misina gerilimi · %'+Math.round(s.tension*100),'Sarmak için basılı tut. Gerilim yükselirse bırak veya kalamayı gevşet.','Sar'],
+  landed:['Güzel av!','Koleksiyonunda tür rekorlarını görebilirsin.','Tekrar at'],
+  done:[s.message,'Yönünü, yemi veya sarım hızını değiştirebilirsin.','Yeniden at']
+ };
+ const [title,help,label]=states[p];
+ set('message',charge?'Atış gücü · %'+Math.round(s.charge*100):title);set('instruction',charge?'Oltayı atmak için bırak.':help);
+ set('action',charge?'Bırak':label);set('tackle',s.rod.name.split(' · ')[0]+'  /  '+s.lure.name);
+ toggle('twitch',p==='retrieve');toggle('meter',charge||p==='fight'||p==='bite');
+ const meter=$('meter').firstElementChild;meter.style.width=(100*(charge?s.charge:p==='bite'?1-s.age/1.65:s.tension))+'%';meter.style.backgroundColor=!charge&&p==='fight'&&s.tension>.8?'#ff815e':'#ffcf80'
+}
+function down(){
+ if(open()||pressed)return;pressed=true;
+ if(moving()){if(s.phase==='landed'||s.phase==='done')engine.reset();sync();pressed=charge=true;s.charge=.17}
+ else if(s.phase==='bite')engine.hook();else if(s.phase==='snag')engine.twitch();else if(s.phase==='fight'||s.phase==='retrieve')s.holding=true;
+ sync()
+}
+function up(cancel=false){if(charge&&!cancel)engine.cast(s.charge);charge=pressed=s.holding=false;s.charge=0;sync()}
+const btn=$('action');btn.onpointerdown=e=>{if(e.button!==0)return;btn.setPointerCapture(e.pointerId);down()};
+btn.onpointerup=()=>up();btn.onpointercancel=()=>up(true);btn.onlostpointercapture=()=>{if(pressed)up(true)};
+btn.onclick=e=>{if(e.detail===0){down();if(charge)s.charge=.77;up()}};
+$('recall').onclick=()=>{stop();s.under=false;engine.reset();sync()};$('twitch').onclick=()=>engine.twitch();
+$('camera').onclick=()=>{s.under=!s.under;sync()};
+for(const id of ['left','right']){
+ const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);walk.add(id)};b.onlostpointercapture=()=>walk.delete(id);
+ b.onclick=e=>{if(e.detail===0)s.player=B.clamp(s.player+(id==='left'?-1:1),-12,12)}
+}
+$('scene').onpointerdown=e=>{if(moving()){aim={x:e.clientX,yaw:s.yaw};$('scene').setPointerCapture(e.pointerId)}};
+$('scene').onpointermove=e=>{if(aim&&moving())s.yaw=B.clamp(aim.yaw+(aim.x-e.clientX)/$('scene').clientWidth,-.57,.57)};
+$('scene').onlostpointercapture=()=>aim=null;
+for(const key of ['contextmenu','dragstart','selectstart'])$('game').addEventListener(key,e=>e.preventDefault());
+window.addEventListener('keydown',e=>{
+ if(open()||e.target.matches('input,select,a')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)down()}
+ if(e.code==='KeyA'||e.code==='KeyD')walk.add(e.code==='KeyA'?'left':'right');
+ if(moving()&&e.code.startsWith('Arrow'))s.yaw=B.clamp(s.yaw+(e.code==='ArrowRight'?.035:-.035),-.57,.57);
+ if(e.code==='KeyF'&&!e.repeat)engine.twitch();
+ if(e.code==='KeyC'&&!e.repeat&&!$('view').hidden)$('camera').click()
 });
-let hooked=species[0];
-const gameLures={lrf:[['worm','Silikon + jighead · 3 g',3],['jig','Micro jig · 5 g',5],['spoon','Kaşık · 7 g',7]],spin:[['minnow','Minnow · 15 g',15],['jig','Metal jig · 20 g',20],['spoon','Kaşık · 12 g',12]],surf:[['bait','Yemli dip takımı · 120 g',120],['bait2','Yemli dip takımı · 150 g',150]]};
-function gameOptions(){el('gameLure').replaceChildren(...gameLures[el('gameRod').value].map(([k,n,g])=>{const o=document.createElement('option');o.value=k;o.textContent=n;o.dataset.weight=g;return o}))}el('gameRod').onchange=gameOptions;gameOptions();
-function lureWeight(){return Number(el('gameLure').selectedOptions[0]?.dataset.weight)||5}
-let castPower=0,charging=false;
-function resize(){
- const scale=Math.min(devicePixelRatio||1,el('quality').value==='high'?2:1.3);
- w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
- ctx.setTransform(scale,0,0,scale,0,0);focal=Math.min(w*1.2,h*.94);horizon=h*.37;
-}
-function point(x,y,z){
- const dx=x-player,depth=Math.max(.4,z*Math.cos(yaw)+dx*Math.sin(yaw));
- return [w/2+focal*(dx*Math.cos(yaw)-z*Math.sin(yaw))/depth,horizon+focal*(2.4-y)/depth];
-}
-function path(points,color,width=0){
- ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
- if(width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}else{ctx.closePath();ctx.fillStyle=color;ctx.fill()}
-}
-function gradient(y1,y2,top,bottom){const g=ctx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
-function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function draw(){
- const daylight=el('daylight').value,light=daylight==='night'?.15:daylight==='dusk'?.65:1;ctx.fillStyle=gradient(0,horizon,daylight==='night'?'#102536':daylight==='dusk'?'#687f99':'#8fcad3',daylight==='night'?'#46556a':'#ffe4ad');ctx.fillRect(0,0,w,horizon+1);
- const sun=point(66,34,210);dot(...sun,Math.min(w,h)*.048,'#fff1cb');
- for(let band=0;band<2;band++){
-  const ridge=[];for(let x=-450;x<=450;x+=5){const y=8+4*Math.sin(x*.05+band)+3*Math.sin(x*.12+band);ridge.push(point(x,y,175-band*28))}
-  path([...ridge,[w*8,horizon+20],[-w*8,horizon+20]],band?'#719897':'#9bb0a3');
- }
- ctx.fillStyle=gradient(horizon,h,'#78b3b0','#124955');ctx.fillRect(0,horizon,w,h-horizon);window.HPWater?.draw(ctx,w,h,horizon,clock,yaw,player,el('quality').value,light);
- // Two pylons, catenary and suspenders share the camera projection.
- for(const x of [-48,48])path([point(x,0,105),point(x,22,105)],'#506e74',4);
- const cables=[];for(let x=-48;x<=48;x+=4){const y=8+14*(x/48)**2;cables.push(point(x,y,105));path([point(x,6,105),point(x,y,105)],'#718b89',1)}
- path(cables,'#516f70',2);path([point(-165,6,105),point(165,6,105)],'#596f71',3);
- for(let i=0;i<9;i++){const x=((clock*(3+i%3)+i*24)%220)-110, a=point(x,6.15,105), b=point(x+(i%3===0?4:2),6.15,105);ctx.fillStyle=['#b97856','#d4d0bc','#4b7d92'][i%3];ctx.fillRect(a[0],a[1]-(i%3===0?4:2),Math.max(2,b[0]-a[0]),i%3===0?4:2);if(daylight==='night')dot(b[0],a[1]-1,1.3,'#ffe5a5')}
- if(daylight==='night'||daylight==='dusk')for(let x=-100;x<=100;x+=8){dot(...point(x,6.4,105),1.4,'#fbc981')}
- 
- for(let i=0;i<(el('quality').value==='low'?60:150);i++){
-  const z=2+(i*73%106)+Math.sin(clock*.65+i)*.3,x=i*37%151-75;
-  path([point(x,0,z),point(x+.35+z*.026,0,z)],i%4?'#a4d3c34d':'#f0dfaa99',Math.max(.7,3/z));
- }
- for(let i=0;i<6;i++){
-  const x=9*Math.sin(clock*.24+i*2),z=9+i*3,p=point(x,-.12,z),size=focal*.47/z;
-  ctx.save();ctx.translate(...p);ctx.scale(Math.cos(clock*.24+i*2)>0?1:-1,1);ctx.fillStyle='#235f6590';
-  ctx.beginPath();ctx.ellipse(0,0,size,size*.26,0,0,7);ctx.fill();path([[-size,0],[-size*1.5,-size*.35],[-size*1.5,size*.35]],'#235f6590');ctx.restore();
- }
- const ground=el('gameGround').value;const palette=ground==='sand'?['#c4af86','#d4c09a']:ground==='rock'?['#777c73','#91948b']:['#947661','#a68968'];for(let i=-18;i<18;i++)for(let z=1;z<5;z+=.5)path([point(i,.6,z),point(i+1,.6,z),point(i+1,.6,z+.5),point(i,.6,z+.5)],palette[Math.abs(i+z*2)%2]);for(let i=0;i<160;i++){const x=(i*17%91-45)/3,z=1+(i*19%38)/10,p=point(x,.61,z),r=Math.max(.5,4/z);if(ground==='sand')dot(...p,r*.28,i%2?'#aa976f':'#e7d2ad');if(ground==='rock'){path([[p[0]-r,p[1]],[p[0]-r*.5,p[1]-r],[p[0]+r*.65,p[1]-r*.6],[p[0]+r,p[1]]],i%2?'#5b665f':'#a6ada0')}}
- for(let i=-15;i<=15;i+=5){path([point(i,-1,4),point(i,1,4)],'#654f45',7)}
- for(let x=-16;x<=16;x+=8){const a=point(x,.6,4),b=point(x,3.8,4),c=point(x,3.8,4.5);path([a,b,c],'#43534e',Math.max(2,w/190));if(daylight!=='day'){ctx.save();ctx.shadowColor='#ffe3a0';ctx.shadowBlur=12;dot(...c,3,'#ffe3a0');ctx.restore()}}
- 
- const bend=phase==='fight'?tension*35:0,tip=[w*.62+Math.sin(clock*5)*(phase==='fight'?8:1),h*(phase==='cast'?.40:.50)+bend];
- ctx.lineCap='round';path([[w*.99,h*1.04],[w*.85,h*.86]],'#30483e',Math.max(24,w*.09));path([[w*.85,h*.86],[w*.81,h*.82]],'#bd906e',Math.max(16,w*.06));path([[w*.90,h*1.03],[w*.77,h*.72],[(w*.77+tip[0])/2,(h*.72+tip[1])/2-bend*.15],tip],'#263a36',4);path([[w*.90,h*1.03],[w*.82,h*.84]],'#be9567',12);ctx.save();ctx.translate(w*.82,h*.88);ctx.fillStyle='#263c3e';ctx.beginPath();ctx.ellipse(0,0,16,23,-.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c0c6b9';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(-8,-8,12,10,-.4,0,Math.PI*2);ctx.stroke();const spin=holding?clock*13:0;path([[0,0],[Math.cos(spin)*18,Math.sin(spin)*18]],'#c0c6b9',3);ctx.restore();
- if(!['ready','done'].includes(phase)){
-  const fly=phase==='cast'?Math.min(1,age/.6):1;
-  const p=point(player+(targetX-player)*fly,Math.sin(fly*Math.PI)*4+.1*Math.sin(clock*5),4+(targetZ-4)*fly);
-  if(phase==='fight'){
-   const size=Math.min(w*.35,focal*1.7/Math.max(4,targetZ));
-   ctx.save();ctx.translate(p[0],p[1]+size*.09);ctx.rotate(.18*Math.sin(clock*7));
-   ctx.globalAlpha=.85-.35*Math.min(1,range);
-   if(hooked.sprite.naturalWidth)ctx.drawImage(hooked.sprite,-size*.12,-size*.18,size,size*.38);
-   ctx.restore();
-   ctx.strokeStyle='#e0f3e29c';ctx.lineWidth=1.4;ctx.beginPath();
-   ctx.ellipse(p[0],p[1]+3,size*(.34+.08*Math.sin(clock*6)),size*.075,0,0,2*Math.PI);ctx.stroke();
+window.addEventListener('keyup',e=>{if(e.code==='Space'&&pressed)up();if(e.code==='KeyA'||e.code==='KeyD')walk.delete(e.code==='KeyA'?'left':'right')});
+window.addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=0});
+function frame(now){
+ const dt=last?Math.min(.25,(now-last)/1000):0;last=now;
+ if(!open()&&!document.hidden){
+  acc+=dt;s.walk=Number(walk.has('right'))-Number(walk.has('left'));
+  while(acc>=1/60){if(charge)s.charge=Math.min(1,s.charge+.8/60);engine.step(1/60);acc-=1/60}
+  if(now-lastDraw>=(s.quality==='high'?15:s.quality==='low'?40:31)||s.phase!==previous){
+   view.draw(s);sync();lastDraw=now
   }
-  path([tip,[(tip[0]+p[0])/2,(tip[1]+p[1])/2+8],p],'#f6f3d9bc',1.3);dot(...p,4,'#ff805a');
  }
+ requestAnimationFrame(frame)
 }
-function setup(open){el('gameSetup').hidden=!open;el('setupToggle').setAttribute('aria-expanded',String(open));}el('setupToggle').onclick=()=>setup(el('gameSetup').hidden);el('setupClose').onclick=el('setupApply').onclick=()=>setup(false);function state(name,text,label){phase=name;age=0;setup(false);el('setupToggle').disabled=!['ready','done'].includes(name);el('message').textContent=text;action.textContent=label;el('meter').hidden=name!=='fight'}
-function cast(){
- el('landed').hidden=true;
- el('landed').classList.remove('show');
- hooked=species[Math.floor(Math.random()*species.length)];
- const dist=(12+castPower*20)*(el('gameRod').value==='surf'?1.6:el('gameRod').value==='spin'?1.25:1);castPower=0;targetX=player+Math.sin(yaw)*dist;targetZ=Math.cos(yaw)*dist;wait=2.4+Math.random()*4+Math.max(0,4-lureWeight()/3)*.25;
- state('cast','Yem suya doğru gidiyor.','Geri çek');
-}
-function finish(success){
- holding=false;
- if(success){
-  caught++;el('count').textContent=caught+' balık';
-  const display=el('landed');
-  display.replaceChildren(hooked.svg.cloneNode(true));
-  display.hidden=false;display.classList.add('show');
- }
- state('done',success?hooked.name+' yakaladın!':'Balık kaçtı. Yeni bir atış dene.','Yeniden at');
-}
-function press(){
- if(phase==='ready'||phase==='done')cast();
- else if(phase==='bite'){range=1;tension=.22;holding=true;state('fight','Sarmak için basılı tut. Gerilince bırak.','Sar')}
- else if(phase==='fight')holding=true;
- else state('ready','Misina toplandı. Tekrar atabilirsin.','Olta at');
-}
-function step(dt){
- clock+=dt;age+=dt;if(charging){castPower=Math.min(1,castPower+dt*.85);el('message').textContent='Atış gücü: %'+Math.round(castPower*100)+' · bırakınca atar';}
- if(phase==='ready'||phase==='done')player=Math.max(-12,Math.min(12,player+((directions.has('right')?1:0)-(directions.has('left')?1:0))*dt*5));
- if(phase==='cast'&&age>=.6)state('wait','Vuruş bekleniyor…','Geri çek');
- if(phase==='wait'&&age>=wait)state('bite','Vuruş! Şimdi tasmala.','Tasmala');
- if(phase==='bite'&&age>2)finish(false);
- if(phase==='fight'){
-  const pull=.09+.07*Math.sin(clock*4)+.05*Math.sin(clock*7);tension=Math.max(0,tension+dt*(holding?.27+pull:-.48+pull));range+=dt*(holding?-.28:.037+pull*.13);targetZ=Math.max(4,4+range*18);el('meter').value=100*tension;
-  if(tension>=1||range>1.22)finish(false);else if(range<=0)finish(true);
- }
-}
-let scene3d=null,failed3d=false;const canvas3d=el('scene3d');canvas3d.addEventListener('webglcontextlost',e=>{e.preventDefault();failed3d=true;canvas3d.hidden=true});
-function frame(t){step(Math.min(.05,(t-(last||t))/1000));if(el('quality').value!=='low'&&!failed3d){try{canvas3d.hidden=false;if(!scene3d)scene3d=window.HPGame3D?.create(canvas3d);if(!scene3d)throw Error('WebGL yok');scene3d.draw({player,yaw,phase,age,clock,targetX,targetZ,tension,holding,quality:el('quality').value,light:el('daylight').value,ground:el('gameGround').value,lure:el('gameLure').value})}catch{failed3d=true;canvas3d.hidden=true;draw()}}else{canvas3d.hidden=true;draw()}last=t;requestAnimationFrame(frame)}
-for(const dir of ['left','right']){
- const b=el(dir);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);directions.add(dir)};
- b.onlostpointercapture=()=>directions.delete(dir);
-}
-canvas.onpointerdown=e=>{drag={x:e.clientX,yaw};canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(drag&&(phase==='ready'||phase==='done'))yaw=Math.max(-.48,Math.min(.48,drag.yaw+(drag.x-e.clientX)/w))};
-canvas.onlostpointercapture=()=>drag=null;
-action.onpointerdown=e=>{action.setPointerCapture(e.pointerId);if(phase==='ready'||phase==='done'){charging=true;castPower=.15}else press()};action.onpointerup=()=>{if(charging){charging=false;cast()}holding=false};action.onlostpointercapture=()=>{holding=false;charging=false};
-action.onclick=e=>{if(e.detail===0){castPower=.65;press()}};
-onkeydown=e=>{if(!el('gameSetup').hidden||['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;const dir={KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right'}[e.code];if(dir){e.preventDefault();directions.add(dir)}if(e.code==='Space'&&e.target.tagName!=='A'){e.preventDefault();if(!e.repeat)press()}};
-onkeyup=e=>{directions.delete(({KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right'})[e.code]);if(e.code==='Space')holding=false};
-onblur=()=>{holding=false;directions.clear()};onresize=resize;el('quality').onchange=resize;resize();requestAnimationFrame(frame);
+sync();requestAnimationFrame(frame);
+})();

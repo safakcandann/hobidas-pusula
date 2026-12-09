@@ -12,9 +12,53 @@ function speciesContext(key,x,s){const month=Number(x?.time?.slice(5,7));const l
 const preferred={istavrit:['microjig','rig'],levrek:['minnow','rig','topwater'],cinekop:['minnow','microjig','spoon'],turna:['minnow','spoon','rig'],tatlilevrek:['microjig','rig'],sudak:['rig','microjig'],kefal:['minnow','spoon','rig'],eskina:[],mirmir:['baitrig'],iskorpit:[],karagoz:['baitrig'],ispari:['baitrig'],cupra:['baitrig'],kefaldeniz:['baitrig'],zargana:['surfacebait'],mezgit:['baitrig'],barbun:['baitrig'],tekir:['baitrig'],kirlangic:['baitrig'],trakonya:[],dil:['baitrig'],kalkan:[],uskumru:['microjig','sabiki'],kolyoz:['microjig','sabiki'],sardalya:[],hamsi:[],palamut:['microjig','minnow','spoon'],minekop:['baitrig'],sazan:['baitrig'],yayin:['baitrig'],kizilkanat:['baitrig'],kadife:['baitrig'],capak:['baitrig'],gumus:[]};
 function lureCategory(l){const t=String([l.name,l.details?.components,l.specs].filter(Boolean).join(' ')).toLocaleLowerCase('tr');const cat=l.category||(/micro.?jig|metal.?jig|mikro.?jig/i.test(t)?'microjig':/minnow|dalarlı/i.test(t)?'minnow':/pencil|popper|topwater/i.test(t)?'topwater':/kaşık|spoon/i.test(t)?'spoon':'rig');if(cat!=='rig')return cat;if(/çapari|sabiki/.test(t))return 'sabiki';if(/yüzey.*yemli|şamandıralı.*yemli/.test(t))return 'surfacebait';if(/yemli|feeder|method feeder|dip takımı|dip oltası|sazan takımı/.test(t)&&!/silikon|jighead/.test(t))return 'baitrig';if(/jighead|silikon|worm|shad|ajing/.test(t))return 'rig';return 'unknown';}
 function technique(key){const known=Object.prototype.hasOwnProperty.call(preferred,key);const c=known?preferred[key]:[];return {known,categories:c,observationOnly:!c.length};}
-function bestWindow(rows,s){let best=null;for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];if(!a||!b||Date.parse(b.time)-Date.parse(a.time)!==3600000)continue;const x=conditions(a,s),y=conditions(b,s);if(!Number.isFinite(x?.n)||!Number.isFinite(y?.n)||x.hazard||y.hazard)continue;const value=Math.round((x.n+y.n)/2);if(!best||value>best.value)best={start:a.time,end:b.time,value,first:a};}return best;}
+// Ranking hints are separate from the weather index. Never override a hazard or impute missing weather.
+const preferenceGroups=[
+ ['istavrit uskumru kolyoz sardalya hamsi','akşam',[17,23],/ışık|rıhtım|iskele|liman|mendirek/],
+ ['levrek tatlilevrek turna kefal','sabah',[5,9],/sığ|kum|geçiş|kıyı|mendirek/],
+ ['cinekop palamut zargana','gündüz',[7,16],/kanal|boğaz|akıntı|açık/],
+ ['eskina iskorpit karagoz ispari','akşam',[18,23],/kayal|taş|tahkimat/],
+ ['mirmir cupra mezgit barbun tekir kirlangic trakonya dil kalkan minekop','sabah',[5,10],/kum|çamur/],
+ ['sudak yayin sazan kadife','akşam',[17,22],/koy|saz|göl|baraj/],
+ ['gumus kefaldeniz capak kizilkanat','gündüz',[8,16],/sığ|liman|saz|göl/]
+];
+function preference(key,s,time){
+ const p=preferenceGroups.find(r=>r[0].split(' ').includes(key)),reasons=[];
+ const prior=s.speciesBonus?.[key],h=Number(time.slice(11,13));
+ let points=0;
+ if(finite(prior)&&prior>0){points+=Math.min(9,prior*.45);reasons.push('mera notu')}
+ if(p){
+  const [start,end]=p[2];
+  if(h>=start&&h<=end){points+=7;reasons.push(p[1]+' saatleri')}
+  if(p[3].test([s.bottom,s.name,s.current].join(' ').toLocaleLowerCase('tr'))){points+=5;reasons.push('kıyı yapısı')}
+ }
+ return {points,reasons};
+}
+function bestWindow(rows,s,key){
+ let best=null;
+ for(let i=0;i<rows.length-1;i++){
+  const a=rows[i],b=rows[i+1];
+  if(!a||!b||Date.parse(b.time)-Date.parse(a.time)!==3600000)continue;
+  const x=conditions(a,s),y=conditions(b,s);
+  if(!finite(x?.n)||!finite(y?.n)||x.hazard||y.hazard)continue;
+  const value=Math.round((x.n+y.n)/2),pref=preference(key,s,a.time),rank=value+pref.points;
+  if(!best||rank>best.rank)best={start:a.time,end:b.time,value,first:a,rank,reasons:pref.reasons};
+ }
+ return best;
+}
+function equipmentStats(history,field){
+ const by=new Map();
+ for(const row of history){
+  const name=String(row?.[field]||'').trim(),duration=(row?.end-row?.start)/36e5;
+  if(!name||!finite(duration)||duration<=0||duration>24||!finite(row.count)||row.count<0)continue;
+  const item=by.get(name)||{name,hours:0,fish:0,hits:0,n:0,empty:0};
+  item.n++;item.hours+=duration;item.fish+=row.count;item.hits+=Math.max(0,Number(row.hit)||0);if(!row.count)item.empty++;
+  by.set(name,item);
+ }
+ return [...by.values()].sort((a,b)=>b.hours-a.hours);
+}
 function pairs(gear,key,x,s){const c=conditions(x,s);if(!Number.isFinite(c?.n)||c.hazard)return [];const cats=preferred[key]||[];if(!cats.length)return [];const rods=gear.filter(g=>g.type==='rod'&&g.qty!==0&&valid(g.min,0,1000)&&valid(g.max,.01,1000)&&g.max>=g.min);const ls=gear.filter(g=>g.type==='lure'&&g.qty!==0&&valid(g.max,.01,1000));const out=[];for(const r of rods)for(const l of ls){if(l.max<r.min||l.max>r.max)continue;const cat=lureCategory(l);if(!cats.includes(cat))continue;const tough=finite(x?.wind)&&x.wind>=18||finite(x?.current)&&x.current>=1.8;const relative=(l.max-r.min)/Math.max(.1,r.max-r.min);const rank=(cats.length-cats.indexOf(cat))*10-Math.abs(relative-(tough?.55:.30))*6;out.push({r,l,rank});}return out.sort((a,b)=>b.rank-a.rank);}
 // Attribute duration and captures to recorded lure segments only. Include zero-catch sessions.
 function effort(history,area){const result=new Map();for(const s of Array.isArray(history)?history:[]){if(area&&s.area!==area)continue;if(!finite(s.start)||!finite(s.end)||s.end<=s.start||s.end-s.start>86400000)continue;const events=Array.isArray(s.events)?s.events.filter(e=>finite(e.at)&&e.at>=s.start&&e.at<=s.end).sort((a,b)=>a.at-b.at):[];let name='',at=s.start;const get=n=>{if(!result.has(n))result.set(n,{name:n,minutes:0,fish:0,sessions:0});return result.get(n)};const seen=new Set();for(const e of events){if(e.kind==='lure'){if(name)get(name).minutes+=(e.at-at)/60000;name=String(e.lure||'').trim();at=e.at;if(name)seen.add(name);}else if(e.kind==='count'&&name&&e.lure===name)get(name).fish++;}if(name)get(name).minutes+=(s.end-at)/60000;for(const n of seen)get(n).sessions++;}return [...result.values()].filter(r=>r.minutes>0).map(r=>({...r,rate:r.fish*60/r.minutes})).sort((a,b)=>b.minutes-a.minutes);}
-root.HPForecast={conditions,speciesContext,pairs,effort,sources,technique,bestWindow,lureCategory};if(typeof module!=='undefined')module.exports=root.HPForecast;
+root.HPForecast={conditions,speciesContext,pairs,effort,equipmentStats,sources,technique,bestWindow,lureCategory};if(typeof module!=='undefined')module.exports=root.HPForecast;
 })(typeof globalThis!=='undefined'?globalThis:this);

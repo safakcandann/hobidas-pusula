@@ -1,9 +1,8 @@
 {
-  "version": "8.1.1",
+  "version": "9.0.0",
   "date": "2026-12-09",
   "changes": [
-    "Çantada kategori/marka ve kayıt filtreleri, üç aşamalı ekipman ekleme.",
-    "Oyunda su ve zemin ayrımı, kamera önünde kol ve kamış, köprü trafiği ve gece ışıkları.",
-    "Kompakt açılır oyun ayarları."
+    "Boğazda Olta’da yedi mera, su altı kamerası, Çantam ve yerel rekorlar.",
+    "Av planında türe göre sıralama, örnek konum bilgisi ve kişisel takım istatistikleri."
   ]
 }
