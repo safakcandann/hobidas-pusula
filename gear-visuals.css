@@ -1,0 +1,43 @@
+/* Hobidaş Pusula 9.1 — scoped to tackle bag. No external assets. */
+#v4module .hp91-hero{margin:8px 0 12px;padding:16px;border-radius:16px;background:#204838;color:#fcfbf5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid #204838}
+#v4module .hp91-hero small{font-size:11px;letter-spacing:.09em;color:#d4e0cf}#v4module .hp91-hero h2{font:600 24px/1.2 Georgia,serif;margin:4px 0;color:#fcfbf5!important}#v4module .hp91-hero p{font-size:12px;color:#e2ebdd!important;margin:0}
+#v4module .hp91-hero img{width:82px;max-width:100%;background:#f1efe5;border-radius:14px}
+#v4module .hp91-hero button{grid-column:1/-1;background:#fcfbf5;color:#204838;border-color:#fcfbf5;font-weight:700;min-height:44px;margin:0}
+#v4module .hp91-sectiontitle{font-weight:750;font-size:17px;line-height:1.3;margin:5px 0 2px;color:var(--ink,#204838)}
+#v4module .hp91-muted{font-size:12px;line-height:1.45;color:var(--hp54-muted,#597566);margin:0}
+#v4module .hp91-step{display:flex;gap:4px;align-items:center;font-size:11px;font-weight:650;margin:0 0 14px;color:var(--hp54-muted,#597566)}
+#v4module .hp91-step span{flex:1;min-width:0;padding:8px 2px;text-align:center;border-radius:7px;border:1px solid var(--line,#dce3d7);white-space:nowrap}
+#v4module .hp91-step span[aria-current=step]{background:#204838;color:#fff;border-color:#204838}
+#v4module .hp91-step span.done{background:#dfe7da;color:#204838}
+#v4module .hp91-stage{display:grid;gap:12px;min-width:0}#v4module .hp91-stage[hidden]{display:none!important}
+#v4module .hp91-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#v4module .hp91-category{display:grid;grid-template-columns:1fr;gap:3px;padding:10px 8px 12px;border:1px solid #d8e0d4;border-radius:12px;background:#fcfbf5;color:#204838;text-align:center;min-width:0;min-height:113px;line-height:1.25;margin:0}
+#v4module .hp91-category img{width:100%;height:58px;object-fit:contain;margin:auto}#v4module .hp91-category strong{font-size:14px;font-weight:750}#v4module .hp91-category small{font-size:11px;color:#597566}
+#v4module .hp91-category:active{background:#e0e8da}#v4module .hp91-choices{display:flex;gap:8px;flex-wrap:wrap}
+#v4module .hp91-choices button{font-size:12px;min-height:36px;padding:6px 10px;border-radius:20px;margin:0;border:1px solid var(--line,#dce3d7);color:var(--ink,#204838);background:var(--sheet,#fcfbf5)}
+#v4module .hp91-choices button[aria-pressed=true]{background:#204838;color:#fff;border-color:#204838}
+#v4module .hp91-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}#v4module .hp91-controls label{font-size:12px;font-weight:600}
+#v4module .hp91-controls input,#v4module .hp91-controls select,#v4module .hp91-filter input,#v4module .hp91-filter select{width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box}
+#v4module .hp91-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin:0}#v4module .hp91-filter>label{min-width:0}
+#v4module .hp91-filter .hp91-full{grid-column:1/-1}
+#v4module .hp91-results{max-height:none!important;overflow:visible!important;display:grid;gap:8px;padding:0;min-width:0}
+#v4module .hp91-product{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:6px;border:1px solid var(--line,#dce3d7);background:var(--sheet,#fcfbf5);border-radius:12px;align-items:center;min-width:0;padding:5px}
+#v4module .hp91-product .hp91-select{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center;text-align:left;width:100%;padding:4px;background:transparent;border:0;min-height:68px;color:var(--ink,#204838);min-width:0;margin:0}
+#v4module .hp91-product .hp91-select img{background:#f0efe5;border-radius:8px;width:60px;height:55px;object-fit:contain}
+#v4module .hp91-product .hp91-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}#v4module .hp91-product b{font-size:13px;line-height:1.3;color:var(--ink,#204838)}#v4module .hp91-product small{font-size:11px;line-height:1.4;color:var(--hp54-muted,#597566)}
+#v4module .hp91-fav{width:40px;height:44px;font-size:25px;color:#a48651;background:transparent;border:0;line-height:1;margin:0}#v4module .hp91-fav[aria-pressed=true]{color:#946c20;background:#f0e7d2;border-radius:9px}
+#v4module .hp91-empty{padding:16px 12px;border-radius:11px;background:var(--surface-inset,#f1efe5);color:var(--ink,#204838);font-size:13px;line-height:1.5}
+#v4module .hp91-selected{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;padding:10px;gap:10px;background:#e4ebdf;border-radius:11px;color:#204838;min-width:0;overflow-wrap:anywhere}
+#v4module .hp91-selected img{width:70px;height:55px;object-fit:contain}#v4module .hp91-selected b{font-size:14px}#v4module .hp91-selected small{display:block;font-size:11px;color:#597566}
+#v4module .hp91-inv-card{padding:10px;border:1px solid var(--line,#dce3d7);border-radius:12px;background:var(--sheet,#fcfbf5);display:grid;gap:6px;min-width:0;margin:7px 0}
+#v4module .hp91-inv-main{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0}#v4module .hp91-inv-main img{width:62px;height:54px;object-fit:contain;background:#f1efe5;border-radius:8px}#v4module .hp91-inv-main b{font-size:14px;line-height:1.35;overflow-wrap:anywhere}#v4module .hp91-inv-main small{display:block;font-size:11px;color:var(--hp54-muted,#597566);overflow-wrap:anywhere}#v4module .hp91-qty{font-size:11px;border-radius:6px;padding:5px 6px;background:var(--surface-inset,#f1efe5);white-space:nowrap;color:var(--ink,#204838)}
+#v4module .hp91-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}#v4module .hp91-actions .v4btn{font-size:12px;padding:8px 12px;min-height:38px;margin:0}
+#v4module .hp91-group-title{display:flex;align-items:center;justify-content:space-between;padding-top:12px;margin:4px 0 2px;font-size:13px;font-weight:750;color:var(--ink,#204838)}
+#v4module .hp91-stage .v4btn{min-height:44px;white-space:normal;margin:0}#v4module .hp91-stage .hp91-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#v4module .hp91-stage .hp91-footer .v4btn{font-size:12px}#v4module .hp91-source{font-size:12px;overflow-wrap:anywhere}#v4module .hp91-source a{color:var(--pine,#204838);text-decoration:underline}
+#v4module .hp91-stage #hp56fields .v4grid{min-width:0}#v4module .hp91-stage #hp56fields input{min-width:0;font-size:16px}
+#v4module .hp91-stage .hp69-optional{margin-top:8px;grid-column:1/-1}#v4module .hp91-stage #gName{font-size:16px}
+#v4module .hp91-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#v4module .hp91-nav button{min-height:40px;font-size:12px;white-space:normal;line-height:1.3;margin:0}
+#v4module .hp91-stage [hidden],#v4module .hp91-inv-card [hidden]{display:none!important}
+@media(min-width:550px){#v4module .hp91-categories{grid-template-columns:repeat(3,minmax(0,1fr))}#v4module .hp91-nav{grid-template-columns:repeat(4,minmax(0,1fr))}#v4module .hp91-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#v4module .hp91-controls .hp91-full{grid-column:1/-1}}
+@media(max-width:350px){#v4module .hp91-hero img{width:64px}#v4module .hp91-inv-main{grid-template-columns:48px minmax(0,1fr) auto}#v4module .hp91-inv-main img{width:48px}#v4module .hp91-product .hp91-select{grid-template-columns:48px minmax(0,1fr)}#v4module .hp91-product .hp91-select img{width:48px}}

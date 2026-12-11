@@ -1,0 +1,31 @@
+HOBİDAŞ PUSULA  /  V9.1.0  /  11 Aralık 2026
+
+BU BİR DELTA GÜNCELLEME PAKETİDİR; bağımsız tam uygulama değildir.
+Temel: safakcandann/hobidas-pusula main, V9.0.0, commit 35b8e61ddbbc3e8527dd2223d112e70a33574570.
+
+KURULUM
+1. Ayarlar'dan kullanıcıya ait yerel kayıtların yedeğini alın. Kod yedeği kullanıcı verisi yedeği değildir.
+2. GitHub'da V9'un tam arşivini indirin:
+   https://github.com/safakcandann/hobidas-pusula/archive/35b8e61ddbbc3e8527dd2223d112e70a33574570.zip
+3. Bu ZIP'i çıkarın; içindeki dosyaları mevcut main dalının KÖKÜNE yükleyin. tests klasörü varsa kendi konumunda kalmalıdır.
+   Eski V9 dosyalarını silmeyin. ZIP dosyasının kendisini veya üst klasörü siteye yüklemeyin.
+4. Commit changes sonrası GitHub Pages yayınını kontrol edin. Ayarlar'da V9.1.0 yazmasını bekleyin; uygulamayı yeniden açın. Site verilerini silmeyin.
+5. Supabase'de değişiklik gerekmiyor. Bu paket şema, hesaplar, bildirimler veya oyun motoru değiştirmez.
+
+ÇANTAM
+Altı görselli kategori; alt kategori ve marka seçimi; metin ve gram/atar filtresi; favoriler, son seçilenler ve sayfalama.
+Çantamdaki kayıtlar ayrı aranabilir, gruplanabilir ve düzenlenebilir. Hazır takımlar, alışveriş listesi, kamış atar kontrolü ve jighead+silikon korunur.
+Katalog seçiminde adet ve gerekirse teknik alanları düzenleyin. Bir kamışın atarı bilinmiyorsa iki alanı da boş bırakın; eksik atarlı kayıt otomatik uyum için kullanılmaz.
+Katalog favorileri ve son seçilenler cihazda yerel tercih olarak tutulur; mevcut bulut yedeği kapsamına yeni bir alan eklenmedi.
+Katalogda mağaza başlığına dayanan kayıtlar bulunur; stok, fiyat, eksiksiz varyant veya üretici teknik doğrulaması garantisi yoktur.
+Görseller kategori çizimleridir, birebir ticari ürün fotoğrafı değildir. Canva'da üretilen tam boy dosya bu pakete alınamadı; yerel SVG çizimleri kullanıldı.
+
+TESTLER
+- 841 toplam katalog kaydı; 540 yeni kaynak bağlantılı liste kaydı.
+- Node sözdizimi ve katalog veri testi, ana sayfa/önbellek referans kontrolü başarılı.
+- İzole Chromium 393px: kategori, alt kategori, marka, metin, favori, kayıt, adet, eski kayıt düzenleme, bilinmeyen atar, hazır takım, jighead+silikon ve gram aralığı testleri geçti.
+- V9'un tamamı yerel ortama aktarılamadığı için bütünleşik canlı PWA, gerçek iPhone ve V9 oyun testleri yapılmadı.
+- Tam repo ile: node tests/gear-catalog.test.cjs ve node tests/release.test.cjs.
+
+GERİ DÖNÜŞ
+V9.0.0-Değişen-Dosyalar-Yedegi.zip içindeki 6 orijinal dosyayı aynı konumlarına yükleyin. Yeni eklenen ve eski sayfanın referans vermediği dosyalar kullanılmaz; isterseniz catalog-tr.js, gear-art.js, gear-visuals.css, tests/gear-catalog.test.cjs, V9.1-KILAVUZ.txt, KATALOG-KAYNAKLARI.txt dosyalarını kaldırın. Kullanıcı kayıtlarını silmeyin.

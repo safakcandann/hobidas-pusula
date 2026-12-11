@@ -1,0 +1,45 @@
+HOBİDAŞ PUSULA — V9.1 KATALOG KAYNAKLARI
+11 Aralık 2026 — Firecrawl ile mağaza liste sayfası başlıkları.
+Yeni kayıtlar doğrudan üretici veri sayfası doğrulaması değil, perakendeci liste kaydıdır.
+Eski katalog: 301 kayıt. Yeni: 540. Toplam: 841.
+Kayıt sayısı, model aileleri, varyantlar ve bazı genel aksesuar kayıtlarını kapsar.
+Aynı veya yakın modeller farklı kaynak adlarıyla bulunabilir. Eksik teknik özellikler doldurulmadı.
+
+  7 yeni kayıt — https://www.avfoni.com/kategori/gol-kamisi-ile-balik-avi
+ 23 yeni kayıt — https://www.avfoni.com/kategori/spin-olta-kamisi-tavsiye
+ 23 yeni kayıt — https://www.avfoni.com/kategori/spin-olta-makine-ozellikleri
+ 20 yeni kayıt — https://www.avfoni.com/kategori/surf-olta-kamisi-tavsiye
+ 16 yeni kayıt — https://www.avfoni.com/kategori/teleskopik-olta-kamislari
+ 27 yeni kayıt — https://www.balikmarketim.com/kategori/fluorocarbon-misina
+ 28 yeni kayıt — https://www.balikmarketim.com/kategori/ip-misina
+ 29 yeni kayıt — https://www.balikmarketim.com/kategori/lrf-sahteleri
+ 32 yeni kayıt — https://www.balikmarketim.com/kategori/silikon-balik-ve-yem?tp=15
+ 40 yeni kayıt — https://www.oltamuhendisi.com/kategori/dalarli-lrf-yemleri
+ 21 yeni kayıt — https://www.oltamuhendisi.com/kategori/igne-ve-jighead
+ 33 yeni kayıt — https://www.oltamuhendisi.com/kategori/jighead
+ 36 yeni kayıt — https://www.oltamuhendisi.com/kategori/klipsler
+ 39 yeni kayıt — https://www.oltamuhendisi.com/kategori/levrek-silikonlari
+ 26 yeni kayıt — https://www.oltamuhendisi.com/kategori/micro-jig-lrf-yemleri
+ 28 yeni kayıt — https://www.oltamuhendisi.com/kategori/misinalar
+ 21 yeni kayıt — https://www.oltamuhendisi.com/kategori/su-ustu-lrf-yemleri
+ 40 yeni kayıt — https://www.oltamuhendisi.com/kategori/surf-olta-kamislari
+ 24 yeni kayıt — https://www.oltamuhendisi.com/marka/fujin
+ 27 yeni kayıt — https://www.oltamuhendisi.com/marka/ryuji
+
+Yeni kayıtların kategorileri:
+accessory: 12
+braid: 34
+hook: 6
+jighead: 51
+leader: 51
+microjig: 30
+minnow: 41
+mono: 2
+reel: 32
+rig: 4
+rod: 121
+silicone: 93
+snap: 36
+spoon: 2
+topwater: 22
+weight: 3

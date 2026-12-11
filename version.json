@@ -1,8 +1,9 @@
 {
-  "version": "9.0.0",
-  "date": "2026-12-09",
+  "version": "9.1.0",
+  "date": "2026-12-11",
   "changes": [
-    "Boğazda Olta’da yedi mera, su altı kamerası, Çantam ve yerel rekorlar.",
-    "Av planında türe göre sıralama, örnek konum bilgisi ve kişisel takım istatistikleri."
+    "Çantam: görselli kategoriler, filtrelenebilir 841 katalog kaydı; 540 yeni mağaza liste kaydı.",
+    "Ayrı katalog/çanta araması; marka, alt kategori, gram aralığı, favoriler ve son seçilenler.",
+    "Kayıt şeması, hazır takımlar, oyun ve diğer V9 özellikleri korunur."
   ]
 }
