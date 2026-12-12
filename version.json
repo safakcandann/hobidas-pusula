@@ -1,9 +1,9 @@
 {
-  "version": "9.1.0",
-  "date": "2026-12-11",
+  "version": "9.2.0",
+  "date": "2026-12-12",
   "changes": [
-    "Çantam: görselli kategoriler, filtrelenebilir 841 katalog kaydı; 540 yeni mağaza liste kaydı.",
-    "Ayrı katalog/çanta araması; marka, alt kategori, gram aralığı, favoriler ve son seçilenler.",
-    "Kayıt şeması, hazır takımlar, oyun ve diğer V9 özellikleri korunur."
+    "Topluluk: üye profilleri, görsel gönderi akışı ve seçmeli çanta paylaşımı.",
+    "İkinci el pazarı: fotoğraf, açıklama, fiyat, teslim noktası, düzenleme ve satıldı durumu.",
+    "Yenile/çıkış profil alanında; paylaşım düğmesi mobil ekranda sabit."
   ]
 }
