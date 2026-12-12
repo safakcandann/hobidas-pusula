@@ -1,8 +1,8 @@
 {
-  "version": "9.3.2",
+  "version": "9.3.3",
   "date": "2026-12-12",
   "changes": [
-    "Profil ve topluluk pencerelerinde iPhone güvenli ekran alanı, klavye ve mobil taşma düzeltmeleri.",
-    "Gönderiler ve ilanlar en yeni tarih üstte olacak şekilde sıralanır; eski kayıtlar ve erişim izinleri korunur."
+    "Mevcut kullanıcılar yeniden profil oluşturmaz; eski hesap, ad ve fotoğraf korunur.",
+    "İlk genel paylaşımda mevcut profil, açık görünürlük onayıyla kullanılır. Yeni üyeler için profil oluşturma devam eder."
   ]
 }
