@@ -1,9 +1,8 @@
 {
-  "version": "9.3.1",
+  "version": "9.3.2",
   "date": "2026-12-12",
   "changes": [
-    "Topluluk ana açılış ekranı; giriş ve üyelik ayrı düğmeler.",
-    "Eski ve yeni kayıtlar tek akışta, mevcut erişim izinleri korunur.",
-    "Önceki profiller, beğeniler, yorumlar ve ilanlar korunur."
+    "Profil ve topluluk pencerelerinde iPhone güvenli ekran alanı, klavye ve mobil taşma düzeltmeleri.",
+    "Gönderiler ve ilanlar en yeni tarih üstte olacak şekilde sıralanır; eski kayıtlar ve erişim izinleri korunur."
   ]
 }
