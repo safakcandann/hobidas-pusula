@@ -1,9 +1,9 @@
 {
-  "version": "9.3.0",
+  "version": "9.3.1",
   "date": "2026-12-12",
   "changes": [
-    "Genel topluluk için davetsiz kayıt ve isteğe bağlı açık profil (beta).",
-    "İlan ve gönderi yorumları, beğenenler, hobidaş arama ve seçmeli çanta paylaşımı.",
-    "Eski özel içerikler ayrı tutulur; açık yayın öncesi e-posta ve moderasyon ayarları gerekli."
+    "Topluluk ana açılış ekranı; giriş ve üyelik ayrı düğmeler.",
+    "Eski ve yeni kayıtlar tek akışta, mevcut erişim izinleri korunur.",
+    "Önceki profiller, beğeniler, yorumlar ve ilanlar korunur."
   ]
 }
