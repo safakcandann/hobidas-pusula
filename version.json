@@ -1,9 +1,9 @@
 {
-  "version": "9.2.0",
+  "version": "9.3.0",
   "date": "2026-12-12",
   "changes": [
-    "Topluluk: üye profilleri, görsel gönderi akışı ve seçmeli çanta paylaşımı.",
-    "İkinci el pazarı: fotoğraf, açıklama, fiyat, teslim noktası, düzenleme ve satıldı durumu.",
-    "Yenile/çıkış profil alanında; paylaşım düğmesi mobil ekranda sabit."
+    "Genel topluluk için davetsiz kayıt ve isteğe bağlı açık profil (beta).",
+    "İlan ve gönderi yorumları, beğenenler, hobidaş arama ve seçmeli çanta paylaşımı.",
+    "Eski özel içerikler ayrı tutulur; açık yayın öncesi e-posta ve moderasyon ayarları gerekli."
   ]
 }
