@@ -1,7 +1,7 @@
 /* One allow-listed backup format for local export and authenticated cloud backup. */
 'use strict';
 const hp68Backup=(()=>{
- const arrayKeys=['gear','reports','plans','v5_sessions','v5_favorites','v5_private','v5_checks','v62_kits','v62_marks','v62_shopping','my_spots'];
+ const arrayKeys=['gear','reports','plans','v5_sessions','v5_favorites','v5_private','v5_checks','v62_kits','v62_marks','v62_shopping','my_spots','v94_av_results'];
  const objectKeys=['profile','spots'];
  const allowed=()=>new Map([[JOURNAL_STORAGE_KEY,'array'],...arrayKeys.map(k=>['hp4_'+k,'array']),...objectKeys.map(k=>['hp4_'+k,'object']),['hp4_bearing','number'],['hp4_v5_live','nullable-object'],...SPOTS_DB.map(s=>['hp4_shore_'+s.id,'object']),...Object.keys(localStorage).filter(k=>/^hp4_shore_mine_[a-z0-9-]{8,80}$/.test(k)).map(k=>[k,'object']),['hp53_still','motion']]);
  const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -12,7 +12,7 @@ const hp68Backup=(()=>{
   const v=JSON.parse(raw);
   if(type==='array'&&!Array.isArray(v)||type==='object'&&!plain(v)||type==='number'&&!Number.isFinite(v)||type==='nullable-object'&&v!==null&&!plain(v))throw Error('Geçersiz kayıt türü: '+key);
   if(type==='array'&&v.length>50000)throw Error('Çok fazla kayıt: '+key);
-  if(type==='array'&&[JOURNAL_STORAGE_KEY,'hp4_gear','hp4_reports','hp4_plans','hp4_v5_sessions','hp4_v5_private','hp4_v62_kits','hp4_v62_marks','hp4_my_spots'].includes(key)&&!v.every(plain))throw Error('Geçersiz liste: '+key);
+  if(type==='array'&&[JOURNAL_STORAGE_KEY,'hp4_gear','hp4_reports','hp4_plans','hp4_v5_sessions','hp4_v5_private','hp4_v62_kits','hp4_v62_marks','hp4_my_spots','hp4_v94_av_results'].includes(key)&&!v.every(plain))throw Error('Geçersiz liste: '+key);
  }
  function snapshot(){return Object.fromEntries([...allowed().keys()].map(k=>[k,localStorage.getItem(k)]))}
  function normalize(snap){

@@ -1,0 +1,9 @@
+HOBİDAŞ PUSULA · 9.4.0 · 13 Aralık 2026
+V9.3.3 üzerine yama; tam proje değildir. Mevcut GitHub dosyalarını silme.
+
+Meralar: 34 tür için nitel habitat eşleşmesi, eski mera önerileri, bölgesel araştırma ve kişisel av kanıtı ayrı. Bu sıralama gerçek balık bolluğu, av ihtimali veya av izni değildir. Bilinmeyen meralara tür varlığı atfedilmez. Marmara ve Karadeniz kaynakları bölgelerine göre etiketlenir; ticari av çalışması kıyı amatör av başarısı değildir.
+Av sonucumu kaydet: hedef tür, tarih, süre, sıfır dahil yakalanan adet, yöntem, yem; cihazda saklanır. Son 90 günlük hedefli seansların av/saat ve boş av sayıları ayrı hesaplanır. Eski günlük pozitif kayıtları ayrı sayılır, birleştirilmez. Eski genel sıfır kayıtları hedef türe dağıtılmaz. Aynı seansı iki kere kaydetme. Model anlık verisi yalnızca eşleşen mera, zaman ve son 15 dakikada alınmış model yanıtı varsa eklenir; geçmiş veri uydurulmaz. Yeni kayıt alanı yerel yedeklemeye dahil.
+Tahmin: fiziksel koşul endeksi aynı, riskli saatler dışarıda. Güneş doğuş/batışına göre az sayıda tür için nitel, deneysel zaman tercihleri; doğrulanmış aktivite ölçümü değildir. İki ardışık saat için pencere hesaplanır. Sıcaklık, akıntı ve basınç trendi model değerleridir; doğrulanmamış biyolojik katsayı olarak kullanılmaz.
+
+Test: node V9.4-TEST.cjs. Saf hesaplama ve sözdizimi/önbellek referans testleri geçti. Tarayıcı ortamı navigasyonu engelledi; gerçek iPhone, tam canlı PWA ve API testi yapılmadı. V9.3.3 yedeğiyle geri dönülebilir; yeni gözlem kayıtları silinmez ancak eski sürümde görünmez. Geri dönmeden kişisel JSON yedeği al.
+V10 için kalanlar: yerel gözlem istasyonları / Copernicus API entegrasyonu ve kullanım şartları; kaynaklı mera ve tür doğrulaması; izinli ortak av örneklemi, veri kalitesi, zamana göre ayrılmış doğrulama ve kalibrasyon; cihazlar arası güvenli paylaşım, bildirimler, yönetici paneli. Bu yamada Supabase, topluluk, oyun ve çanta kodları değiştirilmedi.

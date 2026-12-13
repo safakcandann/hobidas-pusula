@@ -1,8 +1,9 @@
 {
-  "version": "9.3.3",
-  "date": "2026-12-12",
+  "version": "9.4.0",
+  "date": "2026-12-13",
   "changes": [
-    "Mevcut kullanıcılar yeniden profil oluşturmaz; eski hesap, ad ve fotoğraf korunur.",
-    "İlk genel paylaşımda mevcut profil, açık görünürlük onayıyla kullanılır. Yeni üyeler için profil oluşturma devam eder."
+    "Meraya göre habitat ve kişisel kayıt temelli 34 tür rehberi; yerel bolluk ölçümü değildir.",
+    "Hedefli av sonucu, sıfır av, süre ve saat başı av; güncel model anlık kaydı (yerel).",
+    "Gün doğumu/batımı ile deneysel saat tercihi; fiziksel uygunluk ayrı, güvenlik öncelikli."
   ]
 }
