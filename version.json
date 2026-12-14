@@ -1,9 +1,8 @@
 {
-  "version": "9.6.0",
+  "version": "9.6.1",
   "date": "2026-12-14",
   "changes": [
-    "Tüm üyeler için tek topluluk, arkadaşlık ve ortak araçlar.",
-    "Özel mesajlar, okundu bilgisi, bildirim merkezi ve tam ekran hikâyeler.",
-    "Balığı Tanı üyelik kontrolü düzeltildi."
+    "Özel mesaj ve hikâye ekranlarında sola kayma düzeltildi.",
+    "Dikey ve yatay görünümde ekran sınırları ve güvenli alanlar düzenlendi."
   ]
 }

@@ -108,7 +108,6 @@ body dialog.hp92-compose{box-sizing:border-box;padding-top:calc(var(--pub-safe-t
 .mini96 small{font-size:12px;color:#465f56}
 .mini96.new96{background:#e3f4eb;padding-inline:8px;border-radius:10px}
 .mini96.new96:after{content:'';width:8px;height:8px;background:#087260;border-radius:50%}
-.pub-dialog.chat96[open],.pub-dialog.story96[open]{width:min(100vw,540px)!important;height:var(--pub-vh,100dvh)!important;max-height:var(--pub-vh,100dvh)!important;max-width:100vw!important;margin:auto;border:0}
 .pub-dialog:is(.chat96,.story96) .pub-body{display:flex;flex-direction:column;min-height:0;padding:0 12px max(env(safe-area-inset-bottom),10px);overflow:hidden}
 .chatTop96,.by96{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;flex:none}
 .chatLog96{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;padding:12px 2px}
@@ -138,4 +137,30 @@ body dialog.hp92-compose{box-sizing:border-box;padding-top:calc(var(--pub-safe-t
 .storyFoot96{flex:none;padding-top:8px}
 .storyFoot96>.pub-btn{margin-right:6px}
 .views96{max-height:30vh;overflow:auto;background:#fffcf5;color:#1b4435;padding:6px 12px;border-radius:14px}
-@media(max-width:560px){.pub-dialog:is(.chat96,.story96)[open]{border-radius:0!important;inset:var(--pub-vtop,0px) 0 auto!important;margin:0!important;padding-top:env(safe-area-inset-top);box-sizing:border-box}}
+/* Full screen panels share a single visual viewport origin. */
+body dialog.pub-dialog:is(.chat96,.story96)[open]{
+ --panel-w:min(540px,var(--pub-vw,100vw));
+ position:fixed;box-sizing:border-box;
+ inset:var(--pub-vtop,0px) auto auto calc(var(--pub-vleft,0px) + (var(--pub-vw,100vw) - var(--panel-w)) / 2);
+ transform:none;margin:0;border:0;padding:var(--pub-safe-top) var(--pub-safe-right) 0 var(--pub-safe-left);
+ width:var(--panel-w);max-width:var(--pub-vw,100vw);
+ height:var(--pub-vh,100dvh);max-height:var(--pub-vh,100dvh);
+}
+@media(max-width:560px),(max-height:500px){
+ body dialog.pub-dialog:is(.chat96,.story96)[open]{--panel-w:var(--pub-vw,100vw);border-radius:0}
+}
+.pub-dialog:is(.chat96,.story96) .pub-body{overflow-y:auto}
+.pub-dialog.story96 .pub-head .pub-close{background:#163b35!important;color:#fff!important;border-color:#75988c}
+.pub-dialog :is(.chatTop96,.by96) .pub-person{max-width:48%}
+.pub-dialog :is(.chatTop96,.by96) .pub-person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pub-dialog .by96 .pause96,.pub-dialog .write96 button{flex:none}
+.pub-dialog .stage96,.pub-dialog .chatLog96{min-height:min(80px,22dvh)}
+.pub-dialog .storyFoot96{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pub-dialog .storyFoot96 .views96{width:100%}
+.pub-dialog .stage96 img{max-height:100%;min-width:0;min-height:0}
+@media(max-height:500px){
+ html.pub-ios-standalone{--pub-safe-top:env(safe-area-inset-top,0px)}
+ .pub-dialog:is(.chat96,.story96) .pub-head{padding-block:0}
+ .pub-dialog :is(.by96,.chatTop96,.storyFoot96){padding-block:0}
+ .pub-dialog .pub-body .write96{margin:0}
+}
