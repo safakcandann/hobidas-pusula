@@ -49,7 +49,7 @@ const label=tab==='posts'?'Paylaş':'İlan ver';
 share.setAttribute('aria-label',label);
 share.title=label;
 if(user)root.append(share);
-const nav=document.createElement('div');nav.className='pub-tabs';for(const [k,t] of [['posts','Akış'],['friends','Arkadaşlar'],['listings','İkinci el']]){const b=button(t,()=>{friendsOnly=k==='friends';tab=friendsOnly?'posts':k;feedLimit=50;renderPublic()});b.classList.toggle('on',k===(friendsOnly?'friends':tab));nav.append(b)}const tools=document.createElement('div');tools.className='pub-tools';tools.append(button('Hobidaş ara',search));if(user){tools.classList.add('bar96');tools.replaceChildren(icon96('fa-magnifying-glass','Ara',()=>search()),icon96('fa-user-group','İstekler',friendsPanel),icon96('fa-paper-plane','Mesajlar',inbox96),icon96('fa-bell','Bildirimler',alerts96),icon96('fa-compass','Araçlar',()=>tools96()));tools.children[2].id='mail96';tools.children[3].id='alert96';badges96()}root.append(head,nav,tools);
+const nav=document.createElement('div');nav.className='pub-tabs';for(const [k,t] of [['posts','Akış'],['friends','Arkadaşlar'],['listings','İkinci el']]){const b=button(t,()=>{friendsOnly=k==='friends';tab=friendsOnly?'posts':k;feedLimit=50;renderPublic()});b.classList.toggle('on',k===(friendsOnly?'friends':tab));nav.append(b)}const tools=document.createElement('div');tools.className='pub-tools';tools.append(button('Hobidaş ara',search));if(user){tools.classList.add('bar96');tools.replaceChildren(icon96('fa-magnifying-glass','Ara',()=>search()),icon96('fa-user-group','İstekler',friendsPanel),icon96('fa-paper-plane','Mesajlar',inbox96),icon96('fa-bell','Bildirimler',alerts96),icon96('fa-compass','Menü',communityMenu));tools.children[2].id='mail96';tools.children[3].id='alert96';badges96()}root.append(head,nav,tools);
 if(user){
  const shortcuts=document.createElement('div');
  shortcuts.className='shortcuts97';
@@ -171,10 +171,61 @@ async function openAlert96(x){
  try{const row=await query((old?legacyTable(k):table(k)).select('*').eq('id',x.item).maybeSingle());if(!active96(s))return;
  if(!row)return line(r,'Bu içeriğe artık ulaşılamıyor.');r.append(card({...row,owner:row.owner||row.author,legacy:old},k))}catch(e){if(active96(s))error(e)}
 }
+function communityMenu(){
+ if(!user)return account();
+ const root=modal('Topluluk menüsü'),seq=dialogSeq;
+ const options=[
+ ['Birlikte ava çık',[['event','Buluşmalar','Av planla veya bir buluşmaya katıl.'],['chat','Genel sohbet','Tüm üyelerle yazış.'],['expense','Ortak masraflar','Yol ve malzeme giderlerini kaydet.']]],
+ ['Avını yönet',[['live','Canlı av','Kıyıda süreyi başlat ve avını kaydet.'],['assistant','Takım önerisi','Seçili mera ve çantandaki yemleri incele.'],['rank','Lig ve rozetler','Aylık sıralamayı incele.']]],
+ ['Kişisel alan',[['personal','Kayıtlarım','Favoriler ve özel meralarına ulaş.'],['backup','Bulut yedeği','Yedek oluştur veya kayıtlarını geri yükle.']]]
+ ];
+ for(const [title,items] of options){
+   line(root,title,'h3').className='group971';
+   for(const [key,name,description] of items){
+     const b=button('',()=>{d.close();tools96(key)},'choice971');
+     line(b,name,'strong');line(b,description,'small');root.append(b);
+   }
+ }
+ const uid=auth();
+ query(db.from('hp_admin_roles').select('role').eq('owner',uid).maybeSingle()).then(row=>{
+   if(row?.role!=='super_admin'||auth()!==uid||seq!==dialogSeq||!d.open)return;
+   const b=button('',reportInbox,'choice971');
+   line(b,'Süper yönetici','strong');line(b,'Şikâyet nedenlerini ve içerik numaralarını gör.','small');root.prepend(b);
+ }).catch(()=>{});
+}
+async function reportInbox(){
+ const root=modal('Şikâyetler'),seq=dialogSeq,uid=auth();
+ const back=button('‹ Topluluk menüsü',communityMenu,'pub-link');
+ root.append(back);
+ let offset=0;
+ const more=button('Daha eski şikâyetler',loadReports);
+ async function loadReports(){
+   if(more.disabled)return;
+   more.disabled=true;status('Şikâyetler yükleniyor…');
+   try{
+     const role=await query(db.from('hp_admin_roles').select('role').eq('owner',uid).maybeSingle());
+     if(seq!==dialogSeq||uid!==auth())return;
+     if(role?.role!=='super_admin')throw Error('Yönetici yetkisi gerekli.');
+     const rows=await query(table('reports').select('id,created_at,reason,post_id,listing_id,comment_id').order('created_at',{ascending:false}).order('id').range(offset,offset+24));
+     if(seq!==dialogSeq||uid!==auth())return;
+     status('');more.remove();
+     if(!offset&&!rows.length)line(root,'Henüz şikâyet yok. Gönderi, yorum ve ilan bildirimleri burada listelenir.');
+     for(const item of rows){
+       const kind=item.post_id?'Gönderi':item.listing_id?'İlan':'Yorum';
+       const card=el96('article','choice971',root);
+       line(card,kind+' · '+hp61Date(item.created_at),'strong');
+       line(card,item.reason);
+       line(card,'İçerik numarası · '+(item.post_id||item.listing_id||item.comment_id),'small');
+     }
+     offset+=rows.length;if(rows.length===25)root.append(more);
+   }catch(e){if(seq===dialogSeq)error(e)}finally{more.disabled=false}
+ }
+ await loadReports();
+}
 function tools96(section='event'){
  if(!user)return account();if(!accountReady){pendingTool=section;return}
  viewLegacy=true;window.hp96Session={user,db,members:[...oldPeople.values()].map(p=>({id:p.owner,name:p.name}))};
- const root=document.createElement('section');root.id='hp5';root.className='v4card hp5';mod.replaceChildren(button('‹ Topluluk',()=>renderCommunity(),'pub-back'),root);window.hp5Render();const b=[...root.querySelectorAll('[data-hp5]')].find(x=>x.dataset.hp5===section);b?.click()
+ const root=document.createElement('section');root.id='hp5';root.className='v4card hp5';mod.replaceChildren(button('‹ Topluluk',()=>renderCommunity(),'pub-back'),button('Topluluk menüsü',communityMenu,'pub-back'),root);window.hp5Render();const b=[...root.querySelectorAll('[data-hp5]')].find(x=>x.dataset.hp5===section);b?.click()
 }
 let pendingTool='';
 function destination96(){

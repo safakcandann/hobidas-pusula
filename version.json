@@ -1,8 +1,8 @@
 {
-  "version": "9.7.0",
+  "version": "9.7.1",
   "date": "2026-12-14",
   "changes": [
-    "Toplulukta sağ alttan paylaşım ve mesaj kısayolları.",
-    "Mera özeti, tür rehberi ve altı yeni bölüm çizimi."
+    "Açıklamalı topluluk menüsü ve yönetici şikâyet kutusu.",
+    "Yeni düğüm ve tür çizimleri, yerel veri olmadan mera sıralaması."
   ]
 }

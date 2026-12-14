@@ -117,13 +117,24 @@ Object.assign(knotMedia,{
  albright:['','Animated Knots','https://www.animatedknots.com/albright-knot','Animated Knots','İki farklı çap','Orta','Uç aynı taraftan çıkmalı.',0],
  loop:['','Animated Knots','https://www.animatedknots.com/non-slip-mono-knot','Animated Knots','Serbest ilmek','Orta','İlmek sıkma sırasında kapanmamalı.',0],
  snell:['','Tembrica','https://tembrica.com/tr/fishing-knots','Tembrica · Snell seç','İğne sapı','Orta','Gerçek geçişleri kaynak animasyondan doğrula.',0]});
-function knotCover(id){const m=knotMedia[id];
-if(m[0]){
- const kind=byId(id)[4];
- return art(kind,2,id);
+function knotCover(id){
+ const steel='#bbc9c5',amber='#e6a44a',blue='#63cdc5';
+ const cord=(path,color,width=7)=>[ [width+3,'#102e30'],[width,color],[width*.23,'#fff9da'] ].map(([w,c],i)=>`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${i===2 ? .6 : 1}" transform="translate(0 ${i===2?-1.7:0})"/>`).join('');
+ const wraps=(x,n,step,tilt,c)=>Array.from({length:n},(_,i)=>cord(`M${x+i*step} 76 q${tilt} 12 ${tilt} 29`,c,step*.92)).join('');
+ const eye=cord('M0 94 H50 M98 90 A25 25 0 1 1 98 89.9',steel,12);
+ const knot={
+ palomar:()=>eye+cord('M372 79 H165 C127 79 102 105 87 96 C69 81 96 64 133 89 S185 145 203 109 S155 53 140 89 Q123 107 92 105 Q72 93 87 81 Q104 67 142 104 L235 139',blue)+cord('M97 81 Q151 35 188 80 L370 94',amber),
+ clinch:()=>eye+cord('M370 90 H106 C61 90 90 135 144 106 L230 65 Q253 49 272 35',amber)+wraps(154,6,14,-11,amber)+cord('M233 109 Q99 158 123 93 Q146 51 182 38',amber),
+ uni:()=>eye+cord('M370 84 H103 Q72 92 105 99 H247 C296 98 244 29 167 55 Q121 69 134 86 L111 123',blue)+wraps(153,5,16,9,blue),
+ doubleuni:()=>cord('M-5 84 H273 L295 54',blue)+cord('M365 98 H92 L67 132',amber)+wraps(109,5,14,9,amber)+wraps(195,5,14,-9,blue),
+ alberto:()=>cord('M365 83 H107 Q75 91 107 99 H286',steel,9)+cord('M0 89 H100 L238 104 L103 81 L52 47',amber)+wraps(121,8,14,10,amber)+wraps(135,8,14,-12,blue),
+ fg:()=>cord('M0 92 H360',steel,10)+wraps(71,13,16,14,blue)+wraps(88,12,16,-14,amber)+wraps(285,3,10,2,blue)+cord('M309 76 L329 51',blue)
+ };
+ if(!knot[id])return art(byId(id)[4],2,id);
+ return `<svg viewBox="0 0 360 180" aria-hidden="true" class="knot971"><rect width="360" height="180" fill="#183f42"/><g transform="rotate(-9 180 90)">${knot[id]()}</g><circle cx="328" cy="149" r="19" fill="#fbf5df"/><path d="M323 140v18l14-9z" fill="#183f42"/></svg>`;
 }
-return `<div class="hp57-cover"><svg viewBox="0 0 160 82" aria-hidden="true"><rect width="160" height="82" rx="8" fill="#203c40"/><path d="M15 41H63M97 41H145" stroke="#c6a36d" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/><circle cx="80" cy="41" r="19" fill="#35595a" stroke="#9ab5a2"/><path d="M75 31L89 41 75 51Z" fill="#f1e8d5"/></svg><span>${m[0]?'VİDEOLU REHBER':'KAYNAK ANİMASYONU'}</span></div>`;}
-function lessonArt(l){return knotMedia[l[0]]?knotCover(l[0]):art(l[4],0,l[0]);}
+const coverCache=new Map();
+function lessonArt(l){if(!coverCache.has(l[0]))coverCache.set(l[0], knotMedia[l[0]]?knotCover(l[0]):art(l[4],0,l[0]));return coverCache.get(l[0]);}
 function drawKnot(l){const m=knotMedia[l[0]];if(!m[0]){dialog.querySelector('section').innerHTML=`<div class="hp54-row"><small class="hp55-kicker">DÜĞÜM ATÖLYESİ</small><button type="button" data-act="close" class="hp54-close" aria-label="Kapat">×</button></div><h2>${E(l[2])}</h2><p>${E(l[3])}</p><a class="hp6-source" href="${E(m[2])}" target="_blank" rel="noopener noreferrer">▶ Gerçek animasyonu aç · ${E(m[3])}</a><ol class="hp57-steps">${l[5].map((v,i)=>`<li><span>${i+1}</span><p>${E(v)}</p></li>`).join('')}</ol><div class="hp56-check">${E(m[6])}</div><p class="hp54-muted">Kaynak animasyon internet gerektirir. Yazılı adımlar çevrimdışı okunabilir.</p>`;return;}const watch='https://www.youtube.com/watch?v='+m[0]+(m[7]?'&t='+m[7]+'s':'');dialog.querySelector('section').innerHTML=`<div class="hp54-row"><small class="hp55-kicker">DÜĞÜM ATÖLYESİ</small><button type="button" data-act="close" class="hp54-close" aria-label="Kapat">×</button></div><h2>${E(l[2])}</h2><div class="hp57-meta"><span>${E(m[5])}</span><span>${E(m[4])}</span></div><p class="hp54-muted">${E(l[3])}</p><div class="hp57-player" id="hp57player"><button type="button" class="hp57-play" id="hp57watch"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#c6a36d"/><path d="M19 13L35 24 19 35Z" fill="#172b2b"/></svg><b>Gerçek eğitim videosunu oynat</b><small>${E(m[1])} · İnternet gerekir</small></button></div><div class="hp57-links"><a href="${E(watch)}" target="_blank" rel="noopener noreferrer">YouTube’da aç ↗</a><a href="${E(m[2])}" target="_blank" rel="noopener noreferrer">Adım adım animasyon ↗</a></div><p class="hp54-muted hp57-caption">Animasyon: ${E(m[3])}. Video açılmazsa kaynak bağlantısını kullan. Video dili Türkçe olmayabilir.</p><h3 class="hp57-heading">Türkçe uygulama adımları</h3><ol class="hp57-steps">${l[5].map((v,i)=>`<li><span>${i+1}</span><p>${E(v)}</p></li>`).join('')}</ol><div class="hp56-check"><b>Son kontrol</b><br>${E(m[6])}</div><p class="hp54-muted hp57-caption">Metin internet olmadan da okunabilir. Düğümü ava çıkmadan önce kontrollü çekerek test et.</p>`;dialog.querySelector('#hp57watch').onclick=()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+m[0]+'?autoplay=1&playsinline=1&rel=0'+(m[7]?'&start='+m[7]:'');f.title=l[2]+' eğitim videosu';f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';dialog.querySelector('#hp57player').replaceChildren(f);};}
 
 function dailyHTML(){const t=daily(),l=byId(t[2]);return `<button class="hp55-daily" type="button" data-lesson="${l[0]}">${lessonArt(l)}<span class="hp55-dailycopy"><small>GÜNÜN BİLGİSİ</small><b>${E(t[0])}</b><span>${E(t[1])}</span><em>Tekniği keşfet ›</em></span></button>`}

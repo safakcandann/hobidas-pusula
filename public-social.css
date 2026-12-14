@@ -215,3 +215,11 @@ body:has(#hpPubCommunity)>footer{z-index:0!important}
 body #v4module:has(#hpPubCommunity){z-index:11!important}
 #hpPubCommunity .pub-title h2{white-space:nowrap}
 @media(max-width:420px){#hpPubCommunity .pub-title h2:before{float:none;display:block;margin:0 0 4px;width:79px;height:27px}}
+
+.pub-dialog .group971{font:600 19px Georgia,serif;color:#154b39;margin:18px 0 8px}
+.pub-dialog .choice971{box-sizing:border-box;display:grid;gap:4px;text-align:left;background:#f2f4e9;color:#163d32;border:1px solid #d6ddcd;border-radius:14px;padding:12px 14px;width:100%;margin-bottom:6px;overflow-wrap:anywhere}
+.pub-dialog .choice971 small{font-size:13px;color:#43594d;line-height:1.4}
+.pub-dialog button.choice971 strong:after{content:'›';float:right;font-size:19px}
+.hp55-lesson .knot971{width:100%;height:auto;display:block}
+.hp55-lesson .hp6-fish-float{animation:none!important}
+.hp55-lesson{content-visibility:auto;contain-intrinsic-size:auto 190px}
