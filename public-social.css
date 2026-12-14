@@ -234,6 +234,23 @@ body #v4module:has(#hpPubCommunity){z-index:11!important}
 @media(max-width:380px){#hpPubCommunity>.compact97 .icon96 i{display:none}#quick98 button{font-size:12px}}
 #hp53home .hp62-quick #hp62Start{display:none}
 
+#plan99,.field99,.launch99{box-sizing:border-box;font:inherit;color:#16473a;background:#fffdf5;border:1px solid #ccd7c9;border-radius:16px;padding:13px;overflow-wrap:anywhere}
+#plan99{width:min(94vw,560px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;margin:auto}
+#plan99::backdrop{background:#142d26a6}
+#plan99 :is(select,button),.row99 button,.launch99{min-height:44px;max-width:100%;font-size:16px}
+#plan99 select{display:block;width:100%;background:#fffef8;color:#123e31;border:1px solid #aac3b6;border-radius:12px;padding:8px}
+#plan99 :is(p,details,label,h2),.field99{display:block;margin:10px 0;line-height:1.45}
+#plan99 h2{font:bold 22px Georgia,serif}
+.row99{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;margin-bottom:6px}
+#plan99 a{color:#12604b;text-decoration:underline}
+#hpPubCommunity .pub-feed>input[type=search]{min-width:0;width:100%;background:#fffdf5!important;color:#144d37!important;border:1px solid #a8b9ae;border-radius:14px;padding:12px;font-size:16px}
+.pub-dialog .chatTop96{flex-wrap:wrap}
+.pub-dialog .chatTop96 button[hidden],.pub-dialog .chatTop96 input[hidden]{display:none!important}
+body button.v4btn.launch99{width:100%;background:#14513e!important;color:#fffdf5!important;margin:10px 0}
+.pub-dialog .media99{display:block;width:100%;max-height:48dvh;object-fit:contain;border-radius:10px}
+.pub-dialog .bubble96 button{background:#fffdf5!important;color:#144d37!important}
+#hpPubCommunity .pub-tools,.pub-card .pub-tools{flex-wrap:wrap}
+.pub-card .pub-tools:has(.save99){display:flex!important;gap:6px}
 #hpPubCommunity .pub-title{flex-wrap:wrap;padding:10px;gap:6px}
 #hpPubCommunity .pub-title .share981{margin-left:auto;min-height:44px;padding:0 11px!important;border:0;border-radius:22px;background:#15513f!important;color:#fffdf5!important;font:600 14px/1.2 system-ui;white-space:nowrap}
 @media(max-width:450px){
