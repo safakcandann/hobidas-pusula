@@ -189,8 +189,27 @@ async function inbox96(){
  root.append(button('Yeni mesaj',()=>search(true),'pub-primary'));
  try{const rows=await query(db.rpc('hp96_inbox'));await peopleFor(rows.map(x=>x.peer));if(!active96(s))return;
  if(!rows.length)line(root,'Henüz mesaj yok. Bir profil seçerek sohbet başlat.');
- for(const m of rows.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))){
- const b=mini96(m.peer,m.body.slice(0,95),()=>chat96(m.peer));root.append(b);line(b,m.unread?m.unread+' yeni':hp61Date(m.created_at),'small');if(m.unread)b.classList.add('new96')}
+ if(!rows.length)return;
+ const input=el96('input','',root);input.type='search';input.placeholder='Sohbetlerde kişi ara';input.setAttribute('aria-label',input.placeholder);
+ const unread=button('Okunmamış ('+rows.filter(m=>Number(m.unread)>0).length+')',()=>{only=!only;render()},'pub-link');
+ root.append(unread);
+ const list=el96('div','',root);
+ let only=false;
+ const normalize=x=>x.toLocaleLowerCase('tr').replace(/ı/g,'i');
+ rows.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+ function render(){
+  unread.setAttribute('aria-pressed',String(only));
+  unread.textContent=only?'Tüm sohbetleri göster':'Okunmamış ('+rows.filter(m=>Number(m.unread)>0).length+')';
+  list.replaceChildren();
+  for(const m of rows){
+   const count=Number(m.unread);
+   if((only&&!count)||!normalize(memberName(m.peer)).includes(normalize(input.value.trim())))continue;
+   const b=mini96(m.peer,m.body.slice(0,95),()=>chat96(m.peer));list.append(b);
+   line(b,count?count+' yeni':hp61Date(m.created_at),'small');if(count)b.classList.add('new96')
+  }
+  if(!list.children.length)line(list,input.value.trim()?'Eşleşen sohbet yok.':'Okunmamış mesajın yok.')
+ }
+ input.oninput=render;render();
  }catch(e){if(active96(s))error(e)}
 }
 function chat96(id){

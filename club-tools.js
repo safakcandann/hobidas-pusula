@@ -29,20 +29,49 @@ function showCreator(){
  box.scrollIntoView({block:'center'});
 }
 window.addEventListener('hp98-create',()=>{openCreator=true;showCreator()});
+function calendar982(row){
+ const stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const clean=x=>String(x||'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&');
+ const enc=new TextEncoder();
+ const fold=line=>{let n=0,out='';for(const c of line){const size=enc.encode(c).length;if(n+size>75){out+='\r\n ';n=1}out+=c;n+=size}return out};
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hobidas//Pusula//TR','BEGIN:VEVENT',
+ 'UID:'+clean(row.id)+'@hobidas-pusula','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(eventTime(row)),
+ 'SUMMARY:Hobidaş · '+clean(row.payload.area),'LOCATION:'+clean(row.payload.area),'DESCRIPTION:'+clean(row.payload.note),
+ 'END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
+}
 function drawEvents(b,data,mine){
+ const wasChecked=b.querySelector('#joined982')?.checked;
+ const joined=new Set();
  const future=upcoming(data);
  const past=data.filter(row=>!future.includes(row)).sort((a,b)=>eventTime(b)-eventTime(a));
  function eventCard(row,closed=false){
    const replies=new Map();
    for(const item of rows)if(item.kind==='rsvp'&&item.payload.event===row.id&&!replies.has(item.author))replies.set(item.author,item.payload.answer);
    const count=[...replies.values()].filter(a=>a==='Katılıyorum').length;
+   if(!closed&&replies.get(mine)==='Katılıyorum')joined.add(row.id);
    const choices=['Katılıyorum','Kararsız','Katılmıyorum'].map(a=>`<button class="v4btn" data-event="${E(String(row.id))}" data-answer="${a}" aria-pressed="${replies.get(mine)===a}">${a}</button>`).join('');
-   return block(E(row.payload.area||'Etkinlik'),`<p>${Number.isFinite(eventTime(row))?E(eventDate(row)):'Tarih belirsiz'} · ${name(row.author)}</p><p>${E(row.payload.note||'')}</p><details><summary>${count} kişi katılıyor · Yanıtlar</summary>${[...replies].map(([id,a])=>'<p>'+name(id)+' · '+E(a)+'</p>').join('')||'İlk yanıtı sen ver.'}</details>${closed?'':'<div class="responses98">'+choices+'</div>'}`);
+   return block(E(row.payload.area||'Etkinlik'),`<p>${Number.isFinite(eventTime(row))?E(eventDate(row)):'Tarih belirsiz'} · ${name(row.author)}</p><p>${E(row.payload.note||'')}</p><details><summary>${count} kişi katılıyor · Yanıtlar</summary>${[...replies].map(([id,a])=>'<p>'+name(id)+' · '+E(a)+'</p>').join('')||'İlk yanıtı sen ver.'}</details>${closed?'':'<div class="responses98">'+choices+'</div><button class="v4btn" data-calendar="'+E(String(row.id))+'">Takvime ekle</button>'}`);
  }
  const formHTML=form(field('Mera','area','text','maxlength="160"')+field('Buluşma zamanı · Türkiye saati','time','datetime-local')+field('Hedef / açıklama','note','text','maxlength="500"'),'Etkinliği yayınla');
  b.innerHTML='<details id="create98"><summary>＋ Etkinlik oluştur</summary>'+formHTML+'</details><h3>Yaklaşan etkinlikler ('+future.length+')</h3>'+
- (future.length?future.map(row=>eventCard(row)).join(''):'<p>Yaklaşan etkinlik yok. İlk buluşmayı sen planla.</p>')+
+ (future.length?'<label><input type="checkbox" id="joined982"> Katıldıklarım</label><div id="upcoming982">'+future.map(row=>eventCard(row)).join('')+'</div><p id="empty982" hidden>Katılacağın etkinlik yok. Tümünü görmek için filtreyi kaldır.</p>':'<p>Yaklaşan etkinlik yok. İlk buluşmayı sen planla.</p>')+
  (past.length?'<details><summary>Geçmiş etkinlikler ('+past.length+')</summary>'+past.map(row=>eventCard(row,true)).join('')+'</details>':'');
+ const filter=el('joined982');
+ if(filter){
+  filter.checked=!!wasChecked;
+  filter.onchange=()=>{
+   Array.from(el('upcoming982').children).forEach((card,i)=>card.style.display=filter.checked&&!joined.has(future[i].id)?'none':'');
+   el('empty982').hidden=!filter.checked||joined.size>0;
+  };
+  filter.onchange();
+  b.querySelectorAll('[data-calendar]').forEach(btn=>btn.onclick=()=>{
+   const row=future.find(r=>String(r.id)===btn.dataset.calendar);
+   const a=document.createElement('a');
+   const url=URL.createObjectURL(new Blob([calendar982(row)],{type:'text/calendar;charset=utf-8'}));
+   a.href=url;a.download='hobidas-'+row.id+'.ics';document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000)
+  })
+ }
  const formNode=el('hp5form');
  formNode.elements.area.value=spot()?.name||'';if(openCreator)showCreator();
  bind(async f=>{

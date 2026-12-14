@@ -1,7 +1,9 @@
 {
-  "version": "9.8.1",
-  "date": "2026-12-14",
+  "version": "9.8.2",
+  "date": "2026-12-15",
   "changes": [
+    "Katıldıklarım ve takvime ekleme",
+    "Mesajlarda kişi arama ve okunmamış sohbetler",
     "Yorum sayıları ve Topluluk başlığında paylaşım düğmesi",
     "Yaklaşan etkinlikler, katılım ve geçmiş etkinlikler",
     "Ana sayfa kısayolları, paylaşım menüsü ve tür rehberi düzeltmesi"
