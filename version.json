@@ -1,9 +1,9 @@
 {
-  "version": "9.4.0",
-  "date": "2026-12-13",
+  "version": "9.5.0",
+  "date": "2026-12-14",
   "changes": [
-    "Meraya göre habitat ve kişisel kayıt temelli 34 tür rehberi; yerel bolluk ölçümü değildir.",
-    "Hedefli av sonucu, sıfır av, süre ve saat başı av; güncel model anlık kaydı (yerel).",
-    "Gün doğumu/batımı ile deneysel saat tercihi; fiziksel uygunluk ayrı, güvenlik öncelikli."
+    "Ana sayfa açılışı, Boğaz görseli ve arkadaş akışı.",
+    "Arkadaşlık, özel gönderi, 24 saatlik hikâye ve beğenen adları.",
+    "Yeni kıyı referansları, 90 günlük av özeti, ekipman kataloğu ve oyun dengesi."
   ]
 }

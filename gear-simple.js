@@ -113,7 +113,7 @@
    const brands=new Map();for(const x of base)if(x.brand&&!brands.has(x.brand))brands.set(x.brand,x.p.brand);
    const brandKey=norm(hp56brand);const chosen=brands.has(brandKey)?brandKey:'';hp56brand=chosen?(brands.get(chosen)||''):'';
    brand.replaceChildren(makeOption('','Tüm markalar'),...[...brands].sort((a,b)=>a[1].localeCompare(b[1],'tr')).map(([k,v])=>makeOption(k,v)));brand.value=chosen;
-   Object.entries(toggles).forEach(([k,b])=>pressed(b,k===mode));const q=norm(search.value).split(' ').filter(Boolean),low=num(lo.value),high=num(hi.value);const range=low!=null||high!=null,invalid=low!=null&&high!=null&&low>high;
+   Object.entries(toggles).forEach(([k,b])=>pressed(b,k===mode));const q=norm(search.value).replace(/\b(ryiju|ryuji|ryujı|ryuiji)\b/g,'ryuji').split(' ').filter(Boolean),low=num(lo.value),high=num(hi.value);const range=low!=null||high!=null,invalid=low!=null&&high!=null&&low>high;
    let matches=base.filter(x=>(!chosen||x.brand===chosen)&&q.every(w=>x.text.includes(w))&&(mode!=='favorites'||fav(x.key))&&(mode!=='recent'||pref.recent.includes(x.key)));
    let unknown=0;if(range)matches=matches.filter(x=>{const r=productRange(x.p);if(!r){unknown++;return false}return !invalid&&(low==null||r[1]>=low)&&(high==null||r[0]<=high)});
    if(mode==='recent')matches.sort((a,b)=>pref.recent.indexOf(a.key)-pref.recent.indexOf(b.key));else matches.sort((a,b)=>Number(fav(b.key))-Number(fav(a.key))||productTitle(a.p).localeCompare(productTitle(b.p),'tr'));

@@ -53,7 +53,7 @@ function create(options={},random=Math.random){
  function fail(msg){s.holding=false;s.tension=0;phase('done',msg)}
  function hook(){
   if(s.phase!=='bite')return;
-  s.energy=1;s.tension=.27;s.slack=0;s.holding=false;s.run=0;s.splash=0;s.startDist=distance();phase('fight');
+  s.energy=1;s.tension=.27;s.strain=0;s.slack=0;s.holding=false;s.run=0;s.splash=0;s.startDist=distance();phase('fight');
  }
  function twitch(){
   if(s.phase==='snag'){s.stuck+=.53;if(s.stuck>=1){s.depth=Math.max(0,s.depth-.9);s.cool=3;s.jerk=1;phase('retrieve')}return}
@@ -75,7 +75,7 @@ function create(options={},random=Math.random){
     const speed=Math.min(d,dt*(1.5+species[i].speed*.65)*clamp(interest*2,.4,1));
     f.x+=dx*speed/(d||1);f.z+=dz*speed/(d||1);f.depth+=clamp(s.depth-f.depth,-.6*dt,.6*dt);
     if(d<3&&dd<1)s.follow=Math.max(s.follow,interest);
-    if(d<1.28&&dd<.58&&s.age>.9&&s.cool<=0&&random()<1-Math.exp(-dt*interest*.33)){
+    if(d<1.28&&dd<.58&&s.age>.9&&s.cool<=0&&random()<1-Math.exp(-dt*interest*.235)){
      const kind=species[i],cm=Math.round(kind.lo+(kind.hi-kind.lo)*Math.pow(random(),1.65));
      s.fish={...kind,cm,g:Math.round(.0094*kind.bulk*cm**3),seed:random()*tau};
      s.holding=false;phase('bite');return;
@@ -114,7 +114,8 @@ function create(options={},random=Math.random){
   s.energy=Math.max(.045,s.energy-dt*(.048+.05*s.run+.024*reel)/(1+f.power));
   const force=(f.pull*(.39+s.run)+f.cm/160)*(.53+s.energy*.47);
   const slip=Math.max(0,force-s.drag)*3.7;
-  const load=force*.72+reel*(.16+s.drag*.23)+s.drag*.1-.13*slip;
+  s.strain=clamp(s.strain+dt*(reel&&s.run>.48?.72:-.54),0,1);
+  const load=s.strain*.22+force*.79+Math.max(0,s.run-.65)*f.power*1.55+reel*(.16+s.drag*.23)+s.drag*.1-.13*slip;
   s.tension=clamp(s.tension+dt*(load-s.tension)*3.9,0,1.1);
   s.slack=!reel&&s.tension<.21?s.slack+dt:0;
   const d=distance(),delta=dt*(slip+.36*s.run-reel*1.28*(1-.34*s.run));
@@ -122,7 +123,7 @@ function create(options={},random=Math.random){
   s.z=Math.cos(a)*(d+delta);s.x=s.player+Math.sin(a)*(d+delta);
   s.depth=clamp(s.depth+dt*(Math.sin(p)*f.turn-.28*reel),.035,Math.min(bottom(),d*.18));
   if(s.depth<.1&&s.run>.3&&s.splash>.62)s.splash=0;
-  if(s.tension>=1||s.slack>3||s.age>75||distance()>s.startDist+14){fail(s.tension>=1?'Misina koptu. Kalamayı gevşet.':'Balık kurtuldu.');return}
+  if(s.tension>=1||s.slack>3||s.age>68||distance()>s.startDist+14){fail(s.tension>=1?'Misina koptu. Kalamayı gevşet.':'Balık kurtuldu.');return}
   if(distance()<=1.65){s.holding=false;s.tension=0;s.splash=0;phase('landed')}
  }
  return {s,cast,hook,step,twitch,bottom,distance,reset:()=>{s.holding=false;s.fish=null;s.tension=0;s.depth=0;s.school=[];phase('ready')}};
