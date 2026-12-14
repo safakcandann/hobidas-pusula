@@ -44,7 +44,58 @@ function comments(x,k){if(x.legacy?!user:!gate())return;const ct=()=>x.legacy?db
 function report(x,k){if(!gate())return;const r=modal('İçeriği bildir');r.innerHTML='<form><label>Bildirme nedeni<textarea name="reason" required maxlength="500" placeholder="Örn. spam, uygunsuz içerik, şüpheli ilan"></textarea></label><button class="pub-primary">Bildir</button></form>';const f=r.querySelector('form'),field={posts:'post_id',listings:'listing_id',comments:'comment_id'}[k];f.onsubmit=e=>{e.preventDefault();action(f.querySelector('button'),async()=>{if(!await ensurePublicProfile())return;await query(table('reports').insert({[field]:x.id,reason:String(new FormData(f).get('reason')).trim()}));f.reset();status('Bildirim kaydedildi.')})}}
 function compose(k,existing=null){if(existing?.legacy?!user:!gate())return;const uid=auth(),r=modal(k==='posts'?'Yeni gönderi':existing?'İlanı düzenle':'Yeni ilan');r.innerHTML=`<form>${k==='posts'?'<label>Görünürlük<select name="audience"><option value="all">Tüm üyeler</option><option value="friends">Yalnızca arkadaşlarım</option></select></label><label>Gönderi<textarea name="body" required maxlength="4000" placeholder="Bugün kıyıda neler oldu?"></textarea></label><label>Mera / bölge (isteğe bağlı)<input name="area" maxlength="160"></label>':`<label>Ürün adı<input name="title" required maxlength="120" value="${E(existing?.title)}"></label><label>Açıklama<textarea name="description" required maxlength="2000">${E(existing?.description)}</textarea></label><label>Durum<select name="condition">${Object.entries(conditions).map(([a,b])=>`<option value="${a}" ${existing?.condition===a?'selected':''}>${b}</option>`).join('')}</select></label><label>Fiyat (TL)<input name="price" required type="number" min="0.01" max="10000000" step="0.01" value="${E(existing?.price)}"></label><label>Buluşma bölgesi (ev adresi yazma)<input name="area" required maxlength="160" value="${E(existing?.area)}"></label>`}<label>Fotoğraf<input name="photo" type="file" accept="image/*" ${k==='listings'&&!existing?'required':''}></label><label class="pub-check"><input type="checkbox" required> ${existing?.legacy?'İlan tüm üyelere görünür.':'Seçtiğim kitleyle paylaşmayı kabul ediyorum. İlanlar ve profil tüm üyelere açıktır.'+(!me&&legacy?' '+publicIdentityNotice:'')}</label><button class="pub-primary pub-submit">${existing?'Kaydet':'Paylaş'}</button></form>`;const f=r.querySelector('form');f.onsubmit=e=>{e.preventDefault();const v=new FormData(f);action(f.querySelector('button'),async()=>{const photo=v.get('photo')?.size?await compress(v.get('photo')):existing?.photo??null;if(auth()!==uid)return;const area=String(v.get('area')).trim();const row=k==='posts'?{friends_only:v.get('audience')==='friends',body:String(v.get('body')).trim(),area,photo}:{title:String(v.get('title')).trim(),description:String(v.get('description')).trim(),area,photo,condition:v.get('condition'),price:Number(v.get('price'))};if(!existing?.legacy&&!await ensurePublicProfile(true))return;if(auth()!==uid)return;if(existing)await query((existing.legacy?legacyTable(k):table(k)).update(row).eq('id',existing.id).eq('owner',uid));else await query(table(k).insert(row));d.close();tab=k;friendsOnly=false;renderPublic()})}}
 
-function renderPublic(){const root=$('hpPubCommunity');if(!root)return;const n=++req;root.replaceChildren();const head=document.createElement('div');head.className='pub-title';head.innerHTML='<div><h2>Topluluk</h2></div>';const share=button('',()=>compose(tab),'share97');
+let future98=[],fetch98=0;
+function paint98(){
+ const rows=window.hp98Events.upcoming(future98);
+ for(const b of document.querySelectorAll('.events98')){
+   b.textContent='Etkinlikler';
+   if(rows.length)line(b,String(rows.length),'b');
+ }
+ const next=$('next98');
+ if(next){
+   next.hidden=!rows.length;
+   next.textContent=rows.length?'Sıradaki · '+window.hp98Events.eventDate(rows[0])+' · '+rows[0].payload.area:'';
+ }
+}
+async function refresh98(){
+ const ticket=++fetch98;
+ if(!user||!accountReady){future98=[];paint98();return}
+ try{
+   const items=await query(db.from('hp5_items').select('id,kind,payload').eq('kind','event').order('created_at',{ascending:false}).limit(500));
+   if(ticket===fetch98){future98=items;paint98()}
+ }catch{if(ticket===fetch98){future98=[];paint98()}}
+}
+function events98(){
+ if(!user){waiting96='event';return account()}
+ document.querySelector('[data-hpnav=COMMUNITY]')?.click();
+ tools96('event');window.hp61Navigate?.();
+}
+function record98(){
+ document.querySelector('.hp54-sheet [data-go="JOURNAL"]')?.click();
+ resetJournalForm();toggleJournalForm(true);
+ $('entrySpot').value=spot()?.name||'';
+ requestAnimationFrame(()=>$('entryDateTime')?.scrollIntoView({block:'center'}));
+}
+function home98(){
+ const near=document.querySelector('#hp53home .hp55-nearest');
+ if(!near||$('quick98'))return;
+ const bar=document.createElement('section');bar.id='quick98';
+ const next=button('',events98,'next98');next.id='next98';
+ bar.append(button('Ava başla',()=>$('hp62Start')?.click(),'start98'),button('Av kaydet',record98),button('Etkinlikler',events98,'events98'),next);
+ near.after(bar);paint98();
+}
+function share98(){
+ const r=modal('Ne paylaşmak istersin?');
+ for(const [label,action] of [['Gönderi paylaş',()=>compose('posts')],['Hikâye ekle',addStory],['Etkinlik oluştur',()=>{tools96('event');window.hp61Navigate?.();window.dispatchEvent(new Event('hp98-create'))}],['İlan ver',()=>compose('listings')],['Av kaydet',record98]]){
+  r.append(button(label,()=>{d.close();action()},'choice971'));
+ }
+}
+window.addEventListener('hp98-update',refresh98);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh98()});
+setInterval(()=>{if(!document.hidden)refresh98()},60000);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',home98);else home98();
+window.addEventListener('load',home98);
+function renderPublic(){const root=$('hpPubCommunity');if(!root)return;const n=++req;root.replaceChildren();const head=document.createElement('div');head.className='pub-title';head.innerHTML='<div><h2>Topluluk</h2></div>';const share=button('',()=>tab==='posts'?share98():compose(tab),'share97');
 const label=tab==='posts'?'Paylaş':'İlan ver';
 share.setAttribute('aria-label',label);
 share.title=label;
@@ -55,14 +106,14 @@ if(user){
  shortcuts.className='shortcuts97';
  shortcuts.append(tools.querySelector('#mail96'),tools.querySelector('#alert96'));
  head.append(shortcuts);
- tools.classList.add('compact97');
+ tools.classList.add('compact97');tools.insertBefore(button('Etkinlikler',events98,'events98'),tools.lastElementChild);paint98();
 }if(!user){const p=document.createElement('p');p.textContent='Hesabın varsa aynı e-posta ve şifrenle giriş yap. Yeni hobidaşlar hemen üye olabilir.';const actions=document.createElement('div');actions.className='pub-entry';actions.append(button('Giriş yap',()=>account(false),'pub-primary'),button('Üye ol',()=>account(true)));root.append(p,actions);return}if(accountReady&&!me){const p=document.createElement('p');p.textContent='Yeni paylaşım yapmak için profilini oluştur.';root.append(p,button('Profil oluştur',setupProfile))}if(tab==='posts'&&!friendsOnly&&me)stories(root,n).catch(()=>{if(req===n)line(root,'Hikâyeler yüklenemedi.','small')});const list=document.createElement('div');list.className='pub-feed';list.textContent='Yükleniyor…';root.append(list);const k=tab,f=friendsOnly;Promise.resolve().then(async()=>{const ids=f?(await pairs()).filter(x=>x.accepted).map(other):null;if(n!==req)return;if(f&&!ids.length){list.textContent='Arkadaşlarını eklediğinde paylaşımları burada görünecek.';return}const q=table(k).select('*').order('created_at',{ascending:false}).limit(feedLimit);const [old,latest]=await Promise.all([oldRows(k,null,ids),query(f?q.in('owner',ids):q)]);const rows=merge(old,latest);await peopleFor(rows.map(x=>x.owner));if(n!==req||!list.isConnected)return;list.replaceChildren();const fragment=document.createDocumentFragment();
 for(const x of rows)fragment.append(card(x,k));
 list.append(fragment);if((old.length===feedLimit||latest.length===feedLimit)&&feedLimit<1000)list.append(button('Daha eski kayıtları göster',()=>{feedLimit=Math.min(1000,feedLimit+50);renderPublic()}));if(!rows.length)list.textContent=f?'Arkadaşların henüz paylaşım yapmadı.':k==='posts'?'Henüz gönderi yok. İlk paylaşımı yap.':'Henüz genel ilan yok.'}).catch(e=>{if(n===req)list.textContent=e.message||'Akış alınamadı.'})}
 renderCommunity=function(){viewLegacy=false;mod.replaceChildren();const root=document.createElement('section');root.id='hpPubCommunity';mod.append(root);renderPublic()};
 window.hp62Club=section=>tools96(section);
 window.hp62OpenCompose=()=>compose('posts');
-async function change(event,session){const uid=session?.user?.id||null;if(uid===auth()&&event!=='PASSWORD_RECOVERY')return;const t=++epoch;++req;++dialogSeq;user=session?.user||null;me=null;legacy=false;accountReady=false;friendsOnly=false;feedLimit=50;people.clear();oldPeople.clear();if(d.open)d.close();paintHeader();renderPublic();if(event==='PASSWORD_RECOVERY'){recovery();return}window.hp96Session=null;if(viewLegacy)renderCommunity();if(!user){if(waiting96)document.querySelector('[data-hpnav=COMMUNITY]')?.click();return}try{await query(db.rpc('hp96_join'));if(t!==epoch)return;const [p,l]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',uid).maybeSingle()),query(db.from('hp_members').select('id').eq('id',uid).maybeSingle())]);if(t!==epoch)return;me=p;legacy=!!l;if(p)people.set(uid,p);if(legacy)await legacyProfiles();if(t!==epoch)return;accountReady=true;paintHeader();renderPublic();badges96();destination96()}catch(e){if(t===epoch){modal('Bağlantı hatası');error(e)}}}
+async function change(event,session){const uid=session?.user?.id||null;if(uid===auth()&&event!=='PASSWORD_RECOVERY')return;const t=++epoch;++req;++dialogSeq;user=session?.user||null;me=null;legacy=false;accountReady=false;refresh98();friendsOnly=false;feedLimit=50;people.clear();oldPeople.clear();if(d.open)d.close();paintHeader();renderPublic();if(event==='PASSWORD_RECOVERY'){recovery();return}window.hp96Session=null;if(viewLegacy)renderCommunity();if(!user){if(waiting96)document.querySelector('[data-hpnav=COMMUNITY]')?.click();return}try{await query(db.rpc('hp96_join'));if(t!==epoch)return;const [p,l]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',uid).maybeSingle()),query(db.from('hp_members').select('id').eq('id',uid).maybeSingle())]);if(t!==epoch)return;me=p;legacy=!!l;if(p)people.set(uid,p);if(legacy)await legacyProfiles();if(t!==epoch)return;accountReady=true;refresh98();paintHeader();renderPublic();badges96();destination96()}catch(e){if(t===epoch){modal('Bağlantı hatası');error(e)}}}
 paintHeader();db.auth.onAuthStateChange((event,s)=>setTimeout(()=>change(event,s),0));db.auth.getSession().then(({data})=>change('INITIAL_SESSION',data?.session)).catch(()=>{});
 
 const other=x=>x.sender===auth()?x.recipient:x.sender;
@@ -175,7 +226,7 @@ function communityMenu(){
  if(!user)return account();
  const root=modal('Topluluk menüsü'),seq=dialogSeq;
  const options=[
- ['Birlikte ava çık',[['event','Buluşmalar','Av planla veya bir buluşmaya katıl.'],['chat','Genel sohbet','Tüm üyelerle yazış.'],['expense','Ortak masraflar','Yol ve malzeme giderlerini kaydet.']]],
+ ['Birlikte ava çık',[['event','Etkinlikler','Av planla veya bir buluşmaya katıl.'],['chat','Genel sohbet','Tüm üyelerle yazış.'],['expense','Ortak masraflar','Yol ve malzeme giderlerini kaydet.']]],
  ['Avını yönet',[['live','Canlı av','Kıyıda süreyi başlat ve avını kaydet.'],['assistant','Takım önerisi','Seçili mera ve çantandaki yemleri incele.'],['rank','Lig ve rozetler','Aylık sıralamayı incele.']]],
  ['Kişisel alan',[['personal','Kayıtlarım','Favoriler ve özel meralarına ulaş.'],['backup','Bulut yedeği','Yedek oluştur veya kayıtlarını geri yükle.']]]
  ];

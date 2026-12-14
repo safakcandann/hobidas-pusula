@@ -36,7 +36,11 @@ function shoreSummary(s,fish){
  '<div><small>Akıntı notu</small><b>'+E(s.current||'Ölçüm yok')+'</b></div>'+
  '<div class="species97"><small>'+label+'</small><b>'+E(names||'Yeterli veri yok')+'</b></div>'+
  '<div class="foot97"><small>'+ (saved.length?saved.length+' kişisel av kaydı':'Bu merada kişisel av kaydın yok')+'</small><button type="button">Tür rehberi ↓</button></div>';
- panel.querySelector('button').onclick=()=>$('hp94MeraGuide')?.scrollIntoView({block:'start'});
+ panel.querySelector('button').onclick=()=>{
+   const guide=$('hp94MeraGuide');
+   for(let node=guide;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+   requestAnimationFrame(()=>guide?.scrollIntoView({block:'start'}));
+ };
 }
 function guide(s){const legacy=$('fishActivityContainer');if(!legacy)return;let root=$('hp94MeraGuide');if(!root){root=document.createElement('div');root.id='hp94MeraGuide';legacy.after(root);legacy.hidden=true;const title=legacy.parentElement.querySelector('h3 span');if(title)title.textContent='Meranın balık türleri';const subtitle=legacy.parentElement.querySelector('h3+p');if(subtitle)subtitle.textContent='Habitat, kişisel av kayıtları ve veri güveni';}const prev=root.querySelector('.hp94-panel');const signature=JSON.stringify([s.id,note(s).updated,ownRows(s).map(r=>r.id),state.journalEntries?.filter(r=>r.spot===s.name).map(r=>[r.id,r.count,r.species,r.dateTime])]);if(prev?.dataset.sig===signature)return;
 const a=list(s),h=A.habitats(s,note(s)),top=a.filter(r=>r.tier<=1),regional=a.filter(r=>r.tier===2),other=a.filter(r=>r.tier===3);shoreSummary(s,a);root.innerHTML=`<section class="hp94-panel" data-sig="${E(signature)}"><p class="hp94-kicker">KIYI DEFTERİ · TÜR REHBERİ</p><h3>${E(s.name)} — hangi balıklar olabilir?</h3><div class="hp95evidence">${E(s.desc||'Yerel koşullar doğrulanmadı.')}

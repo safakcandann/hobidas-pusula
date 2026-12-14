@@ -2,19 +2,65 @@
 (()=>{
 const E=escapeHtml, el=id=>document.getElementById(id), read5=(k,d)=>read('v5_'+k,d), save5=(k,v)=>write('v5_'+k,v);
 let tab='event', rows=[], posts=[], active=read5('live',null), favorites=read5('favorites',[]), privateSpots=read5('private',[]), ticket=0;
-const tabs={event:'Organizasyon',live:'Canlı av',rank:'Lig & rozetler',chat:'Genel sohbet',expense:'Masraflar',personal:'Kişisel',assistant:'Av asistanı',backup:'Bulut yedek'};
+const tabs={event:'Etkinlikler',live:'Canlı av',rank:'Lig & rozetler',chat:'Genel sohbet',expense:'Masraflar',personal:'Kişisel',assistant:'Av asistanı',backup:'Bulut yedek'};
 const session=()=>window.hp96Session||window.hp5Session, name=id=>window.hpAvatarMarkup?.(id,session()?.members.find(m=>m.id===id)?.name)||E(session()?.members.find(m=>m.id===id)?.name||'Üye');
 const status=t=>{if(el('hp5status'))el('hp5status').textContent=t};
 const original=renderCommunity;renderCommunity=function(){original();const p=document.createElement('section');p.id='hp5';p.className='v4card hp5';mod.prepend(p);window.hp5Render()};
-window.hp5Render=function(){ticket++;rows=[];posts=[];const r=el('hp5');if(!r)return;r.innerHTML='<div class="hp5head"><small>HOBİDAŞ PUSULA</small><h2>Topluluk araçları</h2><p>Sohbet ve ortak kayıtlar tüm üyelere açıktır. Kişisel yedeklerin yalnızca sana görünür.</p></div><div class="hp5tabs">'+Object.entries(tabs).map(([k,v])=>`<button class="v4btn ${tab===k?'primary':''}" data-hp5="${k}">${v}</button>`).join('')+'</div><p id="hp5status" role="status" class="v4muted"></p><div id="hp5body"></div>';r.querySelectorAll('[data-hp5]').forEach(b=>b.onclick=()=>{tab=b.dataset.hp5;window.hp5Render()});draw();if(['event','rank','chat','expense','backup'].includes(tab))load()};
-async function load(){const s=session(), t=++ticket;if(!s){status('Ortak özellikler için Akış sekmesinden hesabına giriş yap.');return}const selected=tab;try{let q=s.db.from('hp5_items').select('*').order('created_at',{ascending:false}).limit(500);q=selected==='event'?q.in('kind',['event','rsvp']):q.eq('kind',selected==='rank'?'live':selected);if(selected==='backup')q=q.eq('author',s.user.id).limit(1);const result=await q;if(result.error)throw result.error;let p=[];if(selected==='rank'){let a=await s.db.from('hp_posts').select('author,fish_count,created_at,kind').eq('kind','av').gte('created_at',new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString()).limit(1000);if(a.error)throw a.error;p=a.data}if(t!==ticket||selected!==tab||session()?.user.id!==s.user.id||!el('hp5body'))return;rows=result.data;posts=p;draw();status('Topluluk bağlantısı açık · Yenilemek için sekmeye dokun.')}catch(e){if(t===ticket)status('Bulut: '+e.message+' (V5 SQL kurulumu gerekli olabilir.)')}}
+window.hp5Render=function(section){if(Object.hasOwn(tabs,section))tab=section;ticket++;rows=[];posts=[];const r=el('hp5');if(!r)return;r.innerHTML='<div class="hp5head"><small>HOBİDAŞ PUSULA</small><h2>Topluluk araçları</h2><p>Sohbet ve ortak kayıtlar tüm üyelere açıktır. Kişisel yedeklerin yalnızca sana görünür.</p></div><div class="hp5tabs">'+Object.entries(tabs).map(([k,v])=>`<button class="v4btn ${tab===k?'primary':''}" data-hp5="${k}">${v}</button>`).join('')+'</div><p id="hp5status" role="status" class="v4muted"></p><div id="hp5body"></div>';r.querySelectorAll('[data-hp5]').forEach(b=>b.onclick=()=>{tab=b.dataset.hp5;window.hp5Render()});if(tab==='event'&&session()){el('hp5body').textContent='Etkinlikler yükleniyor…'}else draw();if(['event','rank','chat','expense','backup'].includes(tab))load()};
+async function load(){const s=session(), t=++ticket;if(!s){status('Ortak özellikler için Akış sekmesinden hesabına giriş yap.');return}const selected=tab;try{let q=s.db.from('hp5_items').select('*').order('created_at',{ascending:false}).limit(500);q=selected==='event'?q.in('kind',['event','rsvp']):q.eq('kind',selected==='rank'?'live':selected);if(selected==='backup')q=q.eq('author',s.user.id).limit(1);const result=await q;if(result.error)throw result.error;let p=[];if(selected==='rank'){let a=await s.db.from('hp_posts').select('author,fish_count,created_at,kind').eq('kind','av').gte('created_at',new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString()).limit(1000);if(a.error)throw a.error;p=a.data}if(t!==ticket||selected!==tab||session()?.user.id!==s.user.id||!el('hp5body'))return;rows=result.data;posts=p;draw();status(selected==='event'?'':'Yenilemek için sekmeye dokun.')}catch(e){if(t===ticket){openCreator=false;status('Bağlantı kurulamadı. Yeniden denemek için sekmeye dokun.');if(selected==='event'&&el('hp5body'))el('hp5body').replaceChildren()}}}
 async function put(kind,payload){const s=session();if(!s){status('Önce hesabına giriş yap.');return false}try{const {error}=await s.db.from('hp5_items').insert({kind,payload});if(error)throw error;status('Kaydedildi.');return true}catch(e){status(e.message);return false}}
 const form=(fields,button)=>`<form id="hp5form">${fields}<button class="v4btn primary">${button}</button></form>`;
 const field=(label,key,type='text',extra='')=>`<label>${label}</label><input name="${key}" type="${type}" required ${extra}>`;
 const list=(a,fn)=>a.length?a.map(fn).join(''):'<p class="v4muted">Henüz kayıt yok.</p>';
 const block=(title,body)=>`<article class="hp5item"><strong>${title}</strong>${body}</article>`;
 function bind(fn){const f=el('hp5form');if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;try{await fn(Object.fromEntries(new FormData(f)))}catch(err){status(err.message)}finally{b.disabled=false}}}
-function draw(){const b=el('hp5body');if(!b)return;const s=session(), mine=s?.user.id;const data=rows.filter(r=>r.kind===tab);if(tab==='event'){b.innerHTML=form(field('Mera','area','text','maxlength="160"')+field('Buluşma zamanı','time','datetime-local')+field('Hedef / açıklama','note','text','maxlength="500"'),'Organizasyon oluştur')+list(data,r=>block(E(r.payload.area||''),`<p>${E(hp61Date(r.payload.time,true))} · ${name(r.author)}</p><p>${E(r.payload.note||'')}</p><p>${Object.entries(Object.fromEntries(rows.filter(x=>x.kind==='rsvp'&&x.payload.event===r.id).reverse().map(x=>[x.author,x.payload.answer]))).map(([id,a])=>name(id)+': '+E(a)).join(' · ')}</p><div class="v4row hp61-votes">${['Katılıyorum','Kararsız','Katılmıyorum'].map(a=>`<button class="v4btn" data-event="${r.id}" data-answer="${a}">${a}</button>`).join('')}</div>`));bind(async f=>{if(await put('event',f))load()});b.querySelectorAll('[data-event]').forEach(x=>x.onclick=async()=>{if(await put('rsvp',{event:x.dataset.event,answer:x.dataset.answer}))load()});}
+const eventTime=row=>{
+ const raw=String(row.payload?.time||'');
+ return Date.parse(raw+(/(Z|[+-]\d\d:\d\d)$/.test(raw)?'':'+03:00'));
+};
+const eventDate=row=>new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(eventTime(row));
+const upcoming=items=>items.filter(row=>row.kind==='event'&&eventTime(row)>Date.now()&&!row.payload.cancelled).sort((a,b)=>eventTime(a)-eventTime(b));
+window.hp98Events={upcoming,eventDate};
+let openCreator=false;
+function showCreator(){
+ const box=el('create98');
+ if(!box)return;
+ openCreator=false;box.open=true;
+ box.scrollIntoView({block:'center'});
+}
+window.addEventListener('hp98-create',()=>{openCreator=true;showCreator()});
+function drawEvents(b,data,mine){
+ const future=upcoming(data);
+ const past=data.filter(row=>!future.includes(row)).sort((a,b)=>eventTime(b)-eventTime(a));
+ function eventCard(row,closed=false){
+   const replies=new Map();
+   for(const item of rows)if(item.kind==='rsvp'&&item.payload.event===row.id&&!replies.has(item.author))replies.set(item.author,item.payload.answer);
+   const count=[...replies.values()].filter(a=>a==='Katılıyorum').length;
+   const choices=['Katılıyorum','Kararsız','Katılmıyorum'].map(a=>`<button class="v4btn" data-event="${E(String(row.id))}" data-answer="${a}" aria-pressed="${replies.get(mine)===a}">${a}</button>`).join('');
+   return block(E(row.payload.area||'Etkinlik'),`<p>${Number.isFinite(eventTime(row))?E(eventDate(row)):'Tarih belirsiz'} · ${name(row.author)}</p><p>${E(row.payload.note||'')}</p><details><summary>${count} kişi katılıyor · Yanıtlar</summary>${[...replies].map(([id,a])=>'<p>'+name(id)+' · '+E(a)+'</p>').join('')||'İlk yanıtı sen ver.'}</details>${closed?'':'<div class="responses98">'+choices+'</div>'}`);
+ }
+ const formHTML=form(field('Mera','area','text','maxlength="160"')+field('Buluşma zamanı · Türkiye saati','time','datetime-local')+field('Hedef / açıklama','note','text','maxlength="500"'),'Etkinliği yayınla');
+ b.innerHTML='<details id="create98"><summary>＋ Etkinlik oluştur</summary>'+formHTML+'</details><h3>Yaklaşan etkinlikler ('+future.length+')</h3>'+
+ (future.length?future.map(row=>eventCard(row)).join(''):'<p>Yaklaşan etkinlik yok. İlk buluşmayı sen planla.</p>')+
+ (past.length?'<details><summary>Geçmiş etkinlikler ('+past.length+')</summary>'+past.map(row=>eventCard(row,true)).join('')+'</details>':'');
+ const formNode=el('hp5form');
+ formNode.elements.area.value=spot()?.name||'';if(openCreator)showCreator();
+ bind(async f=>{
+   if(!(eventTime({payload:f})>Date.now()))return status('İleri bir tarih ve saat seç.');
+   if(!f.area.trim()||!f.note.trim())return status('Mera ve açıklama gir.');
+   if(await put('event',f)){window.dispatchEvent(new Event('hp98-update'));await load()}
+ });
+ b.querySelectorAll('[data-event]').forEach(x=>x.onclick=async()=>{
+   const target=future.find(row=>String(row.id)===x.dataset.event);
+   if(!target||eventTime(target)<=Date.now())return load();
+   if(x.getAttribute('aria-pressed')==='true')return;
+   const siblings=x.parentElement.querySelectorAll('button');
+   siblings.forEach(btn=>btn.disabled=true);
+   try{if(await put('rsvp',{event:target.id,answer:x.dataset.answer}))await load()}
+   finally{siblings.forEach(btn=>btn.disabled=false)}
+ });
+}
+function draw(){const b=el('hp5body');if(!b)return;const s=session(), mine=s?.user.id;const data=rows.filter(r=>r.kind===tab);if(tab==='event'){drawEvents(b,data,mine)}
 else if(tab==='chat'){b.innerHTML=form(field('Genel sohbet · tüm üyeler görebilir','text','text','maxlength="1000"'),'Gönder')+list(data,r=>block(name(r.author),`<p>${E(r.payload.text||'')}</p><small>${E(hp61Date(r.created_at))}</small>`));bind(async f=>{if(await put('chat',f))load()});}
 else if(tab==='expense'){const total=data.reduce((n,r)=>n+(Number(r.payload.amount)||0),0);b.innerHTML=`<div class="hp5metric">${total.toFixed(2)} TL <small>Toplam · kişi başı ${s?.members.length?(total/s.members.length).toFixed(2):'—'} TL (eşit paylaşım varsayımı)</small></div>`+form(field('Masraf açıklaması','note','text','maxlength="150"')+field('Tutar (TL)','amount','number','min="0.01" max="100000" step="0.01"'),'Masraf ekle')+list(data,r=>block(E(r.payload.note||''),`<p>${name(r.author)} · ${Number(r.payload.amount).toFixed(2)} TL</p>`));bind(async f=>{if(await put('expense',{...f,amount:Number(f.amount)}))load()});}
 else if(tab==='rank'){const month=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();const ranking=(s?.members||[]).map(m=>({id:m.id,name:m.name,count:posts.filter(p=>p.author===m.id).reduce((a,p)=>a+p.fish_count,0),live:rows.filter(r=>r.author===m.id&&Date.parse(r.created_at)>=month)})).sort((a,b)=>b.count-a.count);b.innerHTML='<h3>Bu ay · paylaşılan av kayıtları</h3>'+list(ranking,(r)=>block(window.hpAvatarMarkup?.(r.id,r.name)||E(r.name),`<div class="hp5metric">${r.count} balık</div><p>${[r.count>0?'İlk kayıt':'',r.live.length?'Canlı av tamamlandı':''].filter(Boolean).join(' · ')}</p>`))+'<p class="v4muted">Canlı av kayıtları ligde tekrar sayılmaz. En fazla 1000 aylık paylaşım değerlendirilir.</p>';}

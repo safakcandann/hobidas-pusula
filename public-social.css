@@ -223,3 +223,19 @@ body #v4module:has(#hpPubCommunity){z-index:11!important}
 .hp55-lesson .knot971{width:100%;height:auto;display:block}
 .hp55-lesson .hp6-fish-float{animation:none!important}
 .hp55-lesson{content-visibility:auto;contain-intrinsic-size:auto 190px}
+
+#quick98{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;margin:10px 0 18px}
+#quick98 button,#hpPubCommunity button.events98,#create98 summary,.responses98 button{min-height:44px;border:1px solid #cbd7c9;background:#fcfbf2;color:#144d37;border-radius:13px;font:600 13px system-ui;padding:8px 3px;cursor:pointer}
+#quick98 .start98,#create98 summary,.responses98 button[aria-pressed=true]{background:#144d37!important;color:white!important}
+#quick98 .next98{grid-column:1/-1;background:#e5eddf;text-align:left;padding:10px 12px;overflow-wrap:anywhere}
+#quick98 [hidden]{display:none!important}
+.events98 b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;margin-left:4px;background:#eac480;color:#243728;border-radius:14px;font:700 12px system-ui}
+#hpPubCommunity>.compact97{grid-template-columns:.7fr 1fr 1.35fr .8fr}
+#hpPubCommunity button.events98{font-size:12px;padding:3px;border:0;background:#e4eddb}
+#create98{margin:10px 0 16px}
+#create98 summary{text-align:center;padding:12px}
+#hp5 .hp5item{overflow-wrap:anywhere}
+.responses98{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.responses98 button{flex:auto;font-size:12px}
+@media(max-width:380px){#hpPubCommunity>.compact97 .icon96 i{display:none}#quick98 button{font-size:12px}}
+#hp53home .hp62-quick #hp62Start{display:none}
