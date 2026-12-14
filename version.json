@@ -1,8 +1,8 @@
 {
-  "version": "9.6.1",
+  "version": "9.7.0",
   "date": "2026-12-14",
   "changes": [
-    "Özel mesaj ve hikâye ekranlarında sola kayma düzeltildi.",
-    "Dikey ve yatay görünümde ekran sınırları ve güvenli alanlar düzenlendi."
+    "Toplulukta sağ alttan paylaşım ve mesaj kısayolları.",
+    "Mera özeti, tür rehberi ve altı yeni bölüm çizimi."
   ]
 }
