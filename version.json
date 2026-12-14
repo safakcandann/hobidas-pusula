@@ -1,9 +1,9 @@
 {
-  "version": "9.5.0",
+  "version": "9.6.0",
   "date": "2026-12-14",
   "changes": [
-    "Ana sayfa açılışı, Boğaz görseli ve arkadaş akışı.",
-    "Arkadaşlık, özel gönderi, 24 saatlik hikâye ve beğenen adları.",
-    "Yeni kıyı referansları, 90 günlük av özeti, ekipman kataloğu ve oyun dengesi."
+    "Tüm üyeler için tek topluluk, arkadaşlık ve ortak araçlar.",
+    "Özel mesajlar, okundu bilgisi, bildirim merkezi ve tam ekran hikâyeler.",
+    "Balığı Tanı üyelik kontrolü düzeltildi."
   ]
 }
