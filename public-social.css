@@ -189,11 +189,6 @@ body dialog.pub-dialog:is(.chat96,.story96)[open]{
 #hpPubCommunity .pub-tabs button{border:0;border-radius:12px;min-height:40px;min-width:0;font-size:13px}
 #hpPubCommunity .pub-tabs button.on{background:#15513f!important;color:#fffdf5!important}
 #hpPubCommunity .pub-card{border:1px solid #d6dbcc;border-radius:18px;box-shadow:0 3px 10px #153c3010;overflow-wrap:anywhere}
-#hpPubCommunity .share97{position:fixed;right:max(16px,env(safe-area-inset-right),calc(50% - 438px));bottom:calc(94px + env(safe-area-inset-bottom));z-index:990;width:56px;height:56px;padding:0;border-radius:50%;background:#134f40!important;border:2px solid #fffaf0;box-shadow:0 5px 16px #143d3740;touch-action:manipulation}
-.share97:before,.share97:after{content:"";position:absolute;inset:50% auto auto 50%;width:23px;height:3px;border-radius:4px;background:#fff9e7;transform:translate(-50%,-50%)}
-.share97:after{transform:translate(-50%,-50%) rotate(90deg)}
-#hpPubCommunity .share97:active{scale:.95}
-body:has(dialog[open],input:focus,textarea:focus) #hpPubCommunity .share97{visibility:hidden}
 .shore-heading{flex-wrap:wrap}
 .shore-heading>span{max-width:33%;overflow-wrap:anywhere}
 #shore97{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;flex:1 0 100%;background:#fcfbf3;border:1px solid #d3d9cb;border-radius:16px;padding:14px;min-width:0;box-sizing:border-box}
@@ -204,7 +199,6 @@ body:has(dialog[open],input:focus,textarea:focus) #hpPubCommunity .share97{visib
 #hp94MeraGuide{scroll-margin-top:110px}
 @media(max-width:460px){.hp69-gear-nav:before,.hp55-libtitle:before{width:60px;height:22px;margin:0;align-self:center}}
 @media(max-width:370px){#hpPubCommunity .pub-title h2:before{width:54px;height:21px}.hp55-libtitle{flex-wrap:wrap}}
-@media(max-height:480px){#hpPubCommunity .share97{width:46px;height:46px;bottom:calc(74px + env(safe-area-inset-bottom))}}
 body:has(#hpPubCommunity)>footer{z-index:0!important}
 #v4module:has(#hpPubCommunity){position:relative;z-index:11}
 .shore-heading h2{clear:both;padding-top:5px;word-break:normal}
@@ -239,3 +233,14 @@ body #v4module:has(#hpPubCommunity){z-index:11!important}
 .responses98 button{flex:auto;font-size:12px}
 @media(max-width:380px){#hpPubCommunity>.compact97 .icon96 i{display:none}#quick98 button{font-size:12px}}
 #hp53home .hp62-quick #hp62Start{display:none}
+
+#hpPubCommunity .pub-title{flex-wrap:wrap;padding:10px;gap:6px}
+#hpPubCommunity .pub-title .share981{margin-left:auto;min-height:44px;padding:0 11px!important;border:0;border-radius:22px;background:#15513f!important;color:#fffdf5!important;font:600 14px/1.2 system-ui;white-space:nowrap}
+@media(max-width:450px){
+ #hpPubCommunity .pub-title h2:before{display:none}
+ #hpPubCommunity .pub-title h2{font-size:19px}
+ #hpPubCommunity .shortcuts97{gap:3px}
+}
+@media(max-width:355px){
+ #hpPubCommunity .pub-title .share981{order:3;width:100%}
+}
