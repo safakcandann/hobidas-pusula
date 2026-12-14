@@ -222,7 +222,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh98(
 setInterval(()=>{if(!document.hidden)refresh98()},60000);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',home98);else home98();
 window.addEventListener('load',home98);
-function renderPublic(){const root=$('hpPubCommunity');if(!root)return;const n=++req;root.replaceChildren();const head=document.createElement('div');head.className='pub-title';head.innerHTML='<div><h2>Topluluk</h2></div>';const share=button('',()=>tab==='posts'?share98():compose(tab),'share981');
+function renderPublic(){const root=$('hpPubCommunity');if(!root)return;const n=++req;root.replaceChildren();
+ if(user)query(db.from('hp_notice994').select('body').maybeSingle()).then(row=>{if(n===req&&row?.body&&root.isConnected){const card=document.createElement('aside');card.className='item994';line(card,'Topluluk duyurusu','strong');line(card,row.body);root.prepend(card)}}).catch(()=>{});
+ const head=document.createElement('div');head.className='pub-title';head.innerHTML='<div><h2>Topluluk</h2></div>';const share=button('',()=>tab==='posts'?share98():compose(tab),'share981');
 const label=tab==='posts'?'Paylaş':'İlan ver';
 share.setAttribute('aria-label',label);
 share.title=label;
@@ -392,9 +394,68 @@ function communityMenu(){
  const uid=auth();
  query(db.from('hp_admin_roles').select('role').eq('owner',uid).maybeSingle()).then(row=>{
    if(row?.role!=='super_admin'||auth()!==uid||seq!==dialogSeq||!d.open)return;
-   const b=button('',reportInbox,'choice971');
-   line(b,'Süper yönetici','strong');line(b,'Şikâyet nedenlerini ve içerik numaralarını gör.','small');root.prepend(b);
+   const b=button('',()=>admin994(),'choice971');
+   line(b,'Süper yönetici','strong');line(b,'Üyeler, içerikler, şikâyetler, duyuru ve işlem geçmişi.','small');root.prepend(b);
  }).catch(()=>{});
+}
+async function admin994(k='summary',skipn=0,note=''){
+ const names={profiles:'Üyeler',posts:'Gönderiler',listings:'İlanlar',comments:'Yorumlar',stories:'Aktif hikâyeler',audit:'İşlem geçmişi'};
+ const root=modal(names[k]||'Süper yönetici'),seq=dialogSeq;
+ const rpc=args=>query(db.rpc('hp_admin994',{k,...args}));
+ root.append(button(k==='summary'?'‹ Topluluk menüsü':'‹ Yönetim',()=>k==='summary'?communityMenu():admin994(),'pub-link'));
+ status('Yükleniyor…');
+ try{
+ const data=await rpc({skipn,note});if(seq!==dialogSeq)return;status('');
+ if(k==='summary'){
+ const grid=el96('div','grid994',root);
+ for(const [key,v] of Object.entries(data))line(grid,key+' · '+v,'strong');
+ root.append(button('Şikâyetleri incele',reportInbox,'pub-primary'));
+ const menus=el96('div','grid994',root);
+ for(const [key,title] of Object.entries(names))menus.append(button(title,()=>admin994(key)));
+ line(root,'Üye kısıtlaması yeni gönderi, ilan, hikâye, yorum ve etkinlik sohbeti yazmayı durdurur. Gizlenen içerik yöneticiye görünür. Özel mesajlar ve eski ekip kayıtları kapsam dışıdır.','small');
+ line(root,'Topluluk duyurusu','h3');
+ const field=el96('textarea','',root);field.maxLength=500;field.placeholder='Tüm üyelerin göreceği metin';field.style.width='100%';
+ const old=await query(db.from('hp_notice994').select('body').maybeSingle());if(seq!==dialogSeq)return;
+ field.value=old?.body||'';
+ root.append(task('Duyuruyu güncelle',async()=>{
+ const body=field.value.trim();if(!confirm(body?'Bu duyuru tüm üyelere gösterilsin mi?':'Duyuru kaldırılsın mı?'))return;
+ await rpc({k:'notice',note:body});status('Duyuru kaydedildi.');renderPublic()
+ },'pub-primary'));return
+ }
+ if(k!=='audit'){
+ const search=el96('input','',root);search.type='search';search.placeholder='Üye adı, içerik veya kayıt numarası';search.value=note;search.style.width='100%';
+ root.append(button('Ara',()=>admin994(k,0,search.value.trim())));
+ search.onkeydown=e=>{if(e.key==='Enter')admin994(k,0,search.value.trim())}
+ }
+ if(!data?.length)line(root,'Kayıt bulunamadı.');
+ for(const x of data||[]){
+ const box=el96('article','item994',root);
+ if(k==='audit'){
+ line(box,(names[x.kind]||'Duyuru')+' · '+(x.kind==='notice'?'Güncelleme':x.active?'Kısıtlama':'Geri alma'),'strong');
+ line(box,new Date(x.stamp).toLocaleString('tr')+' · '+x.target,'small');line(box,x.reason);continue
+ }
+ line(box,(x.name||'Üye')+(x.blocked?' · Kısıtlı':''),'strong');
+ line(box,new Date(x.created_at).toLocaleDateString('tr')+' · '+x.id,'small');
+ if(k!=='profiles')line(box,x.txt||'Görsel içerik');
+ if(['posts','stories','listings'].includes(k))box.append(task('Görseli incele',async()=>{
+ const r=await query(db.from('hp_public_'+k).select(k==='posts'?'photo,gallery':'photo').eq('id',x.id).maybeSingle());
+ if(seq!==dialogSeq)return;
+ box.querySelectorAll('img').forEach(img=>img.remove());
+ const photos=[r?.photo,...(r?.gallery||[])].filter(photoOk);
+ if(!photos.length)status('Görüntülenecek fotoğraf yok.');
+ for(const src of photos){const img=el96('img','',box);img.alt='İçerik önizlemesi';img.src=src;img.style.width='100%'}
+ }));
+ const label=x.blocked?'Kısıtlamayı kaldır':k==='profiles'?'Yazmayı kısıtla':'İçeriği gizle';
+ box.append(task(label,async()=>{
+ const reason=prompt(label+' · Gerekçe (3–160 karakter)');if(!reason)return;
+ if(reason.trim().length<3||reason.length>160)throw Error('Gerekçe 3–160 karakter olmalı.');
+ if(!confirm((x.name||'Üye')+' · '+label+'?'))return;
+ await rpc({t:x.id,onoff:!x.blocked,note:reason});if(dialogSeq===seq){renderPublic();admin994(k,skipn,note)}
+ }))
+ }
+ if(skipn)root.append(button('Önceki',()=>admin994(k,skipn-30,note)));
+ if(data?.length===30)root.append(button('Sonraki',()=>admin994(k,skipn+30,note)));
+ }catch(e){if(dialogSeq===seq)error(e)}
 }
 async function reportInbox(){
  const root=modal('Şikâyetler'),seq=dialogSeq,uid=auth();

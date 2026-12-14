@@ -1,0 +1,15 @@
+.atlas994{margin:12px 0!important;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+.atlas994 details+div:not(:empty){border-left:3px solid #a4763b;padding:8px;margin:8px 0}
+.atlas994 summary{padding:10px 0;cursor:pointer;font-weight:700}
+.atlas994 p,.atlas994 small{margin:7px 0;color:#425d50!important}
+.atlas994 a{text-decoration:underline}
+.row994{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row994 :is(label,select,button){max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:7px;border-radius:10px;border:1px solid #bbc6ba}
+.row994 input{accent-color:#144d37}
+.row994 button:disabled{opacity:.6}
+.grid994{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:8px;margin:12px 0}
+.grid994 strong,.item994{padding:12px;border:1px solid #cecfc1;border-radius:12px;background:#fffdf6;color:#183c31;overflow-wrap:anywhere;margin-bottom:8px}
+.item994 small{display:block}
+#meraMap .pin994,#meraMap .met994{display:grid;place-items:center;border:2px solid #fffdf6;background:#225549!important;color:#fff!important;border-radius:20px;box-shadow:0 2px 6px #16373040;font-weight:bold;font-size:13px}
+#meraMap .picked994,#meraMap .met994{background:#804b19!important}
+#spotListContainer button[onclick]{content-visibility:auto;contain-intrinsic-size:auto 64px}

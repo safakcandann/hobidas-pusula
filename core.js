@@ -459,6 +459,7 @@
 
             // Mera işaretçileri
             SPOTS_DB.forEach(spot => {
+                if(spot.gdw)return;
                 const marker = L.marker([spot.lat, spot.lon], {
                     icon: createFishMarkerIcon(false,spot.personal)
                 }).addTo(mapInstance);
@@ -478,6 +479,7 @@
                 });
                 spotMarkersMap[spot.id] = marker;
             });
+            window.hp994Map?.(mapInstance);
 
             // Harita tıklama modları (Konum Seç veya Özel Mera Analiz Et)
             mapInstance.on('click', (e) => {
@@ -594,7 +596,7 @@
             const [sx, sy] = project(sel.lat, sel.lon);
             const distKm = haversineKm(state.userLat, state.userLon, sel.lat, sel.lon).toFixed(1);
 
-            const spotsSvg = SPOTS_DB.map(sp => {
+            const spotsSvg = SPOTS_DB.filter(sp=>!sp.gdw||sp.id===sel.id).map(sp => {
                 const [px, py] = project(sp.lat, sp.lon);
                 const isSel = sel && sel.id === sp.id;
                 return `
@@ -820,7 +822,7 @@
                                 ${idx === 0 ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">En Yakın</span>' : ''}
                                 <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(spot.name)}</span>
                             </div>
-                            <div class="text-[11px] text-cyan-200/70 mt-0.5 truncate">${spot.discovery?'KEŞİF · ':''}${escapeHtml(spot.bottom || '')}</div>
+                            <div class="text-[11px] text-cyan-200/70 mt-0.5 truncate">${spot.gdw?'KEŞİF · Av izni belirsiz':spot.discovery?'KEŞİF · ':''}${spot.gdw?'':escapeHtml(spot.bottom || '')}</div>
                         </div>
                         <div class="text-right shrink-0">
                             <div class="text-xs font-extrabold text-amber-300">${spot.distanceKm.toFixed(1)} km</div>
@@ -847,6 +849,7 @@
         }
 
         function updateMapVisuals() {
+            window.redraw994?.();
             if (!state.selectedSpot) return;
 
             const distKm = haversineKm(state.userLat, state.userLon, state.selectedSpot.lat, state.selectedSpot.lon);
