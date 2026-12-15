@@ -1,9 +1,1 @@
-{
-  "version": "9.9.16",
-  "date": "2026-12-15",
-  "changes": [
-    "Bugünün av planı ve yakın meralar",
-    "Meralar için 7 saatlik basınç grafiği ve saatlik uygunluk",
-    "Çanta hazırlığı, sohbet ve video paylaşımı"
-  ]
-}
+{"version":"9.9.17","date":"2026-12-15","changes":["Kaydırarak sekme değiştir ve sol kenardan geri dön","Kutucuklarla seçim ve av daveti","Sade Topluluk ve Meralar menüleri","Fotoğraf renklerini koruyan gece teması"]}

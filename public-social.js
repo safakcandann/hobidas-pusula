@@ -363,8 +363,9 @@ function composer12(form,id,s,sync,box){
  if(!active96(s)||mode!=='idle')return;mode='ready';label=tag14(p);attachment='';preview.replaceChildren();place14(preview,p,clear);line(preview,memberName(id)+' ile paylaşılacak','small');paint()
  })}));
  opts.append(button('Ava davet et',()=>{opts.hidden=true;choose14(p=>{if(!active96(s)||mode!=='idle')return;
- const when=prompt('Hangi gün ve saat?');if(!when?.trim())return;
- input.value=('Birlikte ava çıkalım mı? '+when.trim().slice(0,100)+' · '+tag14(p));paint();input.focus()})}));
+ window.hpInvite17(p,when=>{
+ if(!active96(s)||mode!=='idle')return;
+ input.value=('Birlikte ava çıkalım mı? '+when+' · '+tag14(p));paint();input.focus()})})}));
  const camera=icon12('camera','Fotoğraf çek',()=>capture.click());
  const mic=icon12('mic','Ses kaydet',record);
  const cancel=icon12('cancel','Eki iptal et',clear);
@@ -839,19 +840,20 @@ function communityMenu(){
  if(!user)return account();
  const root=modal('Topluluk menüsü'),seq=dialogSeq;
  const show=k=>{d.close();friendsOnly=k==='friends';tab=friendsOnly?'posts':k;feedLimit=50;renderPublic()};
+ const group17=title=>{const group=el96('details','fold17',root);line(group,title,'summary');return el96('div','quick10',group)};
  const quick=el96('div','quick10',root);
- quick.append(button('Hobidaş ara',()=>search()),button('Arkadaş istekleri',friendsPanel),button('Arkadaş akışı',()=>show('friends')),button('İkinci el',()=>show('listings')),button('Kaydedilenler',openSaved99));
- quick.append(task('Av arkadaşı ilanları',()=>buddies999()),task('Seçili meradaki paylaşımlar',()=>buddies999(spot().name)),button('Türlerim ve rozetlerim',()=>{modal('Av defterim').innerHTML=window.hp999.book()}));
+ quick.append(button('Hobidaş ara',()=>search()),button('Arkadaş istekleri',friendsPanel),button('Arkadaş akışı',()=>show('friends')),button('Kaydedilenler',openSaved99));
+ group17('Paylaşımlar ve ilanlar').append(button('İkinci el',()=>show('listings')),task('Av arkadaşı ilanları',()=>buddies999()),task('Bu meradaki paylaşımlar',()=>buddies999(spot().name)),button('Türlerim ve rozetlerim',()=>{modal('Av defterim').innerHTML=window.hp999.book()}));
  const options=[
  ['Birlikte ava çık',[['event','Etkinlikler','Av planla veya bir buluşmaya katıl.'],['chat','Genel sohbet','Tüm üyelerle yazış.'],['expense','Ortak masraflar','Yol ve malzeme giderlerini kaydet.']]],
  ['Avını yönet',[['live','Canlı av','Kıyıda süreyi başlat ve avını kaydet.'],['assistant','Takım önerisi','Seçili mera ve çantandaki yemleri incele.'],['rank','Lig ve rozetler','Aylık sıralamayı incele.']]],
  ['Kişisel alan',[['personal','Kayıtlarım','Favoriler ve özel meralarına ulaş.'],['backup','Bulut yedeği','Yedek oluştur veya kayıtlarını geri yükle.']]]
  ];
  for(const [title,items] of options){
-   line(root,title,'h3').className='group971';
+   const group=group17(title);
    for(const [key,name,description] of items){
      const b=button('',()=>{d.close();tools96(key)},'choice971');
-     line(b,name,'strong');line(b,description,'small');root.append(b);
+     line(b,name,'strong');b.title=description;group.append(b);
    }
  }
  const uid=auth();

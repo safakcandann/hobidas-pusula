@@ -12,6 +12,7 @@
 #out99>p{grid-column:1/-1}
 #out99 article{min-width:0;overflow-wrap:anywhere}
 #plan99 .v4btn{white-space:normal;min-height:44px}
-html.night999,html.night999 dialog,html.night999 .leaflet-popup-content-wrapper{filter:invert(.91) hue-rotate(166deg)}
-html.night999 body :is(img,video,iframe,canvas,#meraMap),html.night999 dialog :is(img,video){filter:invert(1) hue-rotate(194deg)}
-html.night999 body #meraMap img,html.night999 body #meraMap canvas{filter:none}
+
+
+
+
