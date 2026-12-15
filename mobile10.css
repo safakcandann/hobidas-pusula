@@ -149,3 +149,35 @@ body dialog.chat96 .reply13 span,body dialog.chat96 .bubble96 button.quoted13{ov
 body dialog.chat96 .reply13 button{width:36px;height:36px;padding:0!important}
 body dialog.chat96 .write96 .smile13{order:-2}
 @media(max-width:360px){body dialog.chat96 .pub-body .write96 button.control12:not(.mic12,.send12){width:37px;min-width:37px;flex-basis:37px}}
+
+body dialog.zoom14[open]{position:fixed!important;inset:0!important;box-sizing:border-box;margin:0!important;padding:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important;background:#101918!important;overflow:hidden}
+.zoom14 .frame14{width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+.zoom14 .frame14 img{width:100%;height:100%;object-fit:contain;max-width:none!important;max-height:none!important}
+.zoom14 .large14 img{width:200%;height:200%}
+body dialog.zoom14 button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;min-height:44px;background:#fffdf6!important;color:#154234!important;border-radius:24px;padding:0 16px}
+body dialog.zoom14 button:first-of-type{right:auto;left:14px}
+body dialog.picker14[open]{margin:auto;padding:16px;display:flex;flex-direction:column;gap:10px;width:min(92vw,460px);height:min(72dvh,640px);box-sizing:border-box;background:#fffcf4!important;color:#183d32;border:1px solid #bccbc2;border-radius:20px}
+.picker14::backdrop{background:#102c2699}
+.head14,.opts14:not([hidden]),.place14,.tools14,.tunes14{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.list14{overflow:auto;overscroll-behavior:contain}
+body .picker14 :is(input,button),body .edit14 button,body .post14 button,body .opts14 button{min-height:42px;padding:8px!important;background:#eef2e8!important;color:#164636!important;border-radius:12px;border:1px solid #d0d9cd}
+.picker14 input,.edit14 input{font-size:16px!important;max-width:100%;min-width:0}
+.list14 button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.list14 small,.place14 small{display:block}
+.place14{clear:both;margin:6px 0;padding:10px;background:#e7eee3;color:#173e30;border-radius:12px;border-left:3px solid #377460;text-align:left;overflow-wrap:anywhere}
+.place14 div,.tools14 small{width:100%}
+body .place14 a{color:#185340!important;text-decoration:underline}
+body .place14 button,.place14 a{font-size:13px;min-height:38px;display:inline-flex;align-items:center}
+.edit14 canvas:not([hidden]){display:block;max-width:100%;max-height:36dvh;margin:8px auto;border-radius:14px;touch-action:none}
+.edit14 .tools14{margin:8px 0}
+body .edit14 button[aria-pressed=true]{background:#17503e!important;color:#fff!important}
+.edit14 .tunes14 label{flex:1;min-width:78px;font-size:13px}
+.tunes14 :is(input,select){width:100%;min-width:0;font-size:14px!important;padding:4px!important}
+.guide14{grid-column:1/-1;min-width:0;margin:10px 0;padding:16px;border:1px solid #ccd6c7;border-radius:18px;background:#fffdf5;color:#164636;line-height:1.5;overflow-wrap:anywhere}
+.guide14 :is(h2,h3){font:700 21px Georgia,serif;margin:6px 0}
+.guide14 p{font:15px/1.5 system-ui;margin:7px 0}
+.guide14 small{display:block;color:#456355;font-size:13px}
+.guide14 summary{padding:12px 0;font-weight:650;cursor:pointer}
+.guide14 details{border-top:1px solid #d8dfd2;margin-top:8px}
+body .guide14 svg{width:100%;height:auto;max-width:480px;display:block;margin:6px auto;border-radius:14px}
+#pusulaView[data-panel=map] #why14{display:none}

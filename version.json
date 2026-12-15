@@ -1,11 +1,11 @@
 {
-  "version": "9.9.13",
+  "version": "9.9.14",
   "date": "2026-12-15",
   "changes": [
+    "Hikâyede fotoğraf düzenleme, yazı, saat, mera ve hava",
+    "Tam ekran fotoğraflar ve sohbetten veya gönderiden mera paylaşımı",
+    "İlk atış rehberi ve mera puanı açıklaması",
     "Mesaja tepki ver, sağa kaydırarak yanıtla veya emoji gönder.",
-    "Anlık sohbet, çevrim içi durumu ve açık konuşmada sessiz bildirim.",
-    "Sohbette fotoğraf, galeri ve sesli mesaj önizlemesi",
-    "Profil yanında büyütülmüş bildirim ve mesaj simgeleri",
-    "Mesajlar ve bildirimler üst başlıkta, ayrı okunmamış sayaçlarla."
+    "Anlık sohbet, çevrim içi durumu ve açık konuşmada sessiz bildirim."
   ]
 }

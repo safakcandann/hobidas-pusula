@@ -59,10 +59,56 @@ function book(){
  return '<h3>Tür koleksiyonum · '+owned.size+'/34</h3><p>'+E([...owned].map(id=>names.get(id)).join(' · ')||'Mera rehberine ilk av sonucunu kaydet.')+'</p><b>'+month+' · '+m.length+' seans</b><p>'+E(badges.join(' · ')||'Henüz rozet yok')+'</p><h3>Av sonrası · son 10 seans</h3>'+rows.sort((a,b)=>b.at-a.at).slice(0,10).map(r=>'<p>'+E(names.get(r.species))+' · '+r.count+' balık · '+r.minutes+' dk<br><small>'+E(SPOTS_DB.find(s=>s.id===r.spotId)?.name||'Mera')+' · '+(num(r.plan999)?'Kayıttaki kıyı puanı '+r.plan999+'/100':'O saate ait model yok')+'</small></p>').join('')
 }
 const rules='<details><summary>Av kuralları ve boy limitleri</summary><p>Deniz için seçilmiş asgari boylar · İstavrit (Trachurus trachurus ve T. mediterraneus) 12 cm, levrek 25 cm, lüfer 18 cm, eşkina 35 cm, karagöz 18 cm. Kalkan 45 cm, 1 adet, 15 Nisan–15 Haziran kapalı.</p><p>Tatlı suda dönem ve yasaklar il ve suya göre değişir. Gitmeden önce tür, miktar, güncel değişiklikler ve yerel yasakları kontrol et.</p><a href="https://www.resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm" target="_blank" rel="noopener">6/2 Tebliği</a> · <a href="https://www.tarimorman.gov.tr/HHGM/Haber/267/" target="_blank" rel="noopener">2026 değişikliği</a></details>';
+function drawing14(k){
+ const pressure=k===3;
+ const shapes=[
+ '<path fill="#b1d5bc" d="M0 126V55Q80 45 114 90T250 78L340 50V126"/><path fill="#306660" d="M0 126V86Q48 53 111 96T264 91L340 76V126"/><path stroke="#fff" stroke-width="3" d="M14 41l79 -7m140 2l84 8"/>',
+ '<path fill="#50645c" d="M0 126V25l51 3 12 22 26 -5 29 31 37 4 20 46"/><path fill="#819681" d="M0 126V63l40 -13 31 26 17 -4 34 54"/><path stroke="#c3e5d4" stroke-width="2" d="M205 47q65 -15 125 4M195 57q60 -13 120 5"/>',
+ '<path fill="#9db784" d="M0 126V76Q60 65 119 82L218 126"/><path stroke="#325b42" stroke-width="4" d="M20 90L9 18m16 72L35 8m8 77L60 35M59 85L48 24M78 88L94 16M98 88L114 34"/><path fill="#215f5c" d="M164 126l88 -50 88 -16v66"/>'
+ ];
+ const points=[[162,82],[151,62],[128,67]][k];
+ return '<svg aria-hidden="true" viewBox="0 0 340 126" xmlns="http://www.w3.org/2000/svg">'+(pressure?
+ '<rect width="340" height="126" fill="#17483d"/><path d="M27 44H313M27 82H313" stroke="#608276" stroke-dasharray="3 5"/><path fill="none" stroke="#efcb80" stroke-width="3" d="M34 38L122 44 208 66 300 80"/>'+[1016,1015,1013,1012].map((v,i)=>'<g transform="translate('+[34,122,208,300][i]+' '+[38,44,66,80][i]+')"><circle r="4" fill="#ffe8a6"/><text y="-11" text-anchor="middle" fill="white" font-size="14">'+v+'</text></g>').join('')+'<text x="16" y="113" fill="#fff" font-size="12">3 saat önce</text><text x="265" y="113" fill="#fff" font-size="12">Şimdi</text>':
+ '<rect width="340" height="126" fill="#8bc6bf"/><path d="M0 30Q45 20 90 30T180 30T270 30T360 30V126H0Z" fill="#397f80"/>'+shapes[k]+'<path d="M315 11 Q246 3 '+points.join(' ')+'" stroke="#fff3cb" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/><circle cx="'+points[0]+'" cy="'+points[1]+'" r="12" fill="#ffc769" stroke="#173b35" stroke-width="3"/><circle cx="'+points[0]+'" cy="'+points[1]+'" r="4" fill="#173b35"/>')+'</svg>'
+}
+const cases14=[
+ ['Kumsal · Çukurun kenarı','Dalgaların kırıldığı iki sığlığın arasında daha koyu bir şerit arayabilirsin. Bu, derinleşen bir kanal olabilir.','Önce yakın kenarı, sonra uzağını tara. Su rengi tek başına derinliği göstermez.'],
+ ['Kayalık · Taşın bittiği çizgi','Küçük balıklar taşların arasında saklanabilir. Avcılar açık suyla taşın birleştiği hattı izleyebilir.','Yemi kayaların üstüne değil, açığındaki suya bırak. Kıyıya paralel sar. Sık takılıyorsa daha erken sar.'],
+ ['Göl · Sazlığın dışı','Sazlar küçük balıklara örtü sağlar. Sazlığın dış sınırı ile açık su arasındaki geçişi izle.','Yemi açık suya at. Sazların dışına paralel çek. Hareket yoksa başka bir açıklık dene.'],
+ ['Basınç · Üç saati karşılaştır','Örnek grafikte yüzey basıncı 1016 hPa’dan 1012 hPa’ya düşüyor. Fark −4 hPa. Bu değer balığın yem yiyeceğini göstermez.','Aynı merada aynı saatleri karşılaştır. Rüzgârı, dalgayı ve av çıkmayan günleri de kaydet. Her tür için geçerli bir ideal basınç yok.']
+];
+function scene14(i){const a=cases14[i];return drawing14(i)+'<p>'+a[1]+'</p><p><b>İlk deneme</b> · '+a[2]+'</p>'}
+function guide14(){return '<div class="guide14"><small>İLK AVIM · KIYIYI OKUMA</small><h2>Nereye atayım?</h2><p>Sarı nokta örnek hedef. Kesikli çizgi yemin izleyebileceği yolu gösterir. Çizimler temsili.</p>'+cases14.map((a,i)=>'<details><summary>'+a[0]+'</summary>'+scene14(i)+'</details>').join('')+'<details><summary>Vuruş gelmezse neyi değiştiririm?</summary><p>Vuruş, misinada hissettiğin ani dokunuştur. Önce aynı yemi farklı açılara at. Sonra sarma hızını değiştir. Her seferinde tek şeyi değiştir.</p><p>İstavrit için küçük yem balıklarının hareketini izle. Levrek için kıyıdaki taş ve kum geçişini tara. İz görmemen balık olmadığını kanıtlamaz.</p></details></div>'}
+function explain14(s){
+ const bar=by('pusulaView')?.querySelector('.switch10');if(!bar)return;
+ let root=by('why14');if(!root){root=document.createElement('div');root.id='why14';root.className='guide14';bar.after(root)}
+ const b=model(s),i=b?currentIndex(b):-1,x=i>=0?hourData(b,i):null,c=x?HPForecast.conditions(x,s):null;
+ const fit=x?HP995.fit(s,target,x,c?.n):null,why=fit?.why||[],name=HP6_FISH.find(f=>f[0]===target)?.[1]||target;
+ const a=[],gap=why.find(v=>v.startsWith('Eksik'));
+ if(why.includes('Habitat uyumu'))a.push('Buradaki yaşam alanı hedef türe uygun.');
+ if(why.includes('Habitat eşleşmesi yok'))a.push('Bilinen kıyı yapısı hedef türün tercihleriyle eşleşmiyor.');
+ if(why.includes('Saat uyumu'))a.push('Bu saat türün hareketli olabileceği döneme denk geliyor.');
+ if(why.includes('Mera notu'))a.push('Yerel mera notunda bu tür öne çıkıyor.');
+ const history=why.find(v=>v.startsWith('Son 90 gün'));if(history)a.push(history.replace('Son 90 gün','Son 90 günde av çıkan seans / toplam seans')+'.');
+ if(c?.missing?.length)a.push('Eksik tahmin: '+c.missing.map(v=>({wind:'rüzgâr',gust:'ani rüzgâr',wave:'dalga',rain:'yağış'})[v]||v).join(', ')+'.');
+ if(num(c?.n)&&num(x?.wind)){
+ const costs=[['rüzgâr',Math.min(45,x.wind*1.15)],['ani rüzgâr',Math.min(25,x.gust*.43)],['yağış ihtimali',x.rain*.19]];
+ if(!s.fresh&&num(x.wave)&&x.wave>0)a.push('Dalga '+nfmt(x.wave)+' m. Model, dalga yükseldikçe takım kontrolünü zor kabul edip puanı düşürüyor.');
+ const reason=c.why?.find(v=>/atışı|kontrolünü/.test(v));if(reason)a.push(reason);
+ const top=costs.sort((a,b)=>b[1]-a[1])[0];
+ if(!reason&&top[1]>=5)a.push('Hava puanını düşüren etkenlerden biri '+top[0]+'.');
+ if(c.why?.includes('Basınç hızlı değişiyor.'))a.push('Basınç hızlı değiştiği için model puanı biraz azaltıyor.')
+ }
+ const prev=b?.w?.hourly?.surface_pressure?.[i-3],delta=num(prev)&&num(x?.p)?x.p-prev:null;
+ const pressure=num(x?.p)?nfmt(x.p)+' hPa · '+(num(delta)?'3 saatte '+(delta>0?'+':'')+nfmt(delta)+' hPa':'önceki değer yok'):'Basınç verisi yok';
+ const k=s.fresh?2:/kayal|taş|mendirek/i.test(s.bottom||'')?1:/kum/i.test(s.bottom||'')?0:-1;
+ const title=c?.hazard?'Riskli koşullar · avı ertele':num(fit?.n)?fit.n+'/100 · '+fit.trust+' güven':'Puan için veri yetersiz';
+ root.innerHTML='<small>ŞİMDİ · '+E(name)+' · '+E(s.name)+'</small><h3>'+E(title)+'</h3><p>'+E(c?.hazard?(c.why?.[0]||'Model risk uyarısı veriyor.'):(fit?.n==null&&why[0]?why[0]+'. ':'')+a.join(' ')||(fit?.n==null?why[0]||'Bu saat için tahmin bulunamadı.':'Puan ağırlıklı olarak hava ve kıyı koşullarına dayanıyor.'))+'</p><small>Puan, koşulların uygunluğunu anlatır. Balık sayısı veya yakalama yüzdesi göstermez.</small><details><summary>Basınç ve eksik bilgiler</summary><p>'+E(pressure)+'</p><p>Tek bir basınç değeriyle karar verme. Rüzgâr ve su hareketini birlikte değerlendir.</p>'+(gap?'<p>'+E(gap)+'</p>':'')+'</details>'+(c?.hazard?'':'<details><summary>İlk atışı nereye yapayım?</summary><p>Sarı nokta örnek hedef. Kıyıdaki yapıyı gözünle doğrula.</p>'+(k<0?'<p>Zemin bilgisi yetersiz. Gördüğün kıyıyı seç.</p>'+[0,1].map(j=>'<details><summary>'+cases14[j][0]+'</summary>'+scene14(j)+'</details>').join(''):'<b>'+cases14[k][0]+'</b>'+scene14(k))+'</details>')
+}
 function attach(){
  const box=by('hp69conditions'),s=spot();if(!box||!s)return;
  let root=by('tools999');if(!root){root=document.createElement('div');root.id='tools999';root.className='v4card tools999';box.before(root)}
- const sig=[s.id,data?.at,target,read('shore_'+s.id,{})?.updated].join();if(root.dataset.sig===sig)return;root.dataset.sig=sig;
+ const sig=[s.id,data?.at,data?.spotKey,target,read('shore_'+s.id,{})?.updated].join();if(root.dataset.sig===sig)return;root.dataset.sig=sig;explain14(s);
  root.innerHTML='<details><summary>Saatlik grafikler ve rüzgâr</summary>'+ (model(s)?charts(s,data):'Model bekleniyor')+'</details><details><summary>Saha bilgileri ve doğrulama</summary><p>'+E(s.desc)+'</p><p id="check999">Konum onayı sorgulanıyor…</p>'+
  (s.gdw?'<a href="https://www.globaldamwatch.org/database" target="_blank" rel="noopener">Global Dam Watch · '+s.gdw+'</a>':s.region==='C999'?'<a target="_blank" rel="noopener" href="'+E(s.source95)+'">Konum kaynağı</a>':'')+
  '<p>Otopark · '+E(read('shore_'+s.id,{})?.parking||'Bilinmiyor')+'<br>Gece ışığı · '+E(read('shore_'+s.id,{})?.light||'Bilinmiyor')+'<br>Ulaşım · '+E(read('shore_'+s.id,{})?.access||'Bilinmiyor')+'</p><button class="v4btn" id="note999">Saha notu ve fotoğraf</button> '+(!s.personal?'<button class="v4btn" id="report999">Hatalı konumu bildir</button>':'')+'</details>'+
@@ -75,7 +121,7 @@ function attach(){
  db.from('hp_sites999').select('*').eq('spot',s.id).maybeSingle().then(({data:r,error})=>{status.textContent=error?'Doğrulama bilgisi alınamadı':(r?.checked?'✓ Yönetici konumu doğruladı · av izni ayrıca kontrol edilmeli':'Konum henüz doğrulanmadı')+(r?' · '+r.note:'')});
  by('report999').onclick=async()=>{const reason=prompt('Konumda ne yanlış? Önerdiğin koordinatı veya tarifi ekle.');if(!reason)return;if(reason.trim().length<5||reason.length>300)return alert('5–300 karakter gir.');const {error}=await db.from('hp_geo999').insert({spot:s.id,reason});alert(error?'Gönderilemedi. Oturumunu ve bağlantını kontrol et.':'Konum bildirimi yöneticiye ulaştı.')};
 }
-window.hp999={attach,book,color};
+window.hp999={attach,book,color,guide14};
 const old=renderMarine;renderMarine=function(){old();attach()};
 window.addEventListener('load',attach);
 })();
