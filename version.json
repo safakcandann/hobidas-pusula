@@ -1,7 +1,9 @@
 {
-  "version": "9.9.11",
+  "version": "9.9.12",
   "date": "2026-12-15",
   "changes": [
+    "Sohbette fotoğraf, galeri ve sesli mesaj önizlemesi",
+    "Profil yanında büyütülmüş bildirim ve mesaj simgeleri",
     "Mesajlar ve bildirimler üst başlıkta, ayrı okunmamış sayaçlarla.",
     "Topluluk sekmeleri: Akış, Etkinlikler, İkinci el, Hobidaşlar.",
     "Hobidaş arama, arkadaşlık istekleri ve arkadaş akışına hızlı erişim."

@@ -31,7 +31,7 @@ function paintHeader(){
  delete b.dataset.unread;
  for(const [id,title,icon,fn] of [['alert96','Bildirimler','fa-bell',alerts96],['mail96','Mesajlar','fa-comment-dots',inbox96]]){
    let shortcut=$(id);
-   if(!shortcut){shortcut=button('',fn,'nav11-shortcut');shortcut.id=id;shortcut.innerHTML='<i class="fa-solid '+icon+'" aria-hidden="true"></i>';shortcut.title=title;slot.insertBefore(shortcut,b)}
+   if(!shortcut){shortcut=button('',fn,'nav11-shortcut');shortcut.id=id;shortcut.innerHTML=glyph12(id==='mail96'?'chat':'bell');shortcut.title=title;slot.insertBefore(shortcut,b)}
    shortcut.hidden=!user;
    if(!me){delete shortcut.dataset.unread;shortcut.setAttribute('aria-label',title)}
    else if(!shortcut.hasAttribute('aria-label'))shortcut.setAttribute('aria-label',title);
@@ -141,7 +141,7 @@ async function waveform10(v,slot,audio){
 function actions10(x,m,form,key,hidden){
  const menu=el96('details','actions10',x),summary=el96('summary','',menu);summary.textContent='•••';summary.setAttribute('aria-label','Mesaj seçenekleri');
  const close=()=>menu.open=false;
- menu.append(button('Yanıtla',()=>{close();const i=form.elements[0];i.value=('↪ '+m.body.replace(/\s+/g,' ').slice(0,85)+'\n').replace('\n',' · ')+i.value;i.focus()}),
+ menu.append(button('Yanıtla',()=>{close();const i=form.elements[0];i.value=('↪ '+m.body.replace(/\s+/g,' ').slice(0,85)+'\n').replace('\n',' · ')+i.value;i.dispatchEvent(new Event('input'));i.focus()}),
  button('Kopyala',async()=>{close();try{await navigator.clipboard.writeText(m.body);status('Kopyalandı')}catch{status('Kopyalama izni yok')}}),
  button('Benden sil',()=>{if(!confirm('Yalnızca bu cihazda gizlensin mi?'))return;
  try{const ids=[...hidden,m.id];localStorage.setItem(key,JSON.stringify(ids));hidden.add(m.id);x.remove()}catch{status('Silinemedi')}}));
@@ -157,58 +157,158 @@ function actions10(x,m,form,key,hidden){
 
 
 
-function voice99(top,id,s,sync){
- if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return ()=>{};
- const mime=['audio/mp4','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)return ()=>{};
- let recorder,stream,timer,discard=false;
- const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(track=>track.stop());stream=null};
- const reset=()=>{release();mic.disabled=false;mic.textContent='Ses kaydı';cancel.hidden=true;top.classList.remove('rec10')};
- const stop=()=>{if(recorder?.state==='recording'){mic.disabled=true;recorder.stop()}release()};
- const cancel=button('Vazgeç',()=>{discard=true;stop()});cancel.hidden=true;
- const mic=button('Ses kaydı',async()=>{
-  if(recorder?.state==='recording'){stop();return}
-  if(!confirm('En fazla 20 saniye kaydedilecek. Göndermeden önce tekrar onaylayacaksın.'))return;
-  mic.disabled=true;discard=false;
-  try{
-   stream=await navigator.mediaDevices.getUserMedia({audio:true});
-   if(!active96(s)||discard){release();return}
-   const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:48000});
-   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-   recorder.onerror=()=>{discard=true;reset();if(active96(s))status('Kayıt alınamadı.')};
-   recorder.onstop=async()=>{
-    release();cancel.hidden=true;
-    try{
-     if(discard||!active96(s))return;
-     const audio=new Blob(chunks,{type:mime});
-     if(!audio.size||audio.size>480000)throw Error('Daha kısa bir kayıt dene.');
-     const value=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(audio)});
-     if(!active96(s)||discard||!confirm(memberName(id)+' adlı kişiye ses kaydı gönderilsin mi?'))return;
-     await query(table('dm').insert({recipient:id,body:'Sesli mesaj',attachment:value}));if(active96(s))await sync(true)
-    }catch(e){if(active96(s))error(e)}finally{reset()}
-   };
-   recorder.start();mic.disabled=false;mic.textContent='Durdur';cancel.hidden=false;top.classList.add('rec10');timer=setTimeout(stop,20000)
-  }catch{reset();if(active96(s))status('Mikrofon açılamadı. İzinleri kontrol et.')}
- });
- const hide=()=>{if(document.hidden&&stream){discard=true;stop()}};
- document.addEventListener('visibilitychange',hide);top.append(mic,cancel);
- return ()=>{discard=true;stop();document.removeEventListener('visibilitychange',hide)}
+// V9.9.12 — keep the existing message schema. Media always requires a separate send action.
+function glyph12(k){
+ const paths={
+  bell:'M6 10a6 6 0 0 1 12 0c0 5 2.5 5.5 2.5 7H3.5C3.5 15.5 6 15 6 10ZM10 20q2 2.5 4 0M12 2v2',
+  chat:'M21 11.2a9 8.2 0 0 1-9 8.2 10 10 0 0 1-4-.85L3 21l1.4-5.3A8 8 0 0 1 3 11.2 9 8.2 0 0 1 21 11.2ZM8 10h8M8 14h5',
+  clip:'M20 11 11 20a5.5 5.5 0 0 1-7.8-7.8l9.5-9.5a4 4 0 0 1 5.7 5.7l-9 9a2.3 2.3 0 0 1-3.25-3.25l8.2-8.2',
+  camera:'M4 6.5h3L9 4h6l2 2.5h3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  mic:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',
+  send:'m3 3 19 9-19 9 3-9ZM6 12h15',stop:'M6 6h12v12H6Z',cancel:'m6 6 12 12M6 18 18 6',back:'M20 12H4m7-7-7 7 7 7'
+ };
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(k==='stop'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 }
-function attach99(top,id,s,sync){
- const input=document.createElement('input');input.type='file';input.hidden=true;input.accept='image/*,audio/mp4,audio/ogg,audio/webm,audio/x-m4a';
- const pick=button('Ek',()=>input.click());pick.classList.add('pick10');pick.title='Fotoğraf veya ses dosyası';pick.setAttribute('aria-label',pick.title);input.style.setProperty('display','none','important');top.append(pick,input);
- input.onchange=()=>{const file=input.files[0];input.value='';if(!file)return;
- action(pick,async()=>{
- const photo=file.type.startsWith('image/');let attachment;
- if(photo)attachment=await compress(file);else{
- const mime=file.type.replace('audio/x-m4a','audio/mp4');
- if(!/^audio\/(mp4|ogg|webm)$/.test(mime)||file.size>480000)throw Error('En fazla 480 KB M4A, OGG veya WebM seç.');
- const result=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(file)});
- attachment='data:'+mime+';base64,'+result.split(',')[1]
+function icon12(k,label,fn){
+ const b=button('',fn,'control12 '+k+'12');b.title=label;b.setAttribute('aria-label',label);b.innerHTML=glyph12(k);return b
+}
+function composer12(form,id,s,sync,box){
+ const input=form.querySelector('input'),send=form.querySelector('button');
+ send.className='control12 send12';send.setAttribute('aria-label','Gönder');send.innerHTML=glyph12('send');
+ const preview=document.createElement('section');preview.className='preview12';form.before(preview);
+ const clip=icon12('clip','Galeriden fotoğraf veya ses dosyası seç',()=>file.click());
+ const camera=icon12('camera','Fotoğraf çek',()=>capture.click());
+ const mic=icon12('mic','Ses kaydet',record);
+ const cancel=icon12('cancel','Eki iptal et',clear);
+ const stop=icon12('stop','Kaydı durdur',finish);
+ const mime=window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&['audio/mp4','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t));
+ let mode='idle',attachment='',label='',stream,recorder,clock,token=0;
+ function picker(cameraOnly){
+  const f=document.createElement('input');f.type='file';f.hidden=true;
+  f.accept=cameraOnly?'image/*':'image/*,audio/mp4,audio/ogg,audio/webm,audio/x-m4a';
+  if(cameraOnly)f.setAttribute('capture','environment');
+  f.onchange=()=>{const a=f.files[0];f.value='';if(a&&mode==='idle')prepare(a,false)};
+  return f
  }
- if(!active96(s)||!confirm(memberName(id)+' adlı kişiye '+file.name+' gönderilsin mi?'))return;
- await query(table('dm').insert({recipient:id,body:photo?'Fotoğraf':'Ses dosyası',attachment}));if(active96(s))await sync(true)
- })}
+ const file=picker(false),capture=picker(true);
+ form.append(clip,camera,mic,stop,cancel,file,capture);
+ function paint(){
+  const idle=mode==='idle',ready=mode==='ready',text=!!input.value.trim();
+  input.hidden=!idle;input.required=idle;clip.hidden=!idle;camera.hidden=!idle||text;
+  mic.hidden=!idle||text||!mime;stop.hidden=mode!=='record';cancel.hidden=idle||mode==='sending';
+  send.hidden=!(ready||idle&&(text||!mime));preview.hidden=idle;
+  form.classList.toggle('media12',!idle)
+ }
+ function release(){clearInterval(clock);stream?.getTracks().forEach(t=>t.stop());stream=null}
+ function clear(){
+  ++token;if(recorder?.state==='recording')recorder.stop();release();
+  preview.querySelector('audio')?.pause();preview.replaceChildren();attachment='';mode='idle';paint()
+ }
+ function finish(){if(mode!=='record')return;mode='loading';paint();recorder.stop();release()}
+ async function record(){
+  if(mode!=='idle'||!mime)return;
+  const t=++token;mode='request';status('');preview.textContent='Mikrofon bekleniyor…';paint();
+  try{
+   const live=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(t!==token||!active96(s)||document.hidden){live.getTracks().forEach(x=>x.stop());return}
+   stream=live;const chunks=[],r=recorder=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:48000});
+   r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   r.onerror=()=>{if(t===token&&active96(s)){clear();status('Ses kaydı alınamadı.')}};
+   r.onstop=()=>{if(t!==token||!active96(s))return;release();prepare(new Blob(chunks,{type:mime}),true)};
+   r.start();mode='record';paint();const start=Date.now();
+   const tick=()=>{const n=Math.floor((Date.now()-start)/1000);preview.textContent='Kayıt 0:'+String(n).padStart(2,'0')+' / 0:20 · Kareye dokunup dinle';if(n>=20)finish()};
+   tick();clock=setInterval(tick,200)
+  }catch{if(t===token&&active96(s)){clear();status('Mikrofon açılamadı. Tarayıcı iznini kontrol et.')}}
+ }
+ async function prepare(a,voice){
+  const t=++token;mode='loading';preview.textContent='Ek hazırlanıyor…';status('');paint();
+  try{
+   const photo=a.type.startsWith('image/');let value;
+   if(!a.size)throw Error('Boş dosya. Tekrar dene.');
+   if(photo)value=await compress(a);
+   else{
+    const type=a.type.replace('audio/x-m4a','audio/mp4');
+    if(!/^audio\/(mp4|ogg|webm)$/.test(type)||a.size>480000)throw Error('En fazla 480 KB M4A, OGG veya WebM seç.');
+    const data=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(Error('Dosya okunamadı.'));r.readAsDataURL(a)});
+    value='data:'+type+';base64,'+data.split(',')[1]
+   }
+   if(t!==token||!active96(s))return;
+   attachment=value;label=photo?'Fotoğraf':voice?'Sesli mesaj':'Ses dosyası';mode='ready';
+   preview.replaceChildren();const media=el96(photo?'img':'audio','',preview);
+   if(photo)media.alt='Gönderilecek fotoğraf';else media.controls=true;
+   media.src=value;line(preview,memberName(id)+' · '+label,'small');paint();
+   box.scrollTop=box.scrollHeight
+  }catch(e){if(t===token&&active96(s)){clear();error(e)}}
+ }
+ input.oninput=paint;paint();
+ form.onsubmit=async e=>{
+  e.preventDefault();const media=mode==='ready',text=input.value.trim();
+  if(!active96(s)||send.disabled||(!media&&(mode!=='idle'||!text)))return;
+  const payload=media?{recipient:id,body:label,attachment}:{recipient:id,body:text};
+  send.disabled=true;status('');
+  if(media){mode='sending';preview.querySelector('audio')?.pause();paint();status('Gönderiliyor…')}
+  try{
+   await query(table('dm').insert(payload));if(!active96(s))return;
+   if(media)clear();else if(input.value.trim()===text)input.value='';
+   status('');paint();await sync(true)
+  }catch(e){if(active96(s)){if(media)mode='ready';paint();error(e)}}finally{send.disabled=false}
+ };
+ const hide=()=>{if(document.hidden&&['record','request'].includes(mode))clear()};
+ const resize=()=>{if(active96(s)&&document.activeElement===input)box.scrollTop=box.scrollHeight};
+ document.addEventListener('visibilitychange',hide);window.visualViewport?.addEventListener('resize',resize);
+ return ()=>{clear();document.removeEventListener('visibilitychange',hide);window.visualViewport?.removeEventListener('resize',resize)}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function card(x,k){const isOld=!!x.legacy,authorKey=isOld?'author':'owner',lk=()=>isOld?db.from('hp_likes'):table('likes'), target=()=>isOld?legacyTable(k):table(k);const a=document.createElement('article');a.className='pub-card';const top=document.createElement('div');top.className='pub-card-head';top.append(person(x.owner));const time=document.createElement('small');time.textContent=hp61Date(x.created_at);top.append(time);a.append(top);if(x.buddy999)line(a,'Av arkadaşı arıyor','strong');if(x.area&&k==='posts')a.append(task('Mera · '+x.area,()=>buddies999(x.area)));if(x.gear999)a.append(button('Ekipman · '+x.gear999,()=>product999(x.gear999)));if(x.friends_only)line(a,'Arkadaşlara özel','small');if(photoOk(x.photo)){const im=document.createElement('img');im.src=x.photo;im.alt=k==='posts'?'Gönderi fotoğrafı':'Ürün fotoğrafı';im.className='pub-photo';im.loading='lazy';im.decoding='async';a.append(im);if(k==='posts')gallery99(a,x,im)}const text=document.createElement('div');text.className='pub-caption';text.innerHTML=k==='posts'?`<p>${E(x.body)}</p>`:`<strong>${E(money(x.price))}${x.sold?' · Satıldı':''}</strong><h3>${E(x.title)}</h3><small>${E(conditions[x.condition]||'')} · ${E(x.area)}</small><p>${E(x.description)}</p>`;a.append(text);const tools=document.createElement('div');tools.className='pub-tools';if(k==='posts'){const like=button('♡ Beğen',async()=>{if(isOld?!user:!gate())return;like.disabled=true;try{const found=await query(lk().select(authorKey).eq('post_id',x.id).eq(authorKey,auth()).maybeSingle());if(found)await query(lk().delete().eq('post_id',x.id).eq(authorKey,auth()));else{if(!isOld&&!await ensurePublicProfile())return;await query(lk().insert({post_id:x.id}));}await paintLike()}catch(e){alert(e.message||'Beğeni kaydedilemedi.')}finally{like.disabled=false}});const count=button('Beğenenler',()=>likes(x.id,isOld),'pub-link');const names=document.createElement('p');names.className='hp95likes';names.hidden=true;text.append(names);let seq=0;async function paintLike(){const stamp=++seq,session=epoch;const [n,own]=await Promise.all([lk().select(authorKey,{count:'exact'}).eq('post_id',x.id).limit(3),query(lk().select(authorKey).eq('post_id',x.id).eq(authorKey,auth()).maybeSingle())]);if(stamp!==seq||session!==epoch)return;if(n.error)throw n.error;like.textContent=own?'♥ Beğenildi':'♡ Beğen';count.textContent=`${n.count??0} beğeni`;like.setAttribute('aria-pressed',String(!!own));names.hidden=true;
  const ids=(n.data||[]).map(v=>v[authorKey]);if(!ids.length)return;
@@ -428,7 +528,7 @@ async function inbox96(){
 function chat96(id){
  if(!gate()||!id||id===auth())return;
  const uid=auth(),root=modal('Mesajlar'),s=dialogSeq;d.classList.add('chat96');
- const top=el96('div','chatTop96',root);top.append(button('‹ Geri',inbox96,'pub-link'),person(id));
+ const top=el96('div','chatTop96',root);top.append(icon12('back','Gelen kutusuna dön',inbox96),person(id));
  const box=el96('div','chatLog96',root),form=el96('form','write96',root);
  box.setAttribute('aria-live','polite');form.innerHTML='<input aria-label="Özel mesaj" placeholder="Mesaj yaz…" autocomplete="off" maxlength="2000" required><button class="pub-primary">Gönder</button>';
  let busy=false,again=false,last='',limit=60;
@@ -458,9 +558,9 @@ function chat96(id){
  badges96()}
  }catch(e){if(active96(s))error(e)}finally{busy=false;if(again&&active96(s)){again=false;sync(true)}}
  }
- attach99(top,id,s,sync);const cleanupVoice=voice99(top,id,s,sync);const tick=setInterval(sync,4500);cleanup96=()=>{clearInterval(tick);cleanupVoice();observers.forEach(stop=>stop());box.querySelectorAll("audio").forEach(a=>a.pause())};sync(true);
- form.onsubmit=e=>{e.preventDefault();const input=form.elements[0],body=input.value.trim();if(!body||form.elements[1].disabled)return;
- action(form.elements[1],async()=>{await query(table('dm').insert({recipient:id,body}));if(active96(s)){if(input.value.trim()===body)input.value='';status('');await sync(true);input.focus()}})}
+ const cleanupVoice=composer12(form,id,s,sync,box);const tick=setInterval(sync,4500);cleanup96=()=>{clearInterval(tick);cleanupVoice();observers.forEach(stop=>stop());box.querySelectorAll("audio").forEach(a=>a.pause())};sync(true);
+
+
 }
 const labels96={request:'Arkadaşlık isteği gönderdi',accept:'Arkadaşlık isteğini kabul etti',like:'Gönderini beğendi',reply:'Gönderine yorum yaptı',oldlike:'Gönderini beğendi',oldreply:'Gönderine yorum yaptı',oldlisting:'İlanına yorum yaptı',listing:'İlanına yorum yaptı',story:'Hikâye paylaştı',storyreply:'Hikâyeni yanıtladı',feed:'Yeni gönderi paylaştı'};
 async function alerts96(){

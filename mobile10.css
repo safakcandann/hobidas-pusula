@@ -104,3 +104,29 @@ body #hpPubCommunity .nav10 button{font:650 clamp(11px,3.2vw,14px)/1.2 system-ui
  body .hp54-brand .hp53-brand{width:30px;height:30px}
  body #hpPubCommunity .nav10 button{font-size:11px!important}
 }
+
+/* 9.9.12 — profile shortcuts and message controls */
+body #hp54profileSlot .nav11-shortcut{width:48px;height:48px;flex-basis:48px;background:#eaf0e6!important;color:#164d3b!important;border:1px solid #ccd9ce!important}
+body #hp54profileSlot .nav11-shortcut svg{width:27px;height:27px}
+body #hp54profileSlot .nav11-shortcut[data-unread]::after{top:-3px;right:-3px;font-size:12px;line-height:14px;box-sizing:border-box;min-width:22px}
+@media(max-width:365px){body #hp54profileSlot .nav11-shortcut{width:44px;height:44px;flex-basis:44px}}
+body dialog.chat96 .pub-body .write96{display:flex;align-items:center;gap:2px;min-width:0;background:#fffef8;border:1px solid #cbd7cd;border-radius:28px;padding:3px;box-sizing:border-box;margin:5px 0}
+body dialog.chat96 .pub-body .write96 input:not([hidden]){padding:8px 4px!important;min-width:0;width:0;flex:1 1 0;background:transparent!important;border:none!important;box-shadow:none!important;line-height:1.35;font-size:16px!important}
+body dialog.chat96 .pub-body :is(.write96,.chatTop96) button.control12{width:44px;height:44px;flex:0 0 44px;min-width:44px;min-height:44px;display:grid;place-items:center;border:0!important;background:transparent!important;color:#285443!important;padding:0!important;border-radius:50%!important;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+body dialog.chat96 .pub-body .write96 button.control12:is(.send12,.mic12){background:#155540!important;color:white!important}
+body dialog.chat96 .pub-body .write96 button.control12.stop12{background:#a33e30!important;color:white!important}
+body dialog.chat96 .control12 svg{width:24px;height:24px;pointer-events:none}
+body dialog.chat96 .control12:active{transform:scale(.92)}
+body dialog.chat96 .control12:focus-visible{outline:3px solid #ac7836;outline-offset:1px}
+body dialog.chat96 .pub-body .write96 :is(input,button)[hidden],body dialog.chat96 .preview12[hidden]{display:none!important}
+.chat96 .write96 .clip12,.chat96 .write96 .cancel12{order:-1}
+.chat96 .write96 .send12,.chat96 .write96 .mic12{order:2}
+body dialog.chat96 .chatTop96{justify-content:flex-start}
+body dialog.chat96 .chatTop96 .pub-person{justify-content:flex-start}
+body dialog.chat96 .pub-body .write96.media12{justify-content:space-between;margin-top:0;border-radius:0 0 24px 24px;border-top:0}
+.chat96 .preview12{background:#fffef8;color:#174533;border:1px solid #cbd7cd;border-radius:20px 20px 0 0;border-bottom:0;flex:none;text-align:center;padding:10px 10px 4px;font:600 14px/1.35 system-ui;overflow-wrap:anywhere}
+.chat96 .preview12 img{display:block;margin:auto;max-width:100%;max-height:min(28dvh,210px);object-fit:contain;border-radius:12px}
+.chat96 .preview12 audio{width:100%;display:block}
+.chat96 .preview12 small{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat96 .pub-status:empty{display:none}
+@media(max-height:480px){body dialog.chat96 .preview12 img{max-height:16dvh}body dialog.chat96 .chatLog96{min-height:34px}}
