@@ -1,1 +1,1 @@
-{"version":"9.9.21","date":"2026-12-15","changes":["Geciken GPS sonuçlarını al ve gerekirse yeniden dene","Ana ekrandan haritada konum seç"]}
+{"version":"9.9.22","date":"2026-12-15","changes":["iPhone ana ekranında tek seferde bir konum isteği","İzin, konum ve zaman aşımı için ayrı GPS hata kodları"]}

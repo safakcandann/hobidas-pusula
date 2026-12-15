@@ -59,6 +59,8 @@ if(!ids.length){r.innerHTML='<p>Arkadaşlarının son paylaşımları burada gö
 const [m,p]=await Promise.all([db.from('hp_public_profiles').select('id:owner,name').in('owner',ids),db.from('hp_public_posts').select('id,author:owner,area,body,created_at').in('owner',ids).order('created_at',{ascending:false}).limit(3)]);if(ticket!==feedSeq)return;if(m.error||p.error)throw Error('Akış alınamadı');r.innerHTML=p.data.length?p.data.map(a=>`<article class="hp54-post"><div>${window.hpAvatarMarkup?.(a.author,m.data.find(x=>x.id===a.author)?.name)||E(m.data.find(x=>x.id===a.author)?.name||'Üye')}</div><small>${E(a.area)} · ${E(hp61Date(a.created_at))}</small><p>${E(a.body.slice(0,240))}${a.body.length>240?'…':''}</p><button class="hp54-link" data-go="COMMUNITY">Paylaşımı gör ›</button></article>`).join(''):'<p class="hp54-muted">Henüz paylaşım yok.</p>'}catch{if(ticket===feedSeq)r.textContent='Arkadaş akışı alınamadı. Topluluk bölümünden yeniden deneyebilirsin.'}}
 window.addEventListener('hp54feed',()=>refreshFeed(true));const timer=setInterval(()=>{if(!document.hidden&&current==='HOME')refreshFeed()},60000);window.addEventListener('load',()=>{const db=window.hpPushClient;if(db)db.auth.onAuthStateChange(()=>{++feedSeq;el('hp54feed').textContent='Arkadaş akışı yükleniyor…';setTimeout(()=>refreshFeed(true),0)})},{once:true});
 let gpsSeq=0,watchdog=0,watchId=null,fixInfo='',attemptManual=false;
+const standalone22=navigator.standalone===true||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&window.matchMedia?.('(display-mode: standalone)').matches);
+let permission22=null,requested22=false;
 function stopGps(){
  clearTimeout(watchdog);
  if(watchId!==null){navigator.geolocation?.clearWatch?.(watchId);watchId=null}
@@ -79,6 +81,11 @@ window.addEventListener('hp-position',()=>{
 function gps(manual=false){
  if(!manual&&(state.mapMode==='PICK_USER'||document.hidden||state.locationSource==='manual'||Date.now()-lastGPS<(state.locationSource==='gps'?60000:4000)))return;
  if(busy&&(!manual||attemptManual&&Date.now()-lastGPS<2000))return;
+ if(standalone22&&!manual&&!requested22&&permission22?.state!=='granted'){
+  gpsLabel(permission22?.state==='denied'?'GPS 1 · Konum iznini kontrol et.':'Konum için “Konumu yenile”ye dokun ve izin ver.');
+  return
+ }
+ requested22=true;
  if(manual&&state.mapMode==='PICK_USER')toggleMapInteractionMode('NORMAL');
  const token=++gpsSeq;stopGps();busy=true;attemptManual=manual;lastGPS=Date.now();
  let initial=state.selectedSpot?.id,seen=false,precision=Infinity,phase=0;
@@ -87,7 +94,12 @@ function gps(manual=false){
  function fail(code){
  if(!current())return;
  stopGps();
- const reason=code===1?'Konum izni kapalı. Telefon ve site ayarlarından konuma izin ver.':code===3?'Konum isteği zaman aşımına uğradı.':'Cihaz konum bilgisi vermedi.';
+ const reason=standalone22?({
+  0:'GPS 0 · Bu ekranda konum servisine erişilemiyor.',
+  1:'GPS 1 · Konum erişimi engellendi. Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri bölümünü kontrol et.',
+  2:'GPS 2 · iPhone konum veremedi. Konum Servislerini kontrol edip tekrar dene.',
+  3:'GPS 3 · Konum isteği zaman aşımına uğradı. Uygulamayı açık tutarak tekrar dene.'
+ })[code]||'Konum alınamadı.':code===1?'Konum izni kapalı. Telefon ve site ayarlarından konuma izin ver.':code===3?'Konum isteği zaman aşımına uğradı.':'Cihaz konum bilgisi vermedi.';
  gpsLabel(reason+(state.locationSource==='gps'?' Son konum · '+fixInfo:state.locationSource==='manual'?' Seçilen · '+state.userLabel:' Haritadan da seçebilirsin.'));
  if(manual&&typeof showToast==='function')showToast(reason,'fa-location-dot')
  }
@@ -132,6 +144,29 @@ function gps(manual=false){
  }
  if(!navigator.geolocation)return fail(0);
  gpsLabel('Konum aranıyor…'+previous);
+ if(standalone22){
+  // Request directly from the tap. A second request only follows a completed error.
+  function locate(exact){
+   if(!current())return;
+   const timeout=exact?15000:10000;
+   clearTimeout(watchdog);
+   watchdog=setTimeout(()=>fail(3),timeout+15000);
+   function error(e){
+    if(!current())return;
+    clearTimeout(watchdog);
+    if(e?.code===1)return fail(1);
+    if(!exact)return fail(e?.code===3?3:2);
+    gpsLabel('Yaklaşık konum deneniyor…'+previous);
+    locate(false)
+   }
+   try{
+    navigator.geolocation.getCurrentPosition(pos=>{
+     if(current()&&!accept(pos,true))error({code:2})
+    },error,{enableHighAccuracy:exact,timeout,maximumAge:exact?0:90000})
+   }catch(e){error({code:e.name==='SecurityError'?1:2})}
+  }
+  locate(true);return
+ }
  watchdog=setTimeout(refine,2500);
  try{navigator.geolocation.getCurrentPosition(p=>{
   if(!current())return;
@@ -140,11 +175,13 @@ function gps(manual=false){
 }
 window.addEventListener('pagehide',()=>{gpsSeq++;stopGps();lastGPS=0});
 window.detectUserLocation=()=>gps(true);
-navigator.permissions?.query?.({name:'geolocation'}).then(permission=>{
+try{navigator.permissions?.query?.({name:'geolocation'}).then(permission=>{
+ permission22=permission;
+ if(standalone22&&!requested22&&permission.state==='granted')gps();
  permission.addEventListener?.('change',()=>{
   if(permission.state==='granted'&&!busy&&!document.hidden&&state.locationSource!=='manual'){lastGPS=0;gps()}
  })
-}).catch(()=>{});
+}).catch(()=>{});}catch{}
 el('hp53gpsbtn').onclick=()=>gps(true);el('gpsBtn').onclick=()=>gps(true);
 const motion=el('hp53motion');try{motion.checked=localStorage.getItem('hp53_still')==='1'}catch{};document.documentElement.classList.toggle('hp53-still',motion.checked);motion.onchange=()=>{document.documentElement.classList.toggle('hp53-still',motion.checked);try{localStorage.setItem('hp53_still',motion.checked?'1':'0')}catch{}};
 const obs=new MutationObserver(()=>{if(current==='HOME'||current==='ADVICE')refreshHome()});for(const id of ['overallScoreValue','wxTemp','wxWindSpeed','wxPressure','userLocText','lastUpdatedLabel']){const e=el(id);if(e)obs.observe(e,{childList:true,subtree:true,characterData:true})}
