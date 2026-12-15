@@ -1,18 +1,9 @@
 {
-  "version": "9.9.10",
+  "version": "9.9.11",
   "date": "2026-12-15",
   "changes": [
-    "Mobil görünüm ve sohbet, interaktif grafikler, topluluk kısayolları ve ürün görselleri",
-    "Kişisel av planı, saha grafikleri, kıyı atlası ve konum bildirimleri",
-    "Av arkadaşlığı, ürün etiketleri, hikâye kartları, rozetler ve eşitleme",
-    "Kıyı ve tür puanları, veri güveni, görüş ve 6 saatlik basınç eğilimi",
-    "800 kayıt · 698 baraj keşif referansı ve 102 mevcut nokta",
-    "Harita katmanları, otomatik hava takibi ve süper yönetici paneli",
-    "Mera karşılaştırma, basınç rehberi, etkinlik sohbetleri ve medya paylaşımı",
-    "Katıldıklarım ve takvime ekleme",
-    "Mesajlarda kişi arama ve okunmamış sohbetler",
-    "Yorum sayıları ve Topluluk başlığında paylaşım düğmesi",
-    "Yaklaşan etkinlikler, katılım ve geçmiş etkinlikler",
-    "Ana sayfa kısayolları, paylaşım menüsü ve tür rehberi düzeltmesi"
+    "Mesajlar ve bildirimler üst başlıkta, ayrı okunmamış sayaçlarla.",
+    "Topluluk sekmeleri: Akış, Etkinlikler, İkinci el, Hobidaşlar.",
+    "Hobidaş arama, arkadaşlık istekleri ve arkadaş akışına hızlı erişim."
   ]
 }
