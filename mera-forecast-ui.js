@@ -37,7 +37,7 @@ function shoreSummary(s,fish){
  '<div class="species97"><small>'+label+'</small><b>'+E(names||'Yeterli veri yok')+'</b></div>'+
  '<div class="foot97"><small>'+ (saved.length?saved.length+' kişisel av kaydı':'Bu merada kişisel av kaydın yok')+'</small><button type="button">Tür rehberi ↓</button></div>';
  panel.querySelector('button').onclick=()=>{
-   const guide=$('hp94MeraGuide');
+   window.hpPanel10?.('info');   const guide=$('hp94MeraGuide');
    for(let node=guide;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
    requestAnimationFrame(()=>guide?.scrollIntoView({block:'start'}));
  };
@@ -51,13 +51,20 @@ function update995(){
  const fish=HP6_FISH.filter(f=>!!f[3]===!!s.fresh&&A.RULES[f[0]]);
  const chosen=fish.some(f=>f[0]===box.dataset.key)?box.dataset.key:fish.some(f=>f[0]===target)?target:fish[0]?.[0];
  if(!Number.isFinite(c?.n)||c.hazard){box.textContent=c?.hazard?'Riskli koşullar · Avı ertele. Tür önerisi kapalı.':'Kıyı ve tür puanı için saatlik hava verisi bekleniyor.';return}
- const ids=[...new Set([chosen,...(s.fresh?['sazan','turna']:['istavrit','levrek'])])].slice(0,2);
+ const ids=[chosen];
+ const now=Date.now(),hours=data.w.hourly.time.map((t,i)=>A.parseTime(t)>=now&&A.parseTime(t)<now+86400000?hourData(data,i):null).filter(Boolean);
+ const win=A.bestWindow(hours,s,chosen,HPForecast.conditions);
+ const combo=typeof gear!=='undefined'?HPForecast.pairs(gear,chosen,win?.first||x,s)?.[0]:null;
+ const fmt=(v,u)=>Number.isFinite(v)?v.toLocaleString('tr',{maximumFractionDigits:1})+' '+u:'—';
  const line=(k,v)=>'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:4px 0"><span>'+E(k)+'</span><b>'+E(v)+'</b></div>';
- box.innerHTML='<small>'+E(x.time.replace('T',' '))+' · Deneysel uygunluk</small>'+line('Kıyı koşulları',c.n+'/100')+
+ box.innerHTML='<small>'+E(x.time.replace('T',' '))+' · Model tahmini</small>'+line('Kıyı koşulları',c.n+'/100')+
  '<label>Hedef tür <select style="max-width:100%;width:100%;padding:9px;margin:6px 0" aria-label="Uygunluk için hedef tür">'+fish.map(f=>option(f[0],f[1])).join('')+'</select></label>'+
  ids.map(k=>{const fit=HP995.fit(s,k,x,c.n),f=fish.find(f=>f[0]===k);
- return line(f?.[1].split(' (')[0]||k,fit.n==null?'Veri yetersiz':fit.n+'/100')+'<details><summary>Veri güveni · '+fit.trust+'</summary><small>'+E(fit.why.join(' · '))+'</small></details>'}).join('')+
- '<small>Puanlar av olasılığı değildir. Kıyı puanı atış koşullarını, tür puanı habitatı, saati ve varsa av geçmişini de içerir.</small>';
+ return (fit.n==null?'<p class="gap10">'+E(fit.why[0])+'</p>':line('Tür uygunluğu',fit.n+'/100')+'<details><summary>Veri güveni · '+fit.trust+'</summary><small>'+E(fit.why.join(' · '))+'</small></details>')}).join('')+
+ '<div class="summary10">'+line('Rüzgâr',fmt(x.wind,'km/sa'))+line('Basınç',fmt(x.p,'hPa'))+(s.fresh?'':line('Dalga',fmt(x.wave,'m')))+
+ (win&&win.fit?.n!=null?line('Önerilen saat',win.start.slice(11)+' – '+win.end.slice(11)):'')+'</div>'+
+ (combo?'<p><b>Takım</b> · '+E(combo.r.name)+' + '+E(combo.l.name)+'</p>':'')+
+ '<small>Kıyı puanı atış koşullarını gösterir. Balık yakalama olasılığını göstermez.</small>';
  const select=box.querySelector('select');select.value=chosen;select.onchange=()=>{box.dataset.key=select.value;target=select.value;update995();window.hp999?.attach()};
 }
 window.hpUpdate995=update995;

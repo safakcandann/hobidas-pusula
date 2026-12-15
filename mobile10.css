@@ -1,0 +1,81 @@
+body header{padding-top:0!important}
+body header>div:first-child{padding-top:max(6px,env(safe-area-inset-top,0px))!important;padding-bottom:6px!important}
+body #hp53home .hp8-plan summary,.switch10 button{font:650 15px/1.3 system-ui;cursor:pointer}
+.switch10,.nav10,.quick10,.summary10{display:grid;min-width:0;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.switch10{grid-column:1/-1;grid-template-columns:1fr 1.15fr 1.28fr}
+body #pusulaView .switch10 button,body #hpPubCommunity .nav10 button{border-radius:11px!important;color:#19493b!important;min-height:44px;padding:4px!important;background:#fdfbf3!important;border:1px solid #cdd5c7!important;min-width:0;position:relative}
+body #pusulaView .switch10 [aria-pressed=true],body #hpPubCommunity .nav10 .chosen10{background:#17543e!important;color:white!important}
+body #pusulaView[data-panel=map]>section:not(.shore-heading),body #pusulaView:is([data-panel=forecast],[data-panel=info])>aside,
+#pusulaView[data-panel=forecast]>section:not(.shore-heading)>:is(.hp69-disclosure:has(#v4marine,#tackleRecommendationBox,#fishActivityContainer),#shoreBook,#hp94MeraGuide),
+#pusulaView[data-panel=info]>section:not(.shore-heading)>:not(:has(#v4marine,#tackleRecommendationBox,#fishActivityContainer,#shoreBook),#tools999,#shoreBook,#hp94MeraGuide),
+#pusulaView[data-panel=forecast] #tools999>details:not(:first-child),#pusulaView[data-panel=info] #tools999>details:first-child{display:none!important}
+#pusulaView[data-panel]>aside,#pusulaView[data-panel]>section{grid-column:1/-1;min-width:0}
+#pusulaView .summary10>div{display:grid!important;font-size:14px;border-top:1px solid #ddd9ca}
+.gap10{font-size:14px;line-height:1.45;padding:8px 10px;background:#f6edd8;border-radius:9px;color:#62461e!important}
+#pusulaView .plot999 svg{cursor:crosshair;touch-action:pan-y;width:100%;height:auto}
+#pusulaView input.seek10{display:block;accent-color:#18533e;width:100%;padding:0;height:30px}
+.plot999 output{display:block;text-align:center;font-weight:700;font-size:15px;color:#164833}
+body .hp61-result:has(h3){border-top:3px solid #32614d;border-radius:12px;padding:14px;background:#eef2e7!important;margin:14px 0;line-height:1.5;font-size:15px}
+body .hp61-result h3{font:700 24px Georgia,serif;color:#154c3b!important}
+.hp61-result h3+p{font-style:italic;margin-bottom:8px}
+body .hp61-preview{max-height:26dvh!important;width:100%;object-fit:contain}
+.product10{width:52px;height:54px;max-width:100%;background:white;border-radius:8px;object-fit:contain}
+#hpPubCommunity .pub-title{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;padding:8px 0}
+#hpPubCommunity .pub-title .share981{width:auto;order:3;margin-left:0}
+#hpPubCommunity .pub-title>div:first-child{flex:1;min-width:0}
+#hpPubCommunity .pub-title .pub-btn{min-height:44px;padding:4px 7px}
+body #hpPubCommunity .nav10{grid-template-columns:.7fr 1.2fr 1fr 1.2fr;gap:3px;margin-bottom:10px}
+body #hpPubCommunity .nav10 button{font:600 clamp(11px,3.1vw,14px)/1.2 system-ui;overflow:visible!important}
+.nav10 button[data-unread]::after,.nav10 .events98 b{position:absolute;right:0;top:-9px;background:#915017!important;color:white!important;font-size:11px;line-height:19px;min-width:19px;border-radius:15px}
+.nav10 button[data-unread]::after{content:attr(data-unread)}
+body dialog.chat96[open]::backdrop{background:#fbf9f1!important;opacity:1!important}
+body:has(dialog.chat96[open]){overflow:hidden}
+body dialog.chat96[open] .pub-body{overflow:hidden!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+body .chat96 .chatTop96{flex-wrap:nowrap;gap:4px}
+body .chat96 .chatTop96 button{min-width:0;min-height:42px;padding:4px 6px!important;font-size:13px;white-space:nowrap;flex:none}
+body .chat96 .chatTop96 .pub-person{flex:1;max-width:none;overflow:hidden}
+body .chat96 .chatTop96.rec10 .pick10{display:none!important}
+body .chat96 .write96 input{font-size:16px!important}
+.bubble96{min-width:0;overflow-wrap:anywhere}
+.actions10:not([open]){float:right;margin-left:6px}
+body .bubble96 .actions10 summary{list-style:none;color:inherit!important;cursor:pointer;padding:0 3px;min-width:28px;line-height:24px;text-align:center}
+.actions10 summary::-webkit-details-marker{display:none}
+.actions10 button{min-height:40px;margin:2px;padding:6px!important}
+.slot10{width:min(240px,57vw);max-width:100%;font-size:13px}
+.slot10 img,.slot10 canvas,.slot10 audio{display:block;width:100%;max-width:100%;border-radius:9px}
+.slot10 canvas{background:#f7f6ee}
+.slot10 .photo10{padding:0!important;display:block;width:100%;border-radius:10px}
+.slot10 .photo10 img{object-fit:contain;max-height:32dvh}
+.slot10 .photo10.large10 img{max-height:66dvh}
+.slot10 .mini10{width:60px}
+.slot10 .mini10 img{height:72px;object-fit:cover}
+@media(max-width:640px){
+ body #pusulaView .times10{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;overflow:visible}
+ body #pusulaView .times10 button{grid-column:span 2;width:100%;min-width:0!important;padding:6px 2px!important;white-space:normal!important;min-height:53px}
+ body #pusulaView .times10 button:nth-child(n+4){grid-column:span 3}
+ body #pusulaView .times10 span{font-size:12px!important}
+ body #pusulaView .switch10 button{font-size:13px}
+ #pusulaView .hp69-disclosure>summary,#tools999 summary{min-height:44px;padding:12px 0;font-size:15px}
+ #pusulaView .hp69-disclosure>.sea-card{border:none!important;box-shadow:none!important;padding:8px!important}
+ body #pusulaView small,body #hp53home .hp54-muted,body #hpPubCommunity small{font-size:13px!important;line-height:1.45}
+}
+@media(max-width:355px){#hpPubCommunity .pub-title h2{font-size:16px}body #hpPubCommunity .nav10 button{padding:2px!important;font-size:10.5px}body .chat96 .chatTop96 .pub-person img{display:none}}
+#pusulaView[data-panel=info]>section:not(.shore-heading)>div:has(.times10){display:none!important}
+#pusulaView:not([data-panel=info]) #shore97>div:not(#fit995){display:none!important}
+#pusulaView #fit995{padding-top:4px!important;border:0!important}
+#pusulaView .plot999 svg{max-height:none;max-width:560px;margin:auto}
+#pusulaView .plot999 .seek10,#pusulaView .plot999 .axis999{max-width:560px;margin:auto;display:flex}
+#pusulaView #fit995 .summary10{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body .chat96 .bubble96:has(.slot10){width:min(82%,290px)}
+body .chat96 .slot10{width:100%;clear:both}
+body .chat96 .actions10[open]{display:flex;flex-wrap:wrap}
+body .chat96 .actions10 button{font-size:13px}
+body #hpPubCommunity .nav10{margin-top:8px}
+
+body dialog.chat96 .bubble96{min-width:min(160px,80%);padding:10px 12px}
+body dialog.chat96 .bubble96 p{font:400 15px/1.42 system-ui;word-break:normal;overflow-wrap:anywhere}
+body dialog.chat96 .bubble96 .stamp10{font:500 11px/1.5 system-ui;margin-top:5px}
+body dialog.chat96 .bubble96:has(.actions10[open]){width:82%}
+body dialog.chat96 .chatTop96 button{background:#f3f5ec!important;border:1px solid #cdd6c7!important;border-radius:12px!important;text-decoration:none!important}
+body dialog.chat96 .chatTop96 .pub-person{border:0!important;background:transparent!important}
+body dialog.chat96 .actions10 summary{font:600 14px/22px system-ui;min-height:26px}

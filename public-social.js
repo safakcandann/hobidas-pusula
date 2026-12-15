@@ -80,20 +80,74 @@ function edit99(x){
  f.onsubmit=e=>{e.preventDefault();const body=f.elements[0].value.trim(),area=f.elements[1].value.trim();if(!body)return;
  action(f.elements[2],async()=>{await query(table('posts').update({body,area}).eq('id',x.id).eq('owner',auth()).select('id').single());if(active96(s)){d.close();renderPublic()}})}
 }
-function viewMedia99(x,m){
- const btn=task('Eki aç',async()=>{
- const {attachment:v}=await query(table('dm').select('attachment').eq('id',m.id).single());
- if(!x.isConnected)return;
- const photo=photoOk(v);if(!photo&&!/^data:audio\/(mp4|ogg|webm);base64,[A-Za-z0-9+/=]+$/.test(v))throw Error('Desteklenmeyen ek.');
- const node=el96(photo?'img':'audio','media99',x);if(photo)node.alt='Mesaj fotoğrafı';else node.controls=true;node.src=v;btn.remove()
- });x.append(btn)
+function inline9910(x,m,box,observers){
+ const slot=el96('div','slot10',x);
+ const load=async()=>{
+  if(!x.isConnected)return;
+  slot.textContent='Yükleniyor…';
+  try{
+   const story=!!m.story_origin;
+   const row=await query(story?table('stories').select('photo,created_at').eq('id',m.story_origin).maybeSingle():table('dm').select('attachment').eq('id',m.id).single());
+   if(!x.isConnected||!d.open)return;
+   const v=story?row?.photo:row.attachment;
+   slot.replaceChildren();
+   if(story&&(!photoOk(v)||Date.parse(row.created_at)+86400000<=Date.now())){slot.textContent='Hikâye sona erdi veya erişilemiyor';return}
+   if(photoOk(v)){
+    const b=button('',()=>{if(story)return viewStory(m.story_origin);b.classList.toggle('large10');pin()},'photo10'+(story?' mini10':''));
+    const img=el96('img','',b);img.alt=story?'Hikâyeyi aç':'Fotoğrafı büyüt veya küçült';img.onload=pin;img.src=v;slot.append(b);
+    if(story){const timeout=setTimeout(()=>slot.textContent='Hikâye sona erdi',Math.max(0,Date.parse(row.created_at)+86400000-Date.now()));observers.push(()=>clearTimeout(timeout))}
+   }else if(!story&&/^data:audio\/(mp4|ogg|webm);base64,[A-Za-z0-9+/=]+$/.test(v)){
+    const audio=el96('audio','',slot);audio.controls=true;audio.preload='metadata';audio.src=v;
+    const duration=el96('small','',slot);
+    audio.onloadedmetadata=()=>{if(Number.isFinite(audio.duration))duration.textContent=Math.ceil(audio.duration)+' sn'};
+    audio.onerror=()=>{duration.textContent='Bu ses biçimi tarayıcıda oynatılamadı.'};
+    waveform10(v,slot,audio);
+   }else throw Error();
+   pin()
+  }catch{slot.replaceChildren(button('Yeniden yükle',load))}
+ };
+ function pin(){if(box.lastElementChild===x&&box.scrollHeight-box.scrollTop-box.clientHeight<slot.offsetHeight+70)box.scrollTop=box.scrollHeight}
+ if(!window.IntersectionObserver)return load();
+ const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();load()}},{root:box,rootMargin:'120px'});
+ observers.push(()=>io.disconnect());io.observe(x)
 }
+async function waveform10(v,slot,audio){
+ try{
+ const bin=atob(v.split(',')[1]),ctx=new OfflineAudioContext(1,1,8000);
+ const decoded=await ctx.decodeAudioData(Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer);
+ if(!slot.isConnected||!d.open)return;
+ const samples=decoded.getChannelData(0),cv=document.createElement('canvas');cv.width=320;cv.height=50;cv.setAttribute('aria-hidden','true');
+ const peaks=Array.from({length:64},(_,i)=>{let p=0;for(let j=Math.floor(i*samples.length/64);j<(i+1)*samples.length/64;j++)p=Math.max(p,Math.abs(samples[j]));return p});
+ const c=cv.getContext('2d'),max=Math.max(.01,...peaks);
+ function paint(){c.clearRect(0,0,320,50);peaks.forEach((p,i)=>{const h=3+45*p/max;c.fillStyle=i<64*audio.currentTime/decoded.duration?'#a56523':'#235446';c.fillRect(i*5,(50-h)/2,3,h)})}
+ slot.prepend(cv);audio.ontimeupdate=paint;paint()
+ }catch{/* Native controls remain available. */}
+}
+function actions10(x,m,form,key,hidden){
+ const menu=el96('details','actions10',x),summary=el96('summary','',menu);summary.textContent='•••';summary.setAttribute('aria-label','Mesaj seçenekleri');
+ const close=()=>menu.open=false;
+ menu.append(button('Yanıtla',()=>{close();const i=form.elements[0];i.value=('↪ '+m.body.replace(/\s+/g,' ').slice(0,85)+'\n').replace('\n',' · ')+i.value;i.focus()}),
+ button('Kopyala',async()=>{close();try{await navigator.clipboard.writeText(m.body);status('Kopyalandı')}catch{status('Kopyalama izni yok')}}),
+ button('Benden sil',()=>{if(!confirm('Yalnızca bu cihazda gizlensin mi?'))return;
+ try{const ids=[...hidden,m.id];localStorage.setItem(key,JSON.stringify(ids));hidden.add(m.id);x.remove()}catch{status('Silinemedi')}}));
+ let timer;const clear=()=>clearTimeout(timer);
+ x.addEventListener('pointerdown',e=>{clear();if(!e.target.closest('button,details,audio'))timer=setTimeout(()=>menu.open=true,520)});
+ for(const k of ['pointermove','pointerup','pointercancel','pointerleave'])x.addEventListener(k,clear);
+ x.oncontextmenu=e=>{if(!e.target.closest('audio,button')){e.preventDefault();menu.open=true}};
+}
+
+
+
+
+
+
+
 function voice99(top,id,s,sync){
  if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return ()=>{};
  const mime=['audio/mp4','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)return ()=>{};
  let recorder,stream,timer,discard=false;
  const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(track=>track.stop());stream=null};
- const reset=()=>{release();mic.disabled=false;mic.textContent='Ses kaydı';cancel.hidden=true};
+ const reset=()=>{release();mic.disabled=false;mic.textContent='Ses kaydı';cancel.hidden=true;top.classList.remove('rec10')};
  const stop=()=>{if(recorder?.state==='recording'){mic.disabled=true;recorder.stop()}release()};
  const cancel=button('Vazgeç',()=>{discard=true;stop()});cancel.hidden=true;
  const mic=button('Ses kaydı',async()=>{
@@ -117,7 +171,7 @@ function voice99(top,id,s,sync){
      await query(table('dm').insert({recipient:id,body:'Sesli mesaj',attachment:value}));if(active96(s))await sync(true)
     }catch(e){if(active96(s))error(e)}finally{reset()}
    };
-   recorder.start();mic.disabled=false;mic.textContent='Durdur';cancel.hidden=false;timer=setTimeout(stop,20000)
+   recorder.start();mic.disabled=false;mic.textContent='Durdur';cancel.hidden=false;top.classList.add('rec10');timer=setTimeout(stop,20000)
   }catch{reset();if(active96(s))status('Mikrofon açılamadı. İzinleri kontrol et.')}
  });
  const hide=()=>{if(document.hidden&&stream){discard=true;stop()}};
@@ -126,7 +180,7 @@ function voice99(top,id,s,sync){
 }
 function attach99(top,id,s,sync){
  const input=document.createElement('input');input.type='file';input.hidden=true;input.accept='image/*,audio/mp4,audio/ogg,audio/webm,audio/x-m4a';
- const pick=button('Ek',()=>input.click());pick.title='Fotoğraf veya ses dosyası';pick.setAttribute('aria-label',pick.title);input.style.setProperty('display','none','important');top.append(pick,input);
+ const pick=button('Ek',()=>input.click());pick.classList.add('pick10');pick.title='Fotoğraf veya ses dosyası';pick.setAttribute('aria-label',pick.title);input.style.setProperty('display','none','important');top.append(pick,input);
  input.onchange=()=>{const file=input.files[0];input.value='';if(!file)return;
  action(pick,async()=>{
  const photo=file.type.startsWith('image/');let attachment;
@@ -236,14 +290,24 @@ const label=tab==='posts'?'Paylaş':'İlan ver';
 share.setAttribute('aria-label',label);
 share.title=label;
 share.textContent='＋ '+label;
-const nav=document.createElement('div');nav.className='pub-tabs';for(const [k,t] of [['posts','Akış'],['friends','Arkadaşlar'],['listings','İkinci el']]){const b=button(t,()=>{friendsOnly=k==='friends';tab=friendsOnly?'posts':k;feedLimit=50;renderPublic()});b.classList.toggle('on',k===(friendsOnly?'friends':tab));nav.append(b)}const tools=document.createElement('div');tools.className='pub-tools';tools.append(button('Hobidaş ara',search));if(user){tools.classList.add('bar96');tools.replaceChildren(icon96('fa-magnifying-glass','Ara',()=>search()),icon96('fa-user-group','İstekler',friendsPanel),icon96('fa-paper-plane','Mesajlar',inbox96),icon96('fa-bell','Bildirimler',alerts96),icon96('fa-compass','Menü',communityMenu));tools.children[2].id='mail96';tools.children[3].id='alert96';badges96()}root.append(head,nav,tools);
+const nav=el96('nav','nav10',root);nav.setAttribute('aria-label','Topluluk bölümleri');
+root.prepend(head);
 if(user){
- const shortcuts=document.createElement('div');
- shortcuts.className='shortcuts97';
- shortcuts.append(tools.querySelector('#mail96'),tools.querySelector('#alert96'));
- head.append(share,shortcuts);
- tools.classList.add('compact97');tools.insertBefore(button('Etkinlikler',events98,'events98'),tools.lastElementChild);paint98();
-}if(!user){const p=document.createElement('p');p.textContent='Hesabın varsa aynı e-posta ve şifrenle giriş yap. Yeni hobidaşlar hemen üye olabilir.';const actions=document.createElement('div');actions.className='pub-entry';actions.append(button('Giriş yap',()=>account(false),'pub-primary'),button('Üye ol',()=>account(true)));root.append(p,actions);return}if(accountReady&&!me){const p=document.createElement('p');p.textContent='Yeni paylaşım yapmak için profilini oluştur.';root.append(p,button('Profil oluştur',setupProfile))}if(tab==='posts'&&!friendsOnly&&me)stories(root,n).catch(()=>{if(req===n)line(root,'Hikâyeler yüklenemedi.','small')});const list=document.createElement('div');list.className='pub-feed';list.textContent='Yükleniyor…';root.append(list);const k=tab,f=friendsOnly;Promise.resolve().then(async()=>{const ids=f?(await pairs()).filter(x=>x.accepted).map(other):null;if(n!==req)return;if(f&&!ids.length){list.textContent='Arkadaşlarını eklediğinde paylaşımları burada görünecek.';return}const q=table(k).select('*').order('created_at',{ascending:false}).limit(feedLimit);const [old,latest]=await Promise.all([oldRows(k,null,ids),query(f?q.in('owner',ids):q)]);const rows=merge(old,latest);await peopleFor(rows.map(x=>x.owner));if(n!==req||!list.isConnected)return;list.replaceChildren();const fragment=document.createDocumentFragment();
+ const feed=button('Akış',()=>{friendsOnly=false;tab='posts';feedLimit=50;renderPublic()});
+ if(tab==='posts'&&!friendsOnly)feed.classList.add('chosen10');
+ else line(root,friendsOnly?'Arkadaş paylaşımları':'İkinci el','h3');
+ const mail=button('Mesajlar',inbox96),bell=button('Bildirimler',alerts96);
+ mail.id='mail96';bell.id='alert96';
+ nav.append(feed,button('Etkinlikler',events98,'events98'),mail,bell);
+ head.append(button('Menü',communityMenu),share);badges96();paint98()
+}else nav.replaceWith(button('Hobidaş ara',()=>search()));
+
+
+
+
+
+
+if(!user){const p=document.createElement('p');p.textContent='Hesabın varsa aynı e-posta ve şifrenle giriş yap. Yeni hobidaşlar hemen üye olabilir.';const actions=document.createElement('div');actions.className='pub-entry';actions.append(button('Giriş yap',()=>account(false),'pub-primary'),button('Üye ol',()=>account(true)));root.append(p,actions);return}if(accountReady&&!me){const p=document.createElement('p');p.textContent='Yeni paylaşım yapmak için profilini oluştur.';root.append(p,button('Profil oluştur',setupProfile))}if(tab==='posts'&&!friendsOnly&&me)stories(root,n).catch(()=>{if(req===n)line(root,'Hikâyeler yüklenemedi.','small')});const list=document.createElement('div');list.className='pub-feed';list.textContent='Yükleniyor…';root.append(list);const k=tab,f=friendsOnly;Promise.resolve().then(async()=>{const ids=f?(await pairs()).filter(x=>x.accepted).map(other):null;if(n!==req)return;if(f&&!ids.length){list.textContent='Arkadaşlarını eklediğinde paylaşımları burada görünecek.';return}const q=table(k).select('*').order('created_at',{ascending:false}).limit(feedLimit);const [old,latest]=await Promise.all([oldRows(k,null,ids),query(f?q.in('owner',ids):q)]);const rows=merge(old,latest);await peopleFor(rows.map(x=>x.owner));if(n!==req||!list.isConnected)return;list.replaceChildren();const fragment=document.createDocumentFragment();
 if(rows.length){
  const searchBox=document.createElement('input');searchBox.type='search';searchBox.placeholder=k==='posts'?'Akışta kişi, balık veya mera ara':'İlanlarda ara';searchBox.setAttribute('aria-label',searchBox.placeholder);
  const hint=document.createElement('small');hint.textContent='Yüklenen içeriklerde ara';fragment.append(searchBox,hint);
@@ -344,23 +408,28 @@ async function inbox96(){
 function chat96(id){
  if(!gate()||!id||id===auth())return;
  const uid=auth(),root=modal('Mesajlar'),s=dialogSeq;d.classList.add('chat96');
- const top=el96('div','chatTop96',root);top.append(button('‹ Gelen kutusu',inbox96,'pub-link'),person(id));
+ const top=el96('div','chatTop96',root);top.append(button('‹ Geri',inbox96,'pub-link'),person(id));
  const box=el96('div','chatLog96',root),form=el96('form','write96',root);
  box.setAttribute('aria-live','polite');form.innerHTML='<input aria-label="Özel mesaj" placeholder="Mesaj yaz…" autocomplete="off" maxlength="2000" required><button class="pub-primary">Gönder</button>';
  let busy=false,again=false,last='',limit=60;
+ const key10='hp_hide10_'+uid+'_'+id,hidden=new Set(JSON.parse(localStorage.getItem(key10)||'[]')),observers=[],nodes=new Map();
  async function sync(force=false){
  if(document.hidden||!active96(s))return;if(busy){again=true;return}busy=true;
  try{
- const rows=await query(table('dm').select('id,sender,recipient,body,created_at,seen,has_media').or('and(sender.eq.'+uid+',recipient.eq.'+id+'),and(sender.eq.'+id+',recipient.eq.'+uid+')').order('created_at',{ascending:false}).limit(limit));
+ const rows=await query(table('dm').select('id,sender,recipient,body,created_at,seen,has_media,story_origin').or('and(sender.eq.'+uid+',recipient.eq.'+id+'),and(sender.eq.'+id+',recipient.eq.'+uid+')').order('created_at',{ascending:false}).limit(limit));
  if(!active96(s))return;
  const key=rows.map(x=>x.id+x.seen).join();
  if(key!==last||!box.childNodes.length){
- const pinned=force||!last||box.scrollHeight-box.scrollTop-box.clientHeight<75,dist=box.scrollHeight-box.scrollTop;last=key;box.replaceChildren();
- if(rows.length===limit)box.append(button('Daha eski mesajlar',()=>{limit+=60;sync()},'pub-link'));
+ const pinned=force||!last||box.scrollHeight-box.scrollTop-box.clientHeight<75,dist=box.scrollHeight-box.scrollTop;last=key;const previous=box.firstChild;if(previous&&!previous.classList?.contains('bubble96'))previous.remove();
+ for(const [k,n] of nodes)if(!rows.some(m=>m.id===k)){n.remove();nodes.delete(k)}
+ if(rows.length===limit)box.prepend(button('Daha eski mesajlar',()=>{limit+=60;sync()},'pub-link'));
  if(!rows.length)line(box,'Sohbeti başlat. Mesajları yalnızca ikiniz görebilirsiniz.','small');
  for(const m of rows.slice().reverse()){
+ if(hidden.has(m.id))continue;const existing=nodes.get(m.id);
+ if(existing){if(existing.dataset.seen!==String(m.seen)){existing.dataset.seen=String(m.seen);if(m.sender===uid)existing.querySelector('.stamp10').textContent=hp61Date(m.created_at)+(m.seen?' · Görüldü':' · Gönderildi')}continue}
  const mine=m.sender===uid,x=el96('div',mine?'bubble96 mine96':'bubble96',box);
- line(x,m.body);if(m.has_media)viewMedia99(x,m);line(x,hp61Date(m.created_at)+(mine?(m.seen?' · Görüldü':' · Gönderildi'):''),'small')}
+ nodes.set(m.id,x);x.dataset.seen=String(m.seen);{const next=rows.slice(0,rows.indexOf(m)).reverse().find(y=>nodes.has(y.id));if(next)box.insertBefore(x,nodes.get(next.id))}
+ actions10(x,m,form,key10,hidden);line(x,m.body);if(m.has_media||m.story_origin)inline9910(x,m,box,observers);line(x,hp61Date(m.created_at)+(mine?(m.seen?' · Görüldü':' · Gönderildi'):''),'small').classList.add('stamp10')}
  box.scrollTop=pinned?box.scrollHeight:box.scrollHeight-dist;
  }
  if(rows.some(x=>x.recipient===uid&&!x.seen)&&!document.hidden&&active96(s)){
@@ -369,7 +438,7 @@ function chat96(id){
  badges96()}
  }catch(e){if(active96(s))error(e)}finally{busy=false;if(again&&active96(s)){again=false;sync(true)}}
  }
- attach99(top,id,s,sync);const cleanupVoice=voice99(top,id,s,sync);const tick=setInterval(sync,4500);cleanup96=()=>{clearInterval(tick);cleanupVoice()};sync(true);
+ attach99(top,id,s,sync);const cleanupVoice=voice99(top,id,s,sync);const tick=setInterval(sync,4500);cleanup96=()=>{clearInterval(tick);cleanupVoice();observers.forEach(stop=>stop());box.querySelectorAll("audio").forEach(a=>a.pause())};sync(true);
  form.onsubmit=e=>{e.preventDefault();const input=form.elements[0],body=input.value.trim();if(!body||form.elements[1].disabled)return;
  action(form.elements[1],async()=>{await query(table('dm').insert({recipient:id,body}));if(active96(s)){if(input.value.trim()===body)input.value='';status('');await sync(true);input.focus()}})}
 }
@@ -427,8 +496,11 @@ async function buddies999(area){
 window.hpPosts999=area=>buddies999(area).catch(error);
 function communityMenu(){
  if(!user)return account();
- const root=modal('Topluluk menüsü'),seq=dialogSeq;root.append(button('Kaydedilen gönderiler',openSaved99,'pub-primary'));
- root.append(task('Av arkadaşı ilanları',()=>buddies999()),task('Seçili meradaki paylaşımlar',()=>buddies999(spot().name)),button('Türlerim ve rozetlerim',()=>{modal('Av defterim').innerHTML=window.hp999.book()}));
+ const root=modal('Topluluk menüsü'),seq=dialogSeq;
+ const show=k=>{d.close();friendsOnly=k==='friends';tab=friendsOnly?'posts':k;feedLimit=50;renderPublic()};
+ const quick=el96('div','quick10',root);
+ quick.append(button('Hobidaş ara',()=>search()),button('Arkadaş istekleri',friendsPanel),button('Arkadaş akışı',()=>show('friends')),button('İkinci el',()=>show('listings')),button('Kaydedilenler',openSaved99));
+ quick.append(task('Av arkadaşı ilanları',()=>buddies999()),task('Seçili meradaki paylaşımlar',()=>buddies999(spot().name)),button('Türlerim ve rozetlerim',()=>{modal('Av defterim').innerHTML=window.hp999.book()}));
  const options=[
  ['Birlikte ava çık',[['event','Etkinlikler','Av planla veya bir buluşmaya katıl.'],['chat','Genel sohbet','Tüm üyelerle yazış.'],['expense','Ortak masraflar','Yol ve malzeme giderlerini kaydet.']]],
  ['Avını yönet',[['live','Canlı av','Kıyıda süreyi başlat ve avını kaydet.'],['assistant','Takım önerisi','Seçili mera ve çantandaki yemleri incele.'],['rank','Lig ve rozetler','Aylık sıralamayı incele.']]],

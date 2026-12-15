@@ -66,14 +66,24 @@ function draw(){
  if(!map.getBounds().contains(pos(p)))continue;
  visible.push(p);
  if(by('fav994').checked&&fav.has(p.name))L.circleMarker(pos(p),{radius:19,color:'#a36a17',weight:4,interactive:false}).addTo(marks);
- if(!p.gdw||(!by('gdw994').checked&&s?.id!==p.id))continue;
- const xy=map.latLngToContainerPoint(pos(p)),key=map.getZoom()>=12||s?.id===p.id?p.id:Math.floor(xy.x/50)+','+Math.floor(xy.y/50);
+  const regular=typeof spotMarkersMap!=='undefined'?spotMarkersMap[p.id]:null;
+  if(p.gdw?(!by('gdw994').checked&&s?.id!==p.id):!regular)continue;
+  const xy=map.latLngToContainerPoint(pos(p)),z=map.getZoom(),radius=z<8?57:z<11?46:37;
+  let key=p.id;
+  if(z<15&&s?.id!==p.id){
+   for(const [k,g] of groups){
+    if(k===s?.id)continue;
+    const point=map.latLngToContainerPoint(pos(g[0]));
+    if(Math.hypot(xy.x-point.x,xy.y-point.y)<radius){key=k;break}
+   }
+  }
  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)
  }
  for(const g of groups.values()){
  const p=g[0],multi=g.length>1;
- const m=L.marker(multi?L.latLngBounds(g.map(pos)).getCenter():pos(p),{title:multi?g.length+' baraj':p.name,icon:L.divIcon({className:'pin994'+(s?.id===p.id?' picked994':''),html:multi?String(g.length):'B',iconSize:[30,30]})}).addTo(marks);
- m.on('click',()=>{if(multi)map.fitBounds(g.map(pos),{maxZoom:13,padding:[20,20]});else{selectSpotById(p.id);map.setView(pos(p),12);L.popup().setLatLng(pos(p)).setContent(escapeHtml(p.name+' · '+p.desc)).openOn(map)}})
+  if(!multi&&!p.gdw){marks.addLayer(spotMarkersMap[p.id]);continue}
+ const m=L.marker(pos(p),{title:multi?g.length+' nokta':p.name,icon:L.divIcon({className:'pin994'+(s?.id===p.id?' picked994':''),html:multi?String(g.length):'B',iconSize:[30,30]})}).addTo(marks);
+ m.on('click',()=>{if(multi)map.setView(pos(p),Math.min(15,map.getZoom()+2));else{selectSpotById(p.id);map.setView(pos(p),12);L.popup().setLatLng(pos(p)).setContent(escapeHtml(p.name+' · '+p.desc)).openOn(map)}})
  }
  const mode=by('weather994').value,legend=by('legend994');legend.textContent='';
  if(!mode)return;

@@ -462,7 +462,8 @@
                 if(spot.gdw)return;
                 const marker = L.marker([spot.lat, spot.lon], {
                     icon: createFishMarkerIcon(false,spot.personal)
-                }).addTo(mapInstance);
+                });
+                if(!window.hp994Map)marker.addTo(mapInstance);
 
                 marker.bindPopup(`
                     <div class="text-xs">
@@ -865,6 +866,7 @@
                 spotMarkersMap[id].setIcon(createFishMarkerIcon(isActive,SPOTS_DB.find(s=>s.id===id)?.personal));
             });
 
+            window.redraw994?.();
             if (distanceLine) {
                 mapInstance.removeLayer(distanceLine);
             }

@@ -21,7 +21,7 @@ function openPlan(){
  const d=by('plan99');if(d.open)return;
  const all=getSpotsSortedByDistance(), sel=spot(), ids=[sel,...all.filter(x=>x.id!==sel.id)].filter((s,i,a)=>s?.id&&a.findIndex(x=>x?.id===s.id)===i);
  const opt=(v,t)=>'<option value="'+E(String(v))+'">'+E(String(t))+'</option>';
- d.innerHTML='<form method="dialog"><button class="v4btn" style="float:right">Kapat</button><h2>Bugün nerede avlanayım?</h2></form><p>En fazla üç merayı aynı saatlerde karşılaştır. Yıldızlar bu cihazda saklanır.</p><details open><summary>Elle seçim · üç mera</summary><div id="picks99"></div></details><label>Hedef tür<select id="fish99">'+HP6_FISH.map(f=>opt(f[0],f[1])).join('')+'</select></label><label>Zaman<select id="time99">'+[6,12,24,48].map(h=>opt(h,'Önümüzdeki '+h+' saat')).join('')+'</select></label><button class="v4btn" id="near999">Yakınımdaki en iyi 5 merayı bul</button><button id="start99" class="v4btn primary">Koşulları karşılaştır</button><section aria-live="polite" id="out99"></section><details><summary>Türkiye · keşif kaynakları</summary><p>Kıyı referansları, avlanma izni anlamına gelmez. Yeni bir konum için Meralarım bölümünü kullan.</p>'+[...pts,van].map(([c,n,r,lat,lon,url])=>'<p><a rel="noopener noreferrer" target="_blank" href="'+url+'">'+c+' · '+n+'</a> · '+r+(c==='Van'?' · Sodalı göl, yalnızca harita kaynağı':'')+'</p>').join('')+'<small>Mapcarta · © OpenStreetMap katkıcıları</small></details>';
+ d.innerHTML='<form method="dialog"><button class="v4btn" style="float:right">Kapat</button><h2>Bugün nerede avlanayım?</h2></form><label>Hedef tür<select id="fish99">'+HP6_FISH.map(f=>opt(f[0],f[1])).join('')+'</select></label><label>Zaman<select id="time99">'+[6,12,24,48].map(h=>opt(h,'Önümüzdeki '+h+' saat')).join('')+'</select></label><button class="v4btn" id="near999">Yakınımdaki en iyi 5 merayı bul</button><details><summary>Elle karşılaştır · en fazla üç mera</summary><div id="picks99"></div><button id="start99" class="v4btn primary">Koşulları karşılaştır</button></details><section aria-live="polite" id="out99"></section><details><summary>Türkiye · keşif kaynakları</summary><p>Kıyı referansları, avlanma izni anlamına gelmez. Yeni bir konum için Meralarım bölümünü kullan.</p>'+[...pts,van].map(([c,n,r,lat,lon,url])=>'<p><a rel="noopener noreferrer" target="_blank" href="'+url+'">'+c+' · '+n+'</a> · '+r+(c==='Van'?' · Sodalı göl, yalnızca harita kaynağı':'')+'</p>').join('')+'<small>Mapcarta · © OpenStreetMap katkıcıları</small></details>';
  const stars=fav(),sorted=[...ids].sort((a,b)=>Number(stars.has(b.id))-Number(stars.has(a.id)));
  let seq=0;
  const invalidate=()=>{seq++;by('out99').replaceChildren();by('start99').disabled=false};
@@ -70,7 +70,7 @@ function openPlan(){
     const reel=gear.find(g=>g.type==='reel'&&g.qty!==0);
     const more=document.createElement('p');more.textContent=[fish[1],'Veri güveni · '+(best.fit?.trust||'Yetersiz'),pair&&reel?'Çantadaki makine · '+reel.name:null,alt?'Alternatif · '+alt.l.name:null,window.hp999?.color(s)].filter(Boolean).join(' · ');card.querySelector('button').before(more)
    }
-   card.querySelector('button').onclick=()=>{d.close();document.querySelector('[data-hpnav="PUSULA"]').click();selectSpotById(s.id);by('meraMap')?.scrollIntoView({block:'center'})};
+   card.querySelector('button').onclick=()=>{d.close();document.querySelector('[data-hpnav="PUSULA"]').click();selectSpotById(s.id);window.hpPanel10?.('map');by('meraMap')?.scrollIntoView({block:'center'})};
    out.append(card)
   }
  };
