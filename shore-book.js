@@ -40,7 +40,9 @@ window.renderShoreNotes = function(s) {
     <label>Zemin<input name="bottom" maxlength="140" placeholder="Kumsal, taşlık…" value="${safe(note.bottom||'')}"></label>
     <label>Gece ışığı<input name="light" maxlength="100" placeholder="Örn. İskele çevresi aydınlık" value="${safe(note.light||'')}"></label>
     <label>Kıyıya erişim<input name="access" maxlength="180" placeholder="Park yeri, yürüyüş süresi…" value="${safe(note.access||'')}"></label>
-    <label>Kıyı yönü<input name="bearing" maxlength="80" placeholder="Örn. güneybatıya bakıyor" value="${safe(note.bearing||'')}"></label><label>Su bulanıklığı<input name="clarity" maxlength="100" placeholder="Berrak, bulanık…" value="${safe(note.clarity||'')}"></label><label>Takılma / güvenlik<input name="risk" maxlength="200" value="${safe(note.risk||'')}"></label><label>Av izni / kaynak<input name="permit" maxlength="200" placeholder="Resmî kaynak, tarih" value="${safe(note.permit||'')}"></label><label>Derinlik gözlemi (20 / 50 / 100 m)<input name="depthProfile" maxlength="160" placeholder="Yalnızca ölçtüğün / kaynaklı değerler" value="${safe(note.depthProfile||'')}"></label><label>Kıyı fotoğrafı<input name="photo" type="file" accept="image/*"></label><label>Gözlem tarihi<input name="observed" type="date" required max="${localNow().slice(0,10)}" value="${safe(note.observed||localNow().slice(0,10))}"></label>
+    <label>Ölçtüğün derinlik (m)<input name="depth995" type="number" step="0.1" min="0.1" max="500" value="${safe(note.depth995||'')}"></label>
+    <label>Yeni su sıcaklığı ölçümü (°C) · 3 saat geçerli<input name="temp995" type="number" min="-2" max="45" step="0.1"></label>
+    <label>Denize veya göle bakış yönü<input name="bearing" maxlength="80" placeholder="Örn. güneybatıya bakıyor" value="${safe(note.bearing||'')}"></label><label>Su bulanıklığı<input name="clarity" maxlength="100" placeholder="Berrak, bulanık…" value="${safe(note.clarity||'')}"></label><label>Takılma / güvenlik<input name="risk" maxlength="200" value="${safe(note.risk||'')}"></label><label>Av izni / kaynak<input name="permit" maxlength="200" placeholder="Resmî kaynak, tarih" value="${safe(note.permit||'')}"></label><label>Derinlik gözlemi (20 / 50 / 100 m)<input name="depthProfile" maxlength="160" placeholder="Yalnızca ölçtüğün / kaynaklı değerler" value="${safe(note.depthProfile||'')}"></label><label>Kıyı fotoğrafı<input name="photo" type="file" accept="image/*"></label><label>Gözlem tarihi<input name="observed" type="date" required max="${localNow().slice(0,10)}" value="${safe(note.observed||localNow().slice(0,10))}"></label>
     <button class="v4btn">Kaydet</button></form></details></details>`;
     if(trip?.lure)section.querySelector('#reuseShore').onclick=()=>{
         reusedTackle={area:s.name,lure:trip.lure};
@@ -64,6 +66,7 @@ window.renderShoreNotes = function(s) {
                 canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
                 values.photo=canvas.toDataURL('image/jpeg',.72);
             }
+            if(values.temp995){values.measured995=Date.now()}else{values.temp995=note.temp995;values.measured995=note.measured995}
             if(write(key,{...values,updated:Date.now()}) && spot().id===s.id){
                 renderShoreNotes(s);section.querySelector('.shore-info').open=true;
             }

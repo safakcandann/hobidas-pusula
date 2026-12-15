@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),F=require('./forecast-engine.js'),A=require('./mera-forecast.js');
+require('./suitability995.js');
+const S=global.HP995,x={wind:7,gust:13,rain:0,wave:.1,current:.7,trend:1,trend6:2,dir:180,time:'2026-12-15T08:00',sunrise:'2026-12-15T08:10',sunset:'2026-12-15T17:30'},s={id:'test',bottom:'Kum ve kayalık',fresh:false},c=F.conditions(x,s).n;
+assert(c<100);assert.equal(F.conditions({...x,rain:null},s).n,null);assert(F.conditions({...x,code:95},s).hazard);
+for(const k of ['wind','rain','wave','trend6','current'])assert(F.conditions({...x,[k]:x[k]+8},s).n<c);
+assert.equal(S.compass('güneybatıya bakıyor'),225);
+const l=S.fit(s,'levrek',x,c),i=S.fit(s,'istavrit',x,c);assert(l.n>i.n);
+assert.equal(S.fit({fresh:true,id:'t',name:'Baraj #12'},'sazan',x,c).n,null);
+const rows=[0,1,2,3].map(j=>({at:Date.now()-j*864e5,species:'levrek',count:0}));
+assert(S.fit(s,'levrek',x,c,{hist:rows,note:{}}).n<l.n);
+assert(A.bestWindow([x,{...x,time:'2026-12-15T09:00'}],s,'levrek',F.conditions).fit.n>0);
+console.log('Test kıyı',c,'levrek',l.n,'istavrit',i.n);

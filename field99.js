@@ -55,7 +55,7 @@ function openPlan(){
   for(const {s,best,msg,pair} of result.sort((a,b)=>(b.best?.rank??-999)-(a.best?.rank??-999))){
    const card=document.createElement('article');card.className='field99';
    const x=best?.first;
-   card.innerHTML='<strong>'+E(s.name)+'</strong><p>'+E(s.regionLabel)+' · '+fmt(s.distanceKm)+' km · '+E(s.bottom)+'</p>'+(best?'<b>'+Math.round(best.value)+'/100 · '+E(best.start.slice(5).replace('T',' '))+' – '+E(best.end.slice(11))+'</b><p>Başlangıçta rüzgâr '+fmt(x.wind)+' km/sa'+(s.fresh?'':' · Dalga '+fmt(x.wave)+' m')+'</p>'+pressure99(x)+'<p>'+E(best.reasons.join(' '))+'</p><p>'+E(fish[5])+'</p><p>'+(pair?'Çantam · '+E(pair.r.name)+' + '+E(pair.l.name):'Çantada ağırlığı ve türü eşleşen takım bulunamadı.')+'</p>':('<p>'+E(msg)+'</p>'))+'<button class="v4btn">Merayı aç</button>';
+   card.innerHTML='<strong>'+E(s.name)+'</strong><p>'+E(s.regionLabel)+' · '+fmt(s.distanceKm)+' km · '+E(s.bottom)+'</p>'+(best?'<b>Kıyı '+Math.round(best.value)+'/100 · Tür '+(best.fit?.n!=null?best.fit.n+'/100':'veri yetersiz')+' · '+E(best.start.slice(5).replace('T',' '))+' – '+E(best.end.slice(11))+'</b><p>Başlangıçta rüzgâr '+fmt(x.wind)+' km/sa'+(s.fresh?'':' · Dalga '+fmt(x.wave)+' m')+'</p>'+pressure99(x)+'<p>'+E(best.reasons.join(' '))+'</p><p>'+E(fish[5])+'</p><p>'+(pair?'Çantam · '+E(pair.r.name)+' + '+E(pair.l.name):'Çantada ağırlığı ve türü eşleşen takım bulunamadı.')+'</p>':('<p>'+E(msg)+'</p>'))+'<button class="v4btn">Merayı aç</button>';
    card.querySelector('button').onclick=()=>{d.close();document.querySelector('[data-hpnav="PUSULA"]').click();selectSpotById(s.id);by('meraMap')?.scrollIntoView({block:'center'})};
    out.append(card)
   }

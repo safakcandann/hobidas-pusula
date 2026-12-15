@@ -1,7 +1,8 @@
 {
-  "version": "9.9.4",
+  "version": "9.9.5",
   "date": "2026-12-15",
   "changes": [
+    "Kıyı ve tür puanları, veri güveni, görüş ve 6 saatlik basınç eğilimi",
     "800 kayıt · 698 baraj keşif referansı ve 102 mevcut nokta",
     "Harita katmanları, otomatik hava takibi ve süper yönetici paneli",
     "Mera karşılaştırma, basınç rehberi, etkinlik sohbetleri ve medya paylaşımı",
