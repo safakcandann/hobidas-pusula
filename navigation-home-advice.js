@@ -22,14 +22,14 @@ let homeWater='sea';try{if(localStorage.getItem('hp_home_water')==='fresh')homeW
 function homeNearest(){if(state.locationSource==="demo")return null;return getSpotsSortedByDistance().find(s=>!!s.fresh===(homeWater==='fresh'))||null}
 window.hpHomeNearest=homeNearest;
 function homeTarget(n){return freshwaterKeys.includes(target)===!!n.fresh?target:n.fresh?'sazan':'istavrit'}
-function openHomeAdvice(){const n=homeNearest();if(!n)return;adviceSpecies=homeTarget(n);if(spot().id!==n.id)selectSpotById(n.id);open('ADVICE')}
+function openHomeAdvice(){const n=homeNearest();if(!n)return open('NEAREST');adviceSpecies=homeTarget(n);if(spot().id!==n.id)selectSpotById(n.id);open('ADVICE')}
 
 function paint(){document.querySelectorAll('[data-hpnav]').forEach(b=>{const active=b.dataset.hpnav===current;b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.body.dataset.hp54page=current;window.HPAcademy?.decorate();}
 function hideExtra(){home.hidden=true;more.hidden=true;advice.hidden=true;academy.hidden=true}
 function hideOld(){el('pusulaView').classList.add('hidden');el('journalView').classList.add('hidden');el('journalView').classList.remove('flex');el('v4module').classList.add('v4hidden');el('quickSaveToJournalBtn').classList.add('hidden')}
 const originalSwitch=switchMainView;switchMainView=function(p){hideExtra();current=p;originalSwitch(p);paint();window.hp61Navigate?.()};
 const originalPage=showPage;showPage=function(p){hideExtra();current=p;if(p!=='COMMUNITY')pendingPost=false;originalPage(p);paint();window.hp61Navigate?.()};
-function open(p){if(p==='GAME'){location.assign('./bogaz-olta.html');return}closeMenu();if(p==='FISH_AI'){window.hpFishAI?.open();return}if(p==='HOME_ADVICE'){openHomeAdvice();return}if(p==='NEAREST'){const n=homeNearest();if(!n)return open('PUSULA');if(n){selectSpotById(n.id);open('PUSULA')}return}if(p==='POST'){pendingPost=true;open('COMMUNITY');focusPost();return}if(p==='EVENT'){open('COMMUNITY');window.hp62Club?.('event');document.querySelector('[data-hp5="event"]')?.click();el('hp5')?.scrollIntoView({behavior:'smooth',block:'start'});return}if(p==='LOG'){quickLogCurrentSpot();return}if(p==='HOME'||p==='ADVICE'||p==='ACADEMY'){pendingPost=false;hideExtra();hideOld();current=p;page=p;(p==='HOME'?home:p==='ADVICE'?advice:academy).hidden=false;refreshHome();if(p==='HOME'){refreshFeed();window.HPAcademy.home()}else if(p==='ADVICE')renderAdvice();else window.HPAcademy.library();paint();window.hp61Navigate?.()}else{document.querySelector(`[data-v4="${p}"]`)?.click();paint()}}
+function open(p){if(p==='GAME'){location.assign('./bogaz-olta.html');return}closeMenu();if(p==='FISH_AI'){window.hpFishAI?.open();return}if(p==='HOME_ADVICE'){openHomeAdvice();return}if(p==='NEAREST'){const n=homeNearest();if(!n){open('PUSULA');window.hpPanel10?.('map');const fold=el('btnPickUserLoc')?.closest('details');if(fold)fold.open=true;if(state.mapMode!=='PICK_USER')toggleMapInteractionMode('PICK_USER');requestAnimationFrame(()=>el('meraMap')?.scrollIntoView({block:'center'}));return}if(n){selectSpotById(n.id);open('PUSULA')}return}if(p==='POST'){pendingPost=true;open('COMMUNITY');focusPost();return}if(p==='EVENT'){open('COMMUNITY');window.hp62Club?.('event');document.querySelector('[data-hp5="event"]')?.click();el('hp5')?.scrollIntoView({behavior:'smooth',block:'start'});return}if(p==='LOG'){quickLogCurrentSpot();return}if(p==='HOME'||p==='ADVICE'||p==='ACADEMY'){pendingPost=false;hideExtra();hideOld();current=p;page=p;(p==='HOME'?home:p==='ADVICE'?advice:academy).hidden=false;refreshHome();if(p==='HOME'){refreshFeed();window.HPAcademy.home()}else if(p==='ADVICE')renderAdvice();else window.HPAcademy.library();paint();window.hp61Navigate?.()}else{document.querySelector(`[data-v4="${p}"]`)?.click();paint()}}
 window.hpOpen17=open;
 function focusPost(){if(!pendingPost||current!=='COMMUNITY')return;const form=el('hpPost');if(form){pendingPost=false;const area=form.elements.area;if(!area.value)area.value=spot().name;if(window.hp62OpenCompose)window.hp62OpenCompose();else{form.scrollIntoView({behavior:'smooth',block:'start'});form.elements.body.focus({preventScroll:true})}}else if(el('hpLogin')){el('hpLogin').scrollIntoView({behavior:'smooth',block:'center'});el('hpLogin').elements.email.focus({preventScroll:true})}}
 window.addEventListener('hp54composerready',focusPost);
@@ -58,66 +58,81 @@ if(ticket!==feedSeq)return;
 if(!ids.length){r.innerHTML='<p>Arkadaşlarının son paylaşımları burada görünecek.</p><button class="hp54-link" data-go="COMMUNITY">Hobidaş bul ›</button>';return}
 const [m,p]=await Promise.all([db.from('hp_public_profiles').select('id:owner,name').in('owner',ids),db.from('hp_public_posts').select('id,author:owner,area,body,created_at').in('owner',ids).order('created_at',{ascending:false}).limit(3)]);if(ticket!==feedSeq)return;if(m.error||p.error)throw Error('Akış alınamadı');r.innerHTML=p.data.length?p.data.map(a=>`<article class="hp54-post"><div>${window.hpAvatarMarkup?.(a.author,m.data.find(x=>x.id===a.author)?.name)||E(m.data.find(x=>x.id===a.author)?.name||'Üye')}</div><small>${E(a.area)} · ${E(hp61Date(a.created_at))}</small><p>${E(a.body.slice(0,240))}${a.body.length>240?'…':''}</p><button class="hp54-link" data-go="COMMUNITY">Paylaşımı gör ›</button></article>`).join(''):'<p class="hp54-muted">Henüz paylaşım yok.</p>'}catch{if(ticket===feedSeq)r.textContent='Arkadaş akışı alınamadı. Topluluk bölümünden yeniden deneyebilirsin.'}}
 window.addEventListener('hp54feed',()=>refreshFeed(true));const timer=setInterval(()=>{if(!document.hidden&&current==='HOME')refreshFeed()},60000);window.addEventListener('load',()=>{const db=window.hpPushClient;if(db)db.auth.onAuthStateChange(()=>{++feedSeq;el('hp54feed').textContent='Arkadaş akışı yükleniyor…';setTimeout(()=>refreshFeed(true),0)})},{once:true});
-let gpsSeq=0,watchdog=0,attemptManual=false,fixInfo='';
+let gpsSeq=0,watchdog=0,watchId=null,fixInfo='',attemptManual=false;
+function stopGps(){
+ clearTimeout(watchdog);
+ if(watchId!==null){navigator.geolocation?.clearWatch?.(watchId);watchId=null}
+ busy=false
+}
 function gpsLabel(msg){
- gpsStatus=msg;refreshHome();
+ gpsStatus=msg;
+ refreshHome();
  const line=el('userLocText');if(line&&line.textContent!==msg)line.textContent=msg;
  el('hp53gps').textContent=msg;
- el('hp53gpsbtn').setAttribute('aria-busy',String(busy));
- el('gpsBtn').setAttribute('aria-busy',String(busy))
+ for(const id of ['hp53gpsbtn','gpsBtn'])el(id).setAttribute('aria-busy',String(busy))
 }
 el('hp53gps').setAttribute('role','status');
 window.addEventListener('hp-position',()=>{
- if(state.locationSource==='manual'){gpsSeq++;clearTimeout(watchdog);busy=false;fixInfo='';gpsLabel('Seçilen konum · '+state.userLabel)}
+ if(state.locationSource==='manual'){gpsSeq++;stopGps();fixInfo='';gpsLabel('Seçilen konum · '+state.userLabel)}
  else refreshHome()
 });
 function gps(manual=false){
  if(!manual&&(document.hidden||state.locationSource==='manual'||Date.now()-lastGPS<(state.locationSource==='gps'?60000:4000)))return;
- if(busy&&(!manual||attemptManual))return;
- clearTimeout(watchdog);
- const token=++gpsSeq;busy=true;attemptManual=manual;lastGPS=Date.now();
- const initial=state.selectedSpot?.id;
- let round=0,approx;
+ if(busy&&(!manual||attemptManual&&Date.now()-lastGPS<2000))return;
+ const token=++gpsSeq;stopGps();busy=true;attemptManual=manual;lastGPS=Date.now();
+ let initial=state.selectedSpot?.id,seen=false,precision=Infinity,phase=0;
  const current=()=>token===gpsSeq&&busy;
- function finish(pos){
- if(!current())return;
- clearTimeout(watchdog);busy=false;lastGPS=Date.now();
- const {latitude,longitude,accuracy}=pos.coords;
- fixInfo=(accuracy>500?'Yaklaşık konum':'GPS')+' · ±'+Math.ceil(accuracy)+' m · '+new Date(pos.timestamp||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
- gpsStatus=fixInfo;
- updateUserCoordinates(latitude,longitude,'GPS Canlı Konumunuz',initial===state.selectedSpot?.id);
- gpsLabel(fixInfo);el('hp9origin').textContent=fixInfo+' · kuş uçuşu mesafeler';
- window.dispatchEvent(new Event('hp-home-water-change'))
- }
  function fail(code){
  if(!current())return;
- clearTimeout(watchdog);
- if(code!==1&&round===1){request();return}
- if(code!==1&&approx&&Date.now()-approx.timestamp<60000)return finish(approx);
- busy=false;
- const reason=code===1?'Konum izni kapalı. Telefon ve site izinlerini kontrol et.':code===3?'Konum zamanında alınamadı. Açık alanda tekrar dene.':code===0?'Konum hizmeti kullanılamıyor.':'Telefon konum veremedi. Konum servislerini kontrol edip tekrar dene.';
- gpsLabel(reason+(state.locationSource==='gps'?' Son kayıt · '+fixInfo:state.locationSource==='manual'?' Seçilen · '+state.userLabel:' Haritadan konum seçebilirsin.'));
+ stopGps();
+ const reason=code===1?'Konuma erişilemedi. Site ve telefon izinlerini kontrol et.':code===3?'Konum isteği zaman aşımına uğradı.':'Cihaz konum bilgisi vermedi.';
+ gpsLabel(reason+(state.locationSource==='gps'?' Son konum · '+fixInfo:state.locationSource==='manual'?' Seçilen · '+state.userLabel:' Konum seç düğmesiyle haritayı kullan.'));
  if(manual&&typeof showToast==='function')showToast(reason,'fa-location-dot')
  }
- function request(){
- const pass=++round,timeout=pass===1?13000:12000;
- gpsLabel(pass===1?'Güncel konum aranıyor…':'Konum tekrar aranıyor…');
- watchdog=setTimeout(()=>{if(pass===round)fail(3)},timeout+2000);
- try{navigator.geolocation.getCurrentPosition(pos=>{
- if(!current()||pass!==round)return;
- const c=pos.coords;
- if(!c||![c.latitude,c.longitude,c.accuracy].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||Date.now()-pos.timestamp>60000)return fail(2);
- if(!approx||approx.coords.accuracy>c.accuracy)approx=pos;
- if(pass===1&&c.accuracy>500)return fail(2);
- finish(approx)
- },err=>{if(pass===round)fail(err.code)},{enableHighAccuracy:pass===1,timeout,maximumAge:0})}catch{fail(2)}
+ function accept(pos,final){
+ if(!current())return false;
+ const c=pos?.coords,age=Date.now()-pos?.timestamp;
+ if(!c||![c.latitude,c.longitude].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||age>100000)return false;
+ const acc=Number.isFinite(c.accuracy)?Math.ceil(c.accuracy):Infinity;
+ if(seen&&acc>=precision&&age>15000)return false;
+ if(seen&&acc>precision*2)return false;
+ seen=true;precision=acc;
+ const accurate=acc<=100&&age<=15000;
+ if(final||accurate)stopGps();
+ fixInfo=(age>15000?'Son konum':acc>500?'Yaklaşık konum':'GPS')+' · '+c.latitude.toFixed(4)+', '+c.longitude.toFixed(4)+(Number.isFinite(acc)?' · ±'+acc+' m':'')+' · '+new Date(pos.timestamp||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ gpsStatus=fixInfo;
+ const pick=initial===state.selectedSpot?.id&&state.mapMode!=='PICK_USER';
+ try{updateUserCoordinates(c.latitude,c.longitude,'GPS Canlı Konumunuz',pick);if(pick)initial=state.selectedSpot?.id}
+ finally{gpsLabel(fixInfo);el('hp9origin').textContent=fixInfo+' · kuş uçuşu mesafeler';window.dispatchEvent(new Event('hp-home-water-change'))}
+ return true
+ }
+ function refine(){
+ if(!current()||phase)return;
+ phase=1;clearTimeout(watchdog);
+ if(!seen)gpsLabel('Hassas konum aranıyor…');
+ const end=code=>{if(!current())return;if(seen){stopGps();gpsLabel(fixInfo)}else fail(code)};
+ watchdog=setTimeout(()=>end(3),16000);
+ const options={enableHighAccuracy:true,maximumAge:0,timeout:15000};
+ try{
+ const geo=navigator.geolocation;
+ if(geo.watchPosition){
+ watchId=geo.watchPosition(pos=>{if(!current())return;const a=pos.coords?.accuracy;if(!seen||a<precision||a<=100)accept(pos,a<=100)},e=>{if(e.code===1)end(1)},options)
+ }else geo.getCurrentPosition(p=>{if(!accept(p,true))end(2)},e=>end(e.code),options)
+ }catch{end(2)}
  }
  if(!navigator.geolocation)return fail(0);
- request()
+ gpsLabel('Konum aranıyor…');
+ watchdog=setTimeout(refine,6500);
+ try{navigator.geolocation.getCurrentPosition(p=>{
+ if(!current()||phase)return;
+ accept(p,false);refine()
+ },e=>{if(!phase&&current())e.code===1?fail(1):refine()},{enableHighAccuracy:false,timeout:6000,maximumAge:manual?0:90000})}catch{refine()}
 }
+window.addEventListener('pagehide',()=>{gpsSeq++;stopGps();lastGPS=0});
 window.detectUserLocation=()=>gps(true);
 el('hp53gpsbtn').onclick=()=>gps(true);el('gpsBtn').onclick=()=>gps(true);
 const motion=el('hp53motion');try{motion.checked=localStorage.getItem('hp53_still')==='1'}catch{};document.documentElement.classList.toggle('hp53-still',motion.checked);motion.onchange=()=>{document.documentElement.classList.toggle('hp53-still',motion.checked);try{localStorage.setItem('hp53_still',motion.checked?'1':'0')}catch{}};
 const obs=new MutationObserver(()=>{if(current==='HOME'||current==='ADVICE')refreshHome()});for(const id of ['overallScoreValue','wxTemp','wxWindSpeed','wxPressure','userLocText','lastUpdatedLabel']){const e=el(id);if(e)obs.observe(e,{childList:true,subtree:true,characterData:true})}
+document.addEventListener('DOMContentLoaded',()=>gps(),{once:true});
 function start(){if(!new URLSearchParams(location.search).has('hpnotify'))open('HOME');else close();gps();refreshFeed()};if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)gps()});window.addEventListener('pageshow',e=>{if(e.persisted)gps()});
 })();
