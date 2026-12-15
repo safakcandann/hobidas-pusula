@@ -105,10 +105,27 @@ function explain14(s){
  const title=c?.hazard?'Riskli koşullar · avı ertele':num(fit?.n)?fit.n+'/100 · '+fit.trust+' güven':'Puan için veri yetersiz';
  root.innerHTML='<details><summary>Şu an '+E(name)+' için koşullar nasıl?</summary><p>'+E(c?.hazard?(c.why?.[0]||'Model risk uyarısı veriyor.'):(fit?.n==null&&why[0]?why[0]+'. ':'')+a.join(' ')||(fit?.n==null?why[0]||'Bu saat için tahmin bulunamadı.':'Puan ağırlıklı olarak hava ve kıyı koşullarına dayanıyor.'))+'</p><small>Puan, koşulların uygunluğunu anlatır. Balık sayısı veya yakalama yüzdesi göstermez.</small><p>'+E(pressure)+'</p><p>Tek bir basınç değeriyle karar verme. Rüzgâr ve su hareketini birlikte değerlendir.</p>'+(gap?'<p>'+E(gap)+'</p>':'')+'</details>'+(c?.hazard?'':'<details><summary>İlk atışı nereye yapayım?</summary><p>Sarı nokta örnek hedef. Kıyıdaki yapıyı gözünle doğrula.</p>'+(k<0?'<p>Zemin bilgisi yetersiz. Gördüğün kıyıyı seç.</p>'+[0,1].map(j=>'<details><summary>'+cases14[j][0]+'</summary>'+scene14(j)+'</details>').join(''):'<b>'+cases14[k][0]+'</b>'+scene14(k))+'</details>')
 }
+function sea16(b,s){
+ const i=currentIndex(b),t=b.w?.hourly?.time?.[i];if(!t)return '';
+ const time=n=>new Date(Date.parse(t+'Z')+n*3600000).toISOString().slice(0,16);
+ const get=(h,k,n)=>h?.[k]?.[h.time.indexOf(time(n))];
+ const a=Array.from({length:7},(_,j)=>get(b.w.full999||b.w.hourly,'surface_pressure',j-3));
+ const v=a.filter(num),lo=Math.min(...v),hi=Math.max(...v),X=j=>24+48*j,Y=p=>56-52*(p-(hi+lo)/2)/Math.max(2,hi-lo);
+ const diff=(p,q)=>num(p)&&num(q)?(p>q?'+':'')+nfmt(p-q):'—';
+ const chart=v.length?'<svg viewBox="0 0 336 112" role="img" aria-label="Saatlik basınç, hPa '+a.map((p,j)=>time(j-3).slice(11)+' '+nfmt(p)).join(', ')+'"><rect x="146" width="44" height="112" rx="10" fill="#dcebdd"/>'+a.map((p,j)=>{
+ const q=a[j-1],x=X(j),y=num(p)?Y(p):56;
+ return (num(p)&&num(q)?'<path d="M'+X(j-1)+' '+Y(q)+'L'+x+' '+y+'" stroke-width="2.6" '+(j>3?'stroke="#976521" stroke-dasharray="5 3"':'stroke="#165742"')+'/>':'')+(num(p)?'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#165742"/>':'')+'<text x="'+x+'" y="'+(y-10)+'">'+nfmt(p)+'</text><text x="'+x+'" y="103">'+(j===3?'Şimdi':time(j-3).slice(11))+'</text>'}).join('')+'</svg><div>Son 3 sa. '+diff(a[3],a[0])+' · Gelecek 3 sa. '+diff(a[6],a[3])+' hPa</div><small>Open-Meteo modeli · Kesikli çizgi tahmin</small>':'Basınç verisi yok';
+ const phase=((Date.parse(t+'+03:00')-Date.UTC(2000,0,6,18,14))/86400000/29.530588853)%1;
+ const dir=bearing(s),x=hourData(b,i),d=num(dir)&&num(x?.dir)?Math.abs((x.dir-dir+540)%360-180):null;
+ const sea=n=>get(b.m?.hourly,'sea_surface_temperature',n);
+ const bars=Array.from({length:12},(_,j)=>{const z=hourData(b,i+j),c=z&&HPForecast.conditions(z,s),r=num(c?.n)&&!c.hazard?HP995.fit(s,target,z,c.n).n:null;
+ return '<span>'+nfmt(r)+'<i style="height:'+(r||0)+'px"></i>'+time(j).slice(11,13)+'</span>'}).join('');
+ return '<div class="kit16" id="sea16"><h3>Basınç · hPa</h3>'+chart+'<h4>'+E(HP6_FISH.find(f=>f[0]===target)?.[1]||target)+' · 12 saatlik uygunluk</h4><div class="bars16">'+bars+'</div><small>Alt sıra saat (TSİ) · Çizgi eksik veri veya riskli koşul gösterir.</small><p>Rüzgâr · '+(d===null?'Saha notunda kıyı yönünü belirt.':d<45?'Karşıdan':d>135?'Arkadan':'Yandan')+'</p>'+(!s.fresh?'<p>Deniz yüzeyi · '+nfmt(sea(0))+' °C · 24 saatte '+diff(sea(0),sea(-24))+' °C</p>':'')+['Yeni ay','Büyüyen hilal','İlk dördün','Büyüyen şişkin ay','Dolunay','Küçülen şişkin ay','Son dördün','Küçülen hilal'][Math.round(phase*8)%8]+' · yaklaşık %'+Math.round(50*(1-Math.cos(phase*2*Math.PI)))+' aydınlık</div>'
+}
 function attach(){
  const box=by('hp69conditions'),s=spot();if(!box||!s)return;
  let root=by('tools999');if(!root){root=document.createElement('div');root.id='tools999';root.className='v4card tools999';box.before(root)}
- const sig=[s.id,data?.at,data?.spotKey,target,read('shore_'+s.id,{})?.updated].join();if(root.dataset.sig===sig)return;root.dataset.sig=sig;explain14(s);
+ const sig=[s.id,data?.at,data?.spotKey,target,read('shore_'+s.id,{})?.updated].join();if(root.dataset.sig===sig)return;root.dataset.sig=sig;explain14(s);by('sea16')?.remove();if(model(s))by('why14')?.insertAdjacentHTML('beforebegin',sea16(data,s));
  root.innerHTML='<details><summary>Saatlik grafikler ve rüzgâr</summary>'+ (model(s)?charts(s,data):'Model bekleniyor')+'</details><details><summary>Saha bilgileri ve doğrulama</summary><p>'+E(s.desc)+'</p><p id="check999">Konum onayı sorgulanıyor…</p>'+
  (s.gdw?'<a href="https://www.globaldamwatch.org/database" target="_blank" rel="noopener">Global Dam Watch · '+s.gdw+'</a>':s.region==='C999'?'<a target="_blank" rel="noopener" href="'+E(s.source95)+'">Konum kaynağı</a>':'')+
  '<p>Otopark · '+E(read('shore_'+s.id,{})?.parking||'Bilinmiyor')+'<br>Gece ışığı · '+E(read('shore_'+s.id,{})?.light||'Bilinmiyor')+'<br>Ulaşım · '+E(read('shore_'+s.id,{})?.access||'Bilinmiyor')+'</p><button class="v4btn" id="note999">Saha notu ve fotoğraf</button> '+(!s.personal?'<button class="v4btn" id="report999">Hatalı konumu bildir</button>':'')+'</details>'+

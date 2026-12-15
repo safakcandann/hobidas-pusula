@@ -1,11 +1,9 @@
 {
-  "version": "9.9.15",
+  "version": "9.9.16",
   "date": "2026-12-15",
   "changes": [
-    "Kıyı yüzdesi halkası ve sade mera özeti",
-    "Su berraklığına göre yem ve renk seçimi",
-    "25 kıyı için bölge bilgisi ve benzer av karşılaştırması",
-    "Hikâyede fotoğraf düzenleme, yazı, saat, mera ve hava",
-    "Tam ekran fotoğraflar ve sohbetten veya gönderiden mera paylaşımı"
+    "Bugünün av planı ve yakın meralar",
+    "Meralar için 7 saatlik basınç grafiği ve saatlik uygunluk",
+    "Çanta hazırlığı, sohbet ve video paylaşımı"
   ]
 }

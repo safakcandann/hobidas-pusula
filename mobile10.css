@@ -209,3 +209,26 @@ body #fit995 .water15 button{border:1px solid #bdcbbd!important;box-shadow:none!
 body #fit995 .water15 button:not([aria-pressed=true]){color:#1b4233!important;background:#faf9ef!important}
 body #fit995 .water15 button:focus:not(:focus-visible){outline:none}
 body #fit995 .head15 .ring15{background:conic-gradient(var(--ink) var(--arc),#e1e7de 0)!important;border-radius:50%!important}
+
+.kit16{grid-column:1/-1;min-width:0;padding:14px;margin:10px 0;background:#fffdf6;border:1px solid #cfd9cb;border-radius:16px;overflow-wrap:anywhere;color:#153f30;font:14px/1.5 system-ui}
+.kit16 summary,.kit16 button,.kit16 label{display:block;padding:11px 5px;cursor:pointer}
+.kit16 summary{font-weight:680;border-bottom:1px solid #becbbd}
+.kit16 summary:after{content:' ＋';float:right}
+.kit16 details[open]>summary:after{content:' −'}
+.kit16 button,.actions16 button{background:#e5ede1!important;color:#153f30!important;border:1px solid #c6d4c3;border-radius:12px;padding:10px;min-height:42px;width:100%;margin:5px 0}
+.kit16 img,.kit16 input{max-width:100%}
+.kit16 p{margin:7px 0}.kit16 h3,.kit16 h4{font:700 19px Georgia;margin:10px 0}
+.kit16 small{font-size:12px}
+body #pusulaView:not([data-panel=forecast]) #sea16{display:none!important}
+#sea16 svg{width:100%;max-width:520px;display:block;margin:auto;background:#faf9ef;border-radius:10px}
+#sea16 text{fill:#153f30!important;font:600 10.5px system-ui;text-anchor:middle}
+.bars16{display:flex;align-items:end;gap:2px;margin:10px 0}
+.bars16 span{flex:1;text-align:center;min-width:0;font:600 11px system-ui}
+.bars16 i{display:block;background:#51866b;margin:4px 0;border-radius:4px 4px 0 0}
+.actions16{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fast16{display:flex;gap:6px;flex-wrap:wrap}.fast16 button{padding:4px 9px}
+.opts14{flex-wrap:wrap}.typing16{font-size:12px}
+body .fish-marker.active-spot{outline:3px solid #d6a54e;outline-offset:2px}
+.waiting16{background:linear-gradient(100deg,#bccab52b,#b2c5ad69,#bccab52b);background-size:200% 100%;padding:10px;border-radius:12px}
+.night999 body .kit16{background:#183c35;color:#fffdf6}
+@media(prefers-reduced-motion:no-preference){.kit16 details[open]>:not(summary),#sea16{animation:in16 .2s ease-out}.waiting16{animation:wait16 1.3s infinite}@keyframes in16{from{opacity:.35;transform:translateY(4px)}}@keyframes wait16{to{background-position:200% 0}}}

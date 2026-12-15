@@ -62,6 +62,11 @@ function lure15(s,f,x,k){
 function paint15(node,s,f,x){
  const k=clarity15(s);
  node.innerHTML='<div class="water15" role="group" aria-label="Su nasıl?">'+[['','Bilmiyorum'],['clear','Berrak'],['light','Hafif bulanık'],['mud','Bulanık']].map(([id,t])=>'<button type="button" aria-pressed="'+(id===k)+'" data-water="'+id+'">'+t+'</button>').join('')+'</div>'+lure15(s,f,x,k);
+ const low=['sudak','eskina','iskorpit','mirmir','cupra','mezgit','ispari','karagoz','sazan','minekop','tekir','barbun','dil','kadife','capak','yayin'].includes(f[0]);
+ const high=['levrek','turna','zargana','kefal','cinekop','palamut'].includes(f[0]);
+ const opts=x?.time?HPForecast.pairs(gear,f[0],x,s):[],alt=opts.find(o=>o.l.name!==opts[0]?.l.name);
+ node.insertAdjacentHTML('beforeend','<details class="more15"><summary>Atış ve alternatif yem</summary><p>'+(low?'Dibe yakın':high?'Yüzey ile orta su arasında':'Orta suda')+' başla. Vuruş yoksa katman değiştir.</p><p>Alternatif · '+E(alt?.l.name||({istavrit:'İnce mikro jig',levrek:'Kürek kuyruklu silikon',turna:'Döner kaşık',sazan:'Mısır taklidi'}[f[0]]||'Aynı yemin küçük boyu'))+' · '+(k==='mud'?'turuncu':k==='clear'?'doğal ton':'sedef')+'</p><label>Ölçtüğün üç atış (m)<input placeholder="18 21 24" maxlength="28" style="width:100%"></label><output>Mesafeleri boşlukla ayır.</output></details>');
+ if(read('detail16',false))node.lastElementChild.open=true;node.lastElementChild.querySelector('input').oninput=e=>{const a=e.target.value.trim().split(/\s+/).map(v=>Number(v.replace(',','.'))).sort((a,b)=>a-b);e.target.parentNode.nextElementSibling.textContent=a.length===3&&a.every(v=>v>0&&v<=400)?'Tipik atış '+a[1]+' m · '+a[0]+'–'+a[2]+' m':'Üç mesafe gir.'};
  node.onclick=e=>{const b=e.target.closest('[data-water]');if(!b)return;water15.set(s.id,{at:Date.now(),key:b.dataset.water});paint15(node,s,f,x);node.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
 }
 function update995(){
@@ -109,6 +114,9 @@ function update995(){
  '<small>Benzer avlarda rüzgâr ve basınç değişimi, denizde dalga ve su sıcaklığı, tatlı suda hava sıcaklığı karşılaştırılır. En az 3 kayıt gerekir.</small></details>'+
  '<small class="note15">Yüzde kıyı koşullarını gösterir, yakalama ihtimalini göstermez.</small>';
  const chosenFish=fish.find(f=>f[0]===chosen);if(chosenFish)paint15(box.querySelector('.pickerWater15'),s,chosenFish,x);
+ const buttons=document.createElement('div');buttons.className='actions16';buttons.innerHTML='<button type="button">İki mera karşılaştır</button><button type="button">Av bildirimi</button>';box.append(buttons);
+ buttons.firstChild.onclick=()=>{document.querySelector('.launch99')?.click();const d=$('plan99');if(!d?.open)return;d.querySelector('details').open=true;$('fish99').value=chosen;const list=d.querySelectorAll('.row99 select');if(list[2])list[2].value='';list[1]?.focus()};
+ buttons.lastChild.onclick=()=>{window.hpPanel10('map');const p=$('watch994');if(!p)return;for(let a=p;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true;p.scrollIntoView({block:'center'})};
  const select=box.querySelector('select');select.value=chosen;select.onchange=()=>{box.dataset.key=select.value;target=select.value;update995();window.hp999?.attach()};
 }
 window.hpUpdate995=update995;
