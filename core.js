@@ -202,7 +202,7 @@
         const state = {
             userLat: 41.0155,
             userLon: 28.5850,
-            userLabel: 'Örnek konum · Büyükçekmece', locationSource:'demo',
+            userLabel: 'Konum bekleniyor', locationSource:'demo',
             selectedSpot: null,
             timeMode: 'LIVE',
             discipline: 'LRF',
@@ -455,6 +455,7 @@
                 iconAnchor: [8, 8]
             });
             userMarker = L.marker([state.userLat, state.userLon], { icon: userIcon }).addTo(mapInstance);
+            if(state.locationSource==='demo')mapInstance.removeLayer(userMarker);
             userMarker.bindPopup('<strong>'+escapeHtml(state.userLabel)+'</strong><br><span class="text-xs">Mesafeler buradan ölçülür</span>');
 
             // Mera işaretçileri
@@ -623,13 +624,13 @@
                     <text x="612" y="135" text-anchor="middle" fill="rgba(103,232,249,0.32)" font-size="11" font-weight="800" letter-spacing="2">KOORDİNAT GÖRÜNÜMÜ</text>
 
                     <!-- Kullanıcı - Mera Mesafe Çizgisi -->
-                    <line x1="${ux.toFixed(1)}" y1="${uy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="7 6"/>
+                    <line style="${state.locationSource==='demo'?'display:none':''}" x1="${ux.toFixed(1)}" y1="${uy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="7 6"/>
                     <rect x="${((ux + sx) / 2 - 34).toFixed(1)}" y="${((uy + sy) / 2 - 11).toFixed(1)}" width="68" height="20" rx="6" fill="#041d30" stroke="#22d3ee" stroke-width="1"/>
-                    <text x="${((ux + sx) / 2).toFixed(1)}" y="${((uy + sy) / 2 + 3).toFixed(1)}" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">${distKm} km</text>
+                    <text style="${state.locationSource==='demo'?'display:none':''}" x="${((ux + sx) / 2).toFixed(1)}" y="${((uy + sy) / 2 + 3).toFixed(1)}" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">${distKm} km</text>
 
                     <!-- Kullanıcı Konumu -->
-                    <circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="15" fill="rgba(56,189,248,0.22)"/>
-                    <circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+                    <circle style="${state.locationSource==='demo'?'display:none':''}" cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="15" fill="rgba(56,189,248,0.22)"/>
+                    <circle style="${state.locationSource==='demo'?'display:none':''}" cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
 
                     ${spotsSvg}
                     ${customSvg}
@@ -751,7 +752,7 @@
             document.getElementById('userLocText').textContent = `Konum: ${label}`;
 
             if (userMarker && mapInstance) {
-                userMarker.setLatLng([lat, lon]);
+                userMarker.setLatLng([lat, lon]).addTo(mapInstance);
                 userMarker.setPopupContent('<strong>'+escapeHtml(label)+'</strong><br>Mesafeler buradan ölçülür');
             }
 
@@ -826,7 +827,7 @@
                             <div class="text-[11px] text-cyan-200/70 mt-0.5 truncate">${spot.gdw?'KEŞİF · Av izni belirsiz':spot.discovery?'KEŞİF · ':''}${spot.gdw?'':escapeHtml(spot.bottom || '')}</div>
                         </div>
                         <div class="text-right shrink-0">
-                            <div class="text-xs font-extrabold text-amber-300">${spot.distanceKm.toFixed(1)} km</div>
+                            <div class="text-xs font-extrabold text-amber-300">${state.locationSource==='demo'?'—':spot.distanceKm.toFixed(1)+' km'}</div>
                             <div class="text-[10px] text-cyan-200/60">${spot.regionLabel.split(' ')[0]}</div>
                         </div>
                     </button>
@@ -854,7 +855,7 @@
             if (!state.selectedSpot) return;
 
             const distKm = haversineKm(state.userLat, state.userLon, state.selectedSpot.lat, state.selectedSpot.lon);
-            document.getElementById('selectedDistanceTag').innerHTML = `<i class="fa-solid fa-route mr-1"></i>${distKm.toFixed(1)} km kuş uçuşu`;
+            document.getElementById('selectedDistanceTag').innerHTML = state.locationSource==='demo'?'Konum bekleniyor':`<i class="fa-solid fa-route mr-1"></i>${distKm.toFixed(1)} km kuş uçuşu`;
 
             if (!mapInstance || typeof L === 'undefined') {
                 renderSvgFallbackMap();
@@ -871,6 +872,7 @@
                 mapInstance.removeLayer(distanceLine);
             }
 
+            if(state.locationSource==='demo'){mapInstance.setView([state.selectedSpot.lat,state.selectedSpot.lon],12);return}
             distanceLine = L.polyline(
                 [[state.userLat, state.userLon], [state.selectedSpot.lat, state.selectedSpot.lon]],
                 { color: '#22d3ee', weight: 2.5, dashArray: '6, 6', opacity: 0.9 }
@@ -996,7 +998,7 @@
             if (!s) return;
             const distKm = haversineKm(state.userLat, state.userLon, s.lat, s.lon);
             document.getElementById('selectedRegionTag').textContent = s.regionLabel;
-            document.getElementById('selectedDistanceTag').innerHTML = `<i class="fa-solid fa-route mr-1"></i>${distKm.toFixed(1)} km`;
+            document.getElementById('selectedDistanceTag').innerHTML = state.locationSource==='demo'?'Konum bekleniyor':`<i class="fa-solid fa-route mr-1"></i>${distKm.toFixed(1)} km`;
             document.getElementById('selectedSpotTitle').textContent = s.name;
             document.getElementById('shoreHeadingName').textContent = s.name;
             document.getElementById('shoreHeadingArea').textContent = s.regionLabel || '';

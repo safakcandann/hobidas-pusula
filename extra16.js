@@ -10,7 +10,7 @@ function plan(p,b,s,key){
  if(pair)make(p,'small','Kayıtlı makine · '+(reels[0]?.name||'yok')+' · Makine uyumunu ayrıca kontrol et.');
  if(alt)make(p,'p','Yedek · '+alt.r.name+' / '+alt.l.name);
 }
-async function rank(p){
+async function rank(p){if(state.locationSource==='demo'){p.textContent='Yakındaki meralar için konumunu yenile veya haritadan seç.';return}
  p.textContent='';p.classList.add('waiting16');make(p,'p','Saatlik koşullar alınıyor…');
  const near=window.hpHomeNearest(),key=target,all=getSpotsSortedByDistance(),fav=read('v5_favorites',[]);
  const close=all.filter(s=>!!s.fresh===!!near?.fresh).slice(0,5),stars=all.filter(s=>fav.includes(s.name)).slice(0,3);
