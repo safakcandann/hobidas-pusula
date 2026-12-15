@@ -1,0 +1,17 @@
+.tools999{min-width:0;line-height:1.5;overflow-wrap:anywhere}
+.tools999 summary{padding:12px 0;font-weight:650;cursor:pointer}
+.tools999>details{border-top:1px solid #abbba963}
+.tools999 input,.tools999 button,.pub-dialog button{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:42px}
+.tools999 input:not([type=checkbox]){display:block;padding:10px;width:100%}
+.plot999 svg{display:block;width:100%;max-height:150px;color:#276044}
+.axis999{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.hours999{max-height:190px;overflow:auto}
+#plan99{width:min(96vw,750px);max-height:88dvh;overflow:auto}
+#plan99 select,.row99 *,.pub-card,.v4card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#out99{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:10px}
+#out99>p{grid-column:1/-1}
+#out99 article{min-width:0;overflow-wrap:anywhere}
+#plan99 .v4btn{white-space:normal;min-height:44px}
+html.night999,html.night999 dialog,html.night999 .leaflet-popup-content-wrapper{filter:invert(.91) hue-rotate(166deg)}
+html.night999 body :is(img,video,iframe,canvas,#meraMap),html.night999 dialog :is(img,video){filter:invert(1) hue-rotate(194deg)}
+html.night999 body #meraMap img,html.night999 body #meraMap canvas{filter:none}

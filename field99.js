@@ -21,7 +21,7 @@ function openPlan(){
  const d=by('plan99');if(d.open)return;
  const all=getSpotsSortedByDistance(), sel=spot(), ids=[sel,...all.filter(x=>x.id!==sel.id)].filter((s,i,a)=>s?.id&&a.findIndex(x=>x?.id===s.id)===i);
  const opt=(v,t)=>'<option value="'+E(String(v))+'">'+E(String(t))+'</option>';
- d.innerHTML='<form method="dialog"><button class="v4btn" style="float:right">Kapat</button><h2>Bugün nerede avlanayım?</h2></form><p>En fazla üç merayı aynı saatlerde karşılaştır. Yıldızlar bu cihazda saklanır.</p><div id="picks99"></div><label>Hedef tür<select id="fish99">'+HP6_FISH.map(f=>opt(f[0],f[1])).join('')+'</select></label><label>Zaman<select id="time99">'+[6,12,24,48].map(h=>opt(h,'Önümüzdeki '+h+' saat')).join('')+'</select></label><button id="start99" class="v4btn primary">Koşulları karşılaştır</button><section aria-live="polite" id="out99"></section><details><summary>Türkiye · keşif kaynakları</summary><p>Kıyı referansları, avlanma izni anlamına gelmez. Yeni bir konum için Meralarım bölümünü kullan.</p>'+[...pts,van].map(([c,n,r,lat,lon,url])=>'<p><a rel="noopener noreferrer" target="_blank" href="'+url+'">'+c+' · '+n+'</a> · '+r+(c==='Van'?' · Sodalı göl, yalnızca harita kaynağı':'')+'</p>').join('')+'<small>Mapcarta · © OpenStreetMap katkıcıları</small></details>';
+ d.innerHTML='<form method="dialog"><button class="v4btn" style="float:right">Kapat</button><h2>Bugün nerede avlanayım?</h2></form><p>En fazla üç merayı aynı saatlerde karşılaştır. Yıldızlar bu cihazda saklanır.</p><details open><summary>Elle seçim · üç mera</summary><div id="picks99"></div></details><label>Hedef tür<select id="fish99">'+HP6_FISH.map(f=>opt(f[0],f[1])).join('')+'</select></label><label>Zaman<select id="time99">'+[6,12,24,48].map(h=>opt(h,'Önümüzdeki '+h+' saat')).join('')+'</select></label><button class="v4btn" id="near999">Yakınımdaki en iyi 5 merayı bul</button><button id="start99" class="v4btn primary">Koşulları karşılaştır</button><section aria-live="polite" id="out99"></section><details><summary>Türkiye · keşif kaynakları</summary><p>Kıyı referansları, avlanma izni anlamına gelmez. Yeni bir konum için Meralarım bölümünü kullan.</p>'+[...pts,van].map(([c,n,r,lat,lon,url])=>'<p><a rel="noopener noreferrer" target="_blank" href="'+url+'">'+c+' · '+n+'</a> · '+r+(c==='Van'?' · Sodalı göl, yalnızca harita kaynağı':'')+'</p>').join('')+'<small>Mapcarta · © OpenStreetMap katkıcıları</small></details>';
  const stars=fav(),sorted=[...ids].sort((a,b)=>Number(stars.has(b.id))-Number(stars.has(a.id)));
  let seq=0;
  const invalidate=()=>{seq++;by('out99').replaceChildren();by('start99').disabled=false};
@@ -35,27 +35,41 @@ function openPlan(){
   pick.onchange=()=>{paint();invalidate()};paint();by('picks99').append(row)
  }
  by('fish99').value=target;by('time99').value='24';by('fish99').onchange=by('time99').onchange=invalidate;
- by('start99').onclick=async()=>{
+ by('near999').onclick=()=>runPlan(true);
+ by('start99').onclick=()=>runPlan(false);
+ async function runPlan(auto){
   const run=++seq, key=by('fish99').value,fish=HP6_FISH.find(f=>f[0]===key),hours=+by('time99').value,out=by('out99');
-  const spots=[...new Set([...d.querySelectorAll('.row99 select')].map(x=>x.value).filter(Boolean))].map(id=>ids.find(x=>x.id===id));
-  if(!spots.length||!fish){out.textContent='Mera ve tür seç.';return}
+  const spots=auto?all.filter(s=>!!s.fresh===!!fish[3]&&s.distanceKm<=100&&(!s.gdw||read('shore_'+s.id,{})?.bottom)).slice(0,10):[...new Set([...d.querySelectorAll('.row99 select')].map(x=>x.value).filter(Boolean))].map(id=>ids.find(x=>x.id===id));
+  if(!spots.length||!fish){out.textContent=auto?'100 km içinde kayıtlı uygun mera bulunamadı.':'Mera ve tür seç.';return}
   out.textContent='Koşullar alınıyor…';by('start99').disabled=true;
   const now=Date.now(),end=now+hours*3600000;
-  const result=await Promise.all(spots.map(async s=>{
+  const result=[];
+ for(let i=0;i<spots.length;i+=3){
+ if(run!==seq||!d.open)return;
+ out.textContent='Mera kontrol ediliyor · '+Math.min(i+3,spots.length)+' / '+spots.length;
+ result.push(...await Promise.all(spots.slice(i,i+3).map(async s=>{
     if(!!s.fresh!==!!fish[3])return {s,msg:'Bu tür için su tipi eşleşmiyor.'};
     try{
      const b=await fetchBundle(s), rows=(b?.w?.hourly?.time||[]).map((t,i)=>hourData(b,i)).filter(x=>x&&A.parseTime(x.time)>=now&&A.parseTime(x.time)+3600000<=end);
      const best=A.bestWindow(rows,s,key,HPForecast.conditions);
      if(!best)return {s,msg:rows.length?'Eksik veri veya olumsuz koşullar nedeniyle iki saatlik aralık önerilemedi.':'Model verisi yok.'};
-     return {s,best,pair:HPForecast.pairs(gear,key,best.first,s)[0]}
+     const options=HPForecast.pairs(gear,key,best.first,s);
+     const rank=best.rank+(options.length?4:0)-(s.distanceKm||0)*.12;
+     return {s,best,pair:options[0],alt:options.find(p=>p.l.name!==options[0]?.l.name),rank}
     }catch{return {s,msg:'Koşullar alınamadı.'}}
-  }));
+  })));}
   if(run!==seq||!d.open)return;
   by('start99').disabled=false;out.innerHTML='<p>Koşul puanı av olasılığı değildir. Türün burada bulunduğu doğrulanmış olmayabilir. Seçilen aralık dışındaki saatler farklı olabilir.</p>';
-  for(const {s,best,msg,pair} of result.sort((a,b)=>(b.best?.rank??-999)-(a.best?.rank??-999))){
+  const ranked=result.filter(r=>!auto||r.best?.fit?.n!=null).sort((a,b)=>auto?b.rank-a.rank:(b.best?.rank??-999)-(a.best?.rank??-999)).slice(0,auto?5:3);
+  if(auto)out.insertAdjacentHTML('afterbegin','<p>100 km içinde en yakın '+spots.length+' aday · '+ranked.length+' öneri. Mesafe, uygun saat, tür ve çantadaki takım dikkate alındı. Eksik tür puanları ve riskli saatler elendi.</p>');
+  for(const {s,best,msg,pair,alt} of ranked){
    const card=document.createElement('article');card.className='field99';
    const x=best?.first;
-   card.innerHTML='<strong>'+E(s.name)+'</strong><p>'+E(s.regionLabel)+' · '+fmt(s.distanceKm)+' km · '+E(s.bottom)+'</p>'+(best?'<b>Kıyı '+Math.round(best.value)+'/100 · Tür '+(best.fit?.n!=null?best.fit.n+'/100':'veri yetersiz')+' · '+E(best.start.slice(5).replace('T',' '))+' – '+E(best.end.slice(11))+'</b><p>Başlangıçta rüzgâr '+fmt(x.wind)+' km/sa'+(s.fresh?'':' · Dalga '+fmt(x.wave)+' m')+'</p>'+pressure99(x)+'<p>'+E(best.reasons.join(' '))+'</p><p>'+E(fish[5])+'</p><p>'+(pair?'Çantam · '+E(pair.r.name)+' + '+E(pair.l.name):'Çantada ağırlığı ve türü eşleşen takım bulunamadı.')+'</p>':('<p>'+E(msg)+'</p>'))+'<button class="v4btn">Merayı aç</button>';
+   card.innerHTML='<strong>'+E(s.name)+'</strong><p>'+E(s.regionLabel)+' · '+fmt(s.distanceKm??haversineKm(state.userLat,state.userLon,s.lat,s.lon))+' km · '+E(s.bottom)+'</p>'+(best?'<b>Kıyı '+Math.round(best.value)+'/100 · Tür '+(best.fit?.n!=null?best.fit.n+'/100':'veri yetersiz')+' · '+E(best.start.slice(5).replace('T',' '))+' – '+E(best.end.slice(11))+'</b><p>Başlangıçta rüzgâr '+fmt(x.wind)+' km/sa'+(s.fresh?'':' · Dalga '+fmt(x.wave)+' m')+'</p>'+pressure99(x)+'<p>'+E(best.reasons.join(' '))+'</p><p>'+E(fish[5])+'</p><p>'+(pair?'Çantam · '+E(pair.r.name)+' + '+E(pair.l.name):'Çantada ağırlığı ve türü eşleşen takım bulunamadı.')+'</p>':('<p>'+E(msg)+'</p>'))+'<button class="v4btn">Merayı aç</button>';
+   if(best){
+    const reel=gear.find(g=>g.type==='reel'&&g.qty!==0);
+    const more=document.createElement('p');more.textContent=[fish[1],'Veri güveni · '+(best.fit?.trust||'Yetersiz'),pair&&reel?'Çantadaki makine · '+reel.name:null,alt?'Alternatif · '+alt.l.name:null,window.hp999?.color(s)].filter(Boolean).join(' · ');card.querySelector('button').before(more)
+   }
    card.querySelector('button').onclick=()=>{d.close();document.querySelector('[data-hpnav="PUSULA"]').click();selectSpotById(s.id);by('meraMap')?.scrollIntoView({block:'center'})};
    out.append(card)
   }

@@ -38,7 +38,7 @@ window.renderShoreNotes = function(s) {
     ${note.updated?'<small>Kendi saha gözlemin · '+safe(note.observed||'')+'</small>':''}
     <details><summary>Saha gözlemi kaydet</summary><form>
     <label>Zemin<input name="bottom" maxlength="140" placeholder="Kumsal, taşlık…" value="${safe(note.bottom||'')}"></label>
-    <label>Gece ışığı<input name="light" maxlength="100" placeholder="Örn. İskele çevresi aydınlık" value="${safe(note.light||'')}"></label>
+    <label>Otopark<input name="parking" maxlength="100" value="${safe(note.parking||'')}"></label><label>Gece ışığı<input name="light" maxlength="100" placeholder="Örn. İskele çevresi aydınlık" value="${safe(note.light||'')}"></label>
     <label>Kıyıya erişim<input name="access" maxlength="180" placeholder="Park yeri, yürüyüş süresi…" value="${safe(note.access||'')}"></label>
     <label>Ölçtüğün derinlik (m)<input name="depth995" type="number" step="0.1" min="0.1" max="500" value="${safe(note.depth995||'')}"></label>
     <label>Yeni su sıcaklığı ölçümü (°C) · 3 saat geçerli<input name="temp995" type="number" min="-2" max="45" step="0.1"></label>
@@ -68,7 +68,7 @@ window.renderShoreNotes = function(s) {
             }
             if(values.temp995){values.measured995=Date.now()}else{values.temp995=note.temp995;values.measured995=note.measured995}
             if(write(key,{...values,updated:Date.now()}) && spot().id===s.id){
-                renderShoreNotes(s);section.querySelector('.shore-info').open=true;
+                window.renderShoreNotes(s);window.hp999?.attach();section.querySelector('.shore-info').open=true;
             }
         }catch{alert('Fotoğraf açılamadı. Başka bir görsel seçebilirsin.')}
         finally{button.disabled=false}

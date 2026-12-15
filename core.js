@@ -1084,7 +1084,7 @@
 
         function saveJournalToStorage() {
             try {
-                localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(state.journalEntries));
+                localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(state.journalEntries));window.hpSync999?.();
             } catch (e) {
                 showToast('Tarayıcı hafızası dolu olabilir; eski fotoğraflı kayıtları JSON olarak yedekleyebilirsiniz.', 'fa-triangle-exclamation text-amber-300');
             }

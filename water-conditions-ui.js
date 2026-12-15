@@ -23,7 +23,7 @@ fetchBundle=async function(s){const key=`${s.lat},${s.lon},${!!s.fresh},${river(
  if(w?.hourly?.time&&w.current?.time){
   const today=w.current.time.slice(0,10),offset=w.hourly.time.findIndex(t=>t.startsWith(today));
   if(offset>0){
-   w.history995={time:w.hourly.time.slice(Math.max(0,offset-6),offset),surface_pressure:w.hourly.surface_pressure?.slice(Math.max(0,offset-6),offset)};w.previous99={time:w.hourly.time.slice(offset-3,offset),surface_pressure:w.hourly.surface_pressure?.slice(offset-3,offset)};
+   w.full999={time:w.hourly.time,surface_pressure:w.hourly.surface_pressure};w.history995={time:w.hourly.time.slice(Math.max(0,offset-6),offset),surface_pressure:w.hourly.surface_pressure?.slice(Math.max(0,offset-6),offset)};w.previous99={time:w.hourly.time.slice(offset-3,offset),surface_pressure:w.hourly.surface_pressure?.slice(offset-3,offset)};
    for(const [k,v] of Object.entries(w.hourly))if(Array.isArray(v))w.hourly[k]=v.slice(offset)
   }
   const day=w.daily?.time?.indexOf(today);if(day>0)for(const [k,v] of Object.entries(w.daily))if(Array.isArray(v))w.daily[k]=v.slice(day)

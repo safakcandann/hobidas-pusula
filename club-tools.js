@@ -43,6 +43,8 @@ function drawEvents(b,data,mine){
  const wasChecked=b.querySelector('#joined982')?.checked;
  const joined=new Set();
  const future=upcoming(data);
+ const areas=new Map(getSpotsSortedByDistance().map(s=>[s.name.trim().toLocaleLowerCase('tr'),s.distanceKm]));
+ const km999=r=>areas.get(String(r.payload.area||'').trim().toLocaleLowerCase('tr'));
  const past=data.filter(row=>!future.includes(row)).sort((a,b)=>eventTime(b)-eventTime(a));
  function eventCard(row,closed=false){
    const replies=new Map();
@@ -50,18 +52,18 @@ function drawEvents(b,data,mine){
    const count=[...replies.values()].filter(a=>a==='Katılıyorum').length;
    if(!closed&&replies.get(mine)==='Katılıyorum')joined.add(row.id);
    const choices=['Katılıyorum','Kararsız','Katılmıyorum'].map(a=>`<button class="v4btn" data-event="${E(String(row.id))}" data-answer="${a}" aria-pressed="${replies.get(mine)===a}">${a}</button>`).join('');
-   return block(E(row.payload.area||'Etkinlik'),`<p>${Number.isFinite(eventTime(row))?E(eventDate(row)):'Tarih belirsiz'} · ${name(row.author)}</p><p>${E(row.payload.note||'')}</p><details><summary>${count} kişi katılıyor · Yanıtlar</summary>${[...replies].map(([id,a])=>'<p>'+name(id)+' · '+E(a)+'</p>').join('')||'İlk yanıtı sen ver.'}</details>${closed?'':'<div class="responses98">'+choices+'</div><button class="v4btn" data-calendar="'+E(String(row.id))+'">Takvime ekle</button><button class="v4btn" data-room="'+E(String(row.id))+'">Etkinlik sohbeti</button>'}`);
+   return block(E(row.payload.area||'Etkinlik')+(Number.isFinite(km999(row))?' · '+km999(row).toFixed(1)+' km':''),`<p>${Number.isFinite(eventTime(row))?E(eventDate(row)):'Tarih belirsiz'} · ${name(row.author)}</p><p>${E(row.payload.note||'')}</p><details><summary>${count} kişi katılıyor · Yanıtlar</summary>${[...replies].map(([id,a])=>'<p>'+name(id)+' · '+E(a)+'</p>').join('')||'İlk yanıtı sen ver.'}</details>${closed?'':'<div class="responses98">'+choices+'</div><button class="v4btn" data-calendar="'+E(String(row.id))+'">Takvime ekle</button><button class="v4btn" data-room="'+E(String(row.id))+'">Etkinlik sohbeti</button>'}`);
  }
  const formHTML=form(field('Mera','area','text','maxlength="160"')+field('Buluşma zamanı · Türkiye saati','time','datetime-local')+field('Hedef / açıklama','note','text','maxlength="500"'),'Etkinliği yayınla');
  b.innerHTML='<details id="create98"><summary>＋ Etkinlik oluştur</summary>'+formHTML+'</details><h3>Yaklaşan etkinlikler ('+future.length+')</h3>'+
- (future.length?'<label><input type="checkbox" id="joined982"> Katıldıklarım</label><div id="upcoming982">'+future.map(row=>eventCard(row)).join('')+'</div><p id="empty982" hidden>Katılacağın etkinlik yok. Tümünü görmek için filtreyi kaldır.</p>':'<p>Yaklaşan etkinlik yok. İlk buluşmayı sen planla.</p>')+
+ (future.length?'<label><input type="checkbox" id="nearEvent999"> 50 km içinde · eşleşen meralar</label> <label><input type="checkbox" id="joined982"> Katıldıklarım</label><div id="upcoming982">'+future.map(row=>eventCard(row)).join('')+'</div><p id="empty982" hidden>Katılacağın etkinlik yok. Tümünü görmek için filtreyi kaldır.</p>':'<p>Yaklaşan etkinlik yok. İlk buluşmayı sen planla.</p>')+
  (past.length?'<details><summary>Geçmiş etkinlikler ('+past.length+')</summary>'+past.map(row=>eventCard(row,true)).join('')+'</details>':'');
  const filter=el('joined982');
  if(filter){
   filter.checked=!!wasChecked;
-  filter.onchange=()=>{
-   Array.from(el('upcoming982').children).forEach((card,i)=>card.style.display=filter.checked&&!joined.has(future[i].id)?'none':'');
-   el('empty982').hidden=!filter.checked||joined.size>0;
+  el('nearEvent999').onchange=filter.onchange=()=>{
+   let count=0;Array.from(el('upcoming982').children).forEach((card,i)=>{const visible=(!filter.checked||joined.has(future[i].id))&&(!el('nearEvent999').checked||km999(future[i])<=50);card.style.display=visible?'':'none';if(visible)count++});
+   el('empty982').textContent='Bu filtrelerde etkinlik yok.';el('empty982').hidden=count>0;
   };
   filter.onchange();
   b.querySelectorAll('[data-calendar]').forEach(btn=>btn.onclick=()=>{

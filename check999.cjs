@@ -1,0 +1,12 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(f,'utf8');
+let core=read('core.js'),db=eval(core.slice(core.indexOf('const SPOTS_DB'),core.indexOf('const QUICK_DISTRICTS'))+'SPOTS_DB');
+let ctx={SPOTS_DB:db,window:{addEventListener(){}},HP94:require('./mera-forecast.js'),HP995:{},escapeHtml:String,haversineKm:(a,b,c,d)=>Math.hypot(111*(a-c),85*(b-d)),Option:function(){},document:{getElementById(){},querySelector(){},createElement(){return{}},body:{append(){}},addEventListener(){}},renderMarine(){},renderSpotList(){}};
+for(const f of ['field99.js','atlas994.js','field999.js'])vm.runInNewContext(read(f),ctx);
+assert.equal(new Set(db.map(x=>x.id)).size,db.length);assert(db.length>=808);assert(db.filter(x=>x.gdw&&x.desc.includes('Rakım')).length>690);
+for(const r of db.filter(x=>x.region==='C999'))assert(r.discovery&&r.source95.includes('wikipedia.org'));
+let hourly={time:Array.from({length:192},(_,i)=>new Date(Date.UTC(2026,11,14,i)).toISOString().slice(0,16)),surface_pressure:Array(192).fill(1012)};
+ctx.w={hourly,current:{time:'2026-12-15T04:05'},daily:{time:[]}};
+let src=read('water-conditions-ui.js');vm.runInNewContext(src.slice(src.indexOf('if(w?.hourly?.time&&w.current'),src.indexOf(' const b={w:validHourly(w)')),ctx);
+assert.equal(ctx.w.full999.time.length,192);assert.equal(ctx.w.hourly.time.length,168);
+console.log('V9.9.9 ·',db.length,'unique points + historical pressure OK');

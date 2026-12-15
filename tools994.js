@@ -4,7 +4,7 @@ if(!host)return;
 const card=document.createElement('section');
 card.className='v4card atlas994';
 card.innerHTML=`<details><summary>Keşif ve hava katmanları</summary>
-<p>102 saha ve keşif kaydı + 698 baraj referansı. İşaretler av izni veya kıyıya giriş noktası göstermez.</p>
+<p>Saha ve kıyı keşifleri ile 698 baraj referansı. İşaretler av izni veya kıyıya giriş noktası göstermez.</p>
 <div class="row994"><label><input type="checkbox" id="gdw994" checked> Baraj keşfi</label>
 <label><input type="checkbox" id="fav994"> Favoriler</label>
 <label><input type="checkbox" id="rad994"> 5 ve 15 km halkaları</label></div>

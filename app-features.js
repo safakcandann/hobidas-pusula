@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), esc=escapeHtml, mod=$('v4module');
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('hp4_'+k))??d}catch{return d}}, write=(k,v)=>{try{localStorage.setItem('hp4_'+k,JSON.stringify(v));return true}catch{alert('Kayıt yapılamadı. Depolama alanını kontrol edin.');return false}};
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('hp4_'+k))??d}catch{return d}}, write=(k,v)=>{try{localStorage.setItem('hp4_'+k,JSON.stringify(v));if(['gear','v94_av_results'].includes(k))window.hpSync999?.();return true}catch{alert('Kayıt yapılamadı. Depolama alanını kontrol edin.');return false}};
 const species={istavrit:['İstavrit','Orta su, ışık sınırları','2–5 g micro jig veya ince silikon; duraklamalı sarım'],levrek:['Levrek','Sığ kıyı, köpük ve mendirek ağzı','Silikon veya minnow; yavaş ve değişken sarım'],cinekop:['Lüfer / Çinekop','Akıntı hattı ve açık su','Uygun boy maket veya jig; dişlere dayanıklı takım'],eskina:['Eşkina','Kayalık dip','Gece dip taraması; av kısıtlarını kontrol et'],mirmir:['Mırmır','Kumluk dip','Yemli dip takımı; kısa aralıklarla kontrol'],iskorpit:['İskorpit','Taşlık dip','Dip tarama; zehirli dikenlere temas etme']};
 Object.assign(species,{sazan:['Sazan','Tatlı su','İzinli alanlarda yemli dip takımı'],turna:['Turna','Tatlı su','Uygun maket ve dişe dayanıklı lider'],tatlilevrek:['Tatlı su levreği','Tatlı su','Hafif spin veya LRF'],kefal:['Tatlı su kefali','Tatlı su','Küçük yapay yem']});
 const freshwaterKeys=['sazan','turna','tatlilevrek','kefal'];

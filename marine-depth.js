@@ -10,7 +10,7 @@ async function queryDepth(s){
  try{const j=await get('https://api.opentopodata.org/v1/emod2018,gebco2020?locations='+encodeURIComponent(`${s.lat},${s.lon}`)+'&interpolation=nearest');const r=j.status==='OK'&&j.results?.[0];if(r&&num(r.elevation)&&r.elevation<0&&r.elevation>-12000)return {depth:-r.elevation,source:r.dataset==='emod2018'?'EMODnet 2018 / Open Topo Data':'GEBCO 2020 / Open Topo Data',resolution:r.dataset==='emod2018'?'~100 m':'~450 m'};}catch{}
  return {depth:null};
 }
-window.hpDepth995=s=>{const r=cache.get(pointKey(s));return r&&Date.now()-r.at<86400000?r.depth:null};
+window.depth999=queryDepth;window.hpDepth995=s=>{const r=cache.get(pointKey(s));return r&&Date.now()-r.at<86400000?r.depth:null};
 function ensure(s,force=false){if(!s||s.fresh)return;const k=pointKey(s),v=cache.get(k);if(inflight.has(k)||(!force&&v&&Date.now()-v.at<(v.depth===null?300000:86400000)))return;
  if(force)cache.delete(k);inflight.set(k,true);queryDepth(s).then(r=>{cache.set(k,{...r,at:Date.now()});if(cache.size>100)cache.delete(cache.keys().next().value)}).finally(()=>{inflight.delete(k);paint();window.hpUpdate995?.()});}
 const dir=d=>['K','KD','D','GD','G','GB','B','KB'][Math.round(((d%360+360)%360)/45)%8];

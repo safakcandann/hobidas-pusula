@@ -1,7 +1,9 @@
 {
-  "version": "9.9.5",
+  "version": "9.9.9",
   "date": "2026-12-15",
   "changes": [
+    "Kişisel av planı, saha grafikleri, kıyı atlası ve konum bildirimleri",
+    "Av arkadaşlığı, ürün etiketleri, hikâye kartları, rozetler ve eşitleme",
     "Kıyı ve tür puanları, veri güveni, görüş ve 6 saatlik basınç eğilimi",
     "800 kayıt · 698 baraj keşif referansı ve 102 mevcut nokta",
     "Harita katmanları, otomatik hava takibi ve süper yönetici paneli",
