@@ -130,3 +130,22 @@ body dialog.chat96 .pub-body .write96.media12{justify-content:space-between;marg
 .chat96 .preview12 small{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat96 .pub-status:empty{display:none}
 @media(max-height:480px){body dialog.chat96 .preview12 img{max-height:16dvh}body dialog.chat96 .chatLog96{min-height:34px}}
+
+/* 9.9.13 */
+html.pub-ios-standalone body header>div:first-child{padding-top:calc(var(--pub-safe-top,env(safe-area-inset-top,0px)) + 22px)!important}
+body header,body dialog.chat96 .chatTop96{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#faf8f0!important}
+body dialog.chat96 .chatTop96{flex:none}
+.online13{color:#17593d;font:600 12px system-ui;white-space:nowrap}
+.online13:not(:empty):before{content:"";display:inline-block;background:#318154;border-radius:50%;width:7px;height:7px;margin-right:4px}
+body dialog.chat96 .bubble96{touch-action:pan-y pinch-zoom}
+body dialog.chat96 .bubble96 :is(.rx13,.react13),.tray13,.reply13{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+body dialog.chat96 .bubble96 .react13{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+body dialog.chat96 .bubble96 .actions10:not([open]) .react13,.tray13[hidden],.reply13:empty{display:none}
+body dialog.chat96 :is(.tray13,.react13,.rx13) button{min-width:0;min-height:38px;margin:0;padding:2px!important;font:20px system-ui!important;border-radius:16px!important}
+body dialog.chat96 .rx13 button{min-width:38px;min-height:32px}
+body dialog.chat96 .tray13:not([hidden]){display:grid;grid-template-columns:repeat(8,minmax(0,1fr));flex:none;padding:6px 0}
+body dialog.chat96 .reply13,body dialog.chat96 .bubble96 button.quoted13{background:#e4edde!important;border:0!important;border-left:3px solid #22745b!important;border-radius:8px!important;color:#154334!important;flex:none;padding:5px 8px!important;text-align:left;font:13px/1.4 system-ui}
+body dialog.chat96 .reply13 span,body dialog.chat96 .bubble96 button.quoted13{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;min-width:0;flex:1}
+body dialog.chat96 .reply13 button{width:36px;height:36px;padding:0!important}
+body dialog.chat96 .write96 .smile13{order:-2}
+@media(max-width:360px){body dialog.chat96 .pub-body .write96 button.control12:not(.mic12,.send12){width:37px;min-width:37px;flex-basis:37px}}
