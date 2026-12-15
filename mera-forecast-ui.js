@@ -42,6 +42,28 @@ function shoreSummary(s,fish){
    requestAnimationFrame(()=>guide?.scrollIntoView({block:'start'}));
  };
 }
+const water15=new Map();
+function clarity15(s){
+ const selected=water15.get(s.id),n=note(s);
+ if(selected&&Date.now()-selected.at<10800000)return selected.key;
+ if(!Number.isFinite(n.updated)||Date.now()-n.updated>10800000||n.updated>Date.now())return '';
+ const val=String(n.clarity||'').trim().toLocaleLowerCase('tr');
+ return /^(berrak|temiz|şeffaf)$/.test(val)?'clear':/^(bulanık|çamurlu)$/.test(val)?'mud':/^(hafif bulanık|az bulanık)$/.test(val)?'light':''
+}
+function lure15(s,f,x,k){
+ const night=A.light(x)==='night',id=f[0],rough=x.wind>=18||x.wave>=.45||x.current>=1;
+ const soft={istavrit:rough?'İnce mikro jig':'İnce kuyruklu silikon',levrek:k==='mud'?'Titreşimli kuyruklu silikon':'İnce maket balık',cinekop:'İnce uzun jig',turna:'Kaşık veya titreşimli silikon',tatlilevrek:'Küçük silikon',sudak:'Jig başlı silikon',kefal:'Küçük maket balık',palamut:'Uzun metal jig',uskumru:'Metal jig',kolyoz:'Metal jig',zargana:'İnce yüzey yemi'};
+ const bottom={eskina:'Karides taklidi',mirmir:'İnce kurt taklidi',iskorpit:'Küçük karides taklidi',karagoz:'Karides taklidi',ispari:'İnce kurt taklidi',cupra:'Yengeç taklidi',mezgit:'Küçük balık taklidi',barbun:'Kurt taklidi',tekir:'Kurt taklidi',kirlangic:'Küçük balık taklidi',dil:'Kurt taklidi',minekop:'Karides taklidi',sazan:'Mısır taklidi',kadife:'Mısır taklidi',capak:'Küçük hamur yemi',kizilkanat:'Küçük mısır tanesi',yayin:'Büyük silikon',kefaldeniz:'Küçük hamur yemi'};
+ const bait=soft[id]||bottom[id];if(!bait)return '<p>'+E(f[5]||'Tür rehberini kontrol et.')+'</p>';
+ const grain=/mısır|hamur/i.test(bait),tone=grain?(k==='mud'?['Parlak sarı','#ffdd32']:['Doğal sarı','#e9bc47']):k==='mud'?(night?['Koyu mor','#452a52']:['Fosforlu sarı','#d2e739']):k==='light'?['Sedef beyaz','#fffbee']:night?['Koyu lacivert','#24354c']:bottom[id]?['Doğal kahve','#9c7253']:['Gümüş','#c1ced2'];
+ const action=id==='istavrit'?(rough?'Rüzgâr veya akıntıda daha rahat kontrol için orta suda kısa çekişlerle dene.':'Orta suda yavaş sar, arada kısa durakla.'):id==='levrek'?'Kıyı boyunca yavaş sar.':bottom[id]?'Dibe yakın dene.':f[5];
+ return '<p class="bait15">'+E(bait)+' · <i style="background:'+tone[1]+'"></i>'+tone[0]+'</p><small>'+E(action||'')+(k?'':' Su netliği bilinmiyor. Bu bir başlangıç önerisi.')+'</small>'
+}
+function paint15(node,s,f,x){
+ const k=clarity15(s);
+ node.innerHTML='<div class="water15" role="group" aria-label="Su nasıl?">'+[['','Bilmiyorum'],['clear','Berrak'],['light','Hafif bulanık'],['mud','Bulanık']].map(([id,t])=>'<button type="button" aria-pressed="'+(id===k)+'" data-water="'+id+'">'+t+'</button>').join('')+'</div>'+lure15(s,f,x,k);
+ node.onclick=e=>{const b=e.target.closest('[data-water]');if(!b)return;water15.set(s.id,{at:Date.now(),key:b.dataset.water});paint15(node,s,f,x);node.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+}
 function update995(){
  const panel=$('shore97'),s=spot();if(!panel||!s)return;
  const same=data?.spotKey===s.lat+','+s.lon+','+!!s.fresh+','+(s.id==='hp6_sakaryanehri');
@@ -50,21 +72,43 @@ function update995(){
  if(!box){box=document.createElement('section');box.id='fit995';box.style.cssText='grid-column:1/-1;min-width:0;overflow-wrap:anywhere;border-top:1px solid #ccd5c8;padding-top:10px';panel.append(box)}
  const fish=HP6_FISH.filter(f=>!!f[3]===!!s.fresh&&A.RULES[f[0]]);
  const chosen=fish.some(f=>f[0]===box.dataset.key)?box.dataset.key:fish.some(f=>f[0]===target)?target:fish[0]?.[0];
- if(!Number.isFinite(c?.n)||c.hazard){box.textContent=c?.hazard?'Riskli koşullar · Avı ertele. Tür önerisi kapalı.':'Kıyı ve tür puanı için saatlik hava verisi bekleniyor.';return}
- const ids=[chosen];
+ if(c?.hazard){box.textContent='Riskli koşullar · Avı ertele. Tür önerisi kapalı.';return}
+ if(!Number.isFinite(c?.n)){
+ box.innerHTML='<p>Kıyı puanı için hava verisi eksik.</p><label class="pick15">Hedef balık<select aria-label="Uygunluk için hedef tür">'+fish.map(f=>option(f[0],f[1])).join('')+'</select></label><details class="baitBox15"><summary>Hangi yem ve renk?</summary><div class="pickerWater15"></div></details>';
+ const pick=box.querySelector('select');pick.value=chosen;
+ pick.onchange=()=>{box.dataset.key=target=pick.value;update995();window.hp999?.attach()};
+ const f=fish.find(f=>f[0]===chosen);if(f)paint15(box.querySelector('.pickerWater15'),s,f,x||{});
+ return
+ }
+
  const now=Date.now(),hours=data.w.hourly.time.map((t,i)=>A.parseTime(t)>=now&&A.parseTime(t)<now+86400000?hourData(data,i):null).filter(Boolean);
  const win=A.bestWindow(hours,s,chosen,HPForecast.conditions);
  const combo=typeof gear!=='undefined'?HPForecast.pairs(gear,chosen,win?.first||x,s)?.[0]:null;
  const fmt=(v,u)=>Number.isFinite(v)?v.toLocaleString('tr',{maximumFractionDigits:1})+' '+u:'—';
  const line=(k,v)=>'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:4px 0"><span>'+E(k)+'</span><b>'+E(v)+'</b></div>';
- box.innerHTML='<small>'+E(x.time.replace('T',' '))+' · Model tahmini</small>'+line('Kıyı koşulları',c.n+'/100')+
- '<label>Hedef tür <select style="max-width:100%;width:100%;padding:9px;margin:6px 0" aria-label="Uygunluk için hedef tür">'+fish.map(f=>option(f[0],f[1])).join('')+'</select></label>'+
- ids.map(k=>{const fit=HP995.fit(s,k,x,c.n),f=fish.find(f=>f[0]===k);
- return (fit.n==null?'<p class="gap10">'+E(fit.why[0])+'</p>':line('Tür uygunluğu',fit.n+'/100')+'<details><summary>Veri güveni · '+fit.trust+'</summary><small>'+E(fit.why.join(' · '))+'</small></details>')}).join('')+
- '<div class="summary10">'+line('Rüzgâr',fmt(x.wind,'km/sa'))+line('Basınç',fmt(x.p,'hPa'))+(s.fresh?'':line('Dalga',fmt(x.wave,'m')))+
- (win&&win.fit?.n!=null?line('Önerilen saat',win.start.slice(11)+' – '+win.end.slice(11)):'')+'</div>'+
- (combo?'<p><b>Takım</b> · '+E(combo.r.name)+' + '+E(combo.l.name)+'</p>':'')+
- '<small>Kıyı puanı atış koşullarını gösterir. Balık yakalama olasılığını göstermez.</small>';
+ const fit=HP995.fit(s,chosen,x,c.n),hint=HP995.shore15(s);
+ const score=Math.max(0,Math.min(100,Math.round(c.n)));
+ 
+ const headline=score>=75?'Elverişli':score>=50?'Orta':'Zorlayıcı';
+ const main=c.why?.find(v=>/atışı|ip kontrolünü|dalga kıyıda|Yağış olasılığı|Görüş kısıtlı|hızlı değişiyor/i.test(v))||'Rüzgâr ve dalgayı kıyıda tekrar kontrol et.';
+ const explain=fit.n==null?'Bu tür için zemin veya av kaydı eksik.':fit.why.includes('Habitat uyumu')?'Kıyı yapısı bu türe uygun.':fit.why.includes('Saat uyumu')?'Saat uygun, yerel kayıtlar sınırlı.':fit.why.includes('Habitat eşleşmesi yok')?'Bilinen zemin bu türle eşleşmiyor.':hint?hint.name+'. Atış noktasının dibi bilinmiyor.':'Yerel veriler sınırlı.';
+ const when=win&&win.fit?.n!=null?win.start.slice(11,16)+'–'+win.end.slice(11,16):'';
+ const day=when?new Date(win.start+':00+03:00').toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short'}):'';
+ const wasOpen=box.querySelector('.more15')?.open,hadBait=box.querySelector('.baitBox15')?.open;
+ const trend=v=>Number.isFinite(v)?(v>0?'+':'')+fmt(v,'hPa'):'—';
+ box.innerHTML='<div class="head15"><div class="ring15" style="--arc:'+score*3.6+'deg;--ink:'+(score>=75?'#19664b':score>=50?'#886123':'#a14a29')+'"><strong>%'+score+'</strong></div><div><small>Kıyı koşulları · '+E(x.time.slice(11,16))+'</small><h3>'+headline+'</h3><p>'+E(main)+'</p></div></div>'+
+ '<label class="pick15">Hedef balık<select aria-label="Uygunluk için hedef tür">'+fish.map(f=>option(f[0],f[1])).join('')+'</select></label>'+
+ '<div class="fish15">'+(fit.n==null?'Tür puanı yok':'Tür uyumu '+fit.n+'/100 · '+E(fit.trust.toLocaleLowerCase('tr'))+' güven')+'</div><p class="hint15">'+E(explain)+'</p>'+
+ (when?'<p class="when15">Önerilen saat · '+E(day)+' '+E(when)+'</p>':'')+
+ '<details class="baitBox15" '+(hadBait?'open':'')+'><summary>Hangi yem ve renk?</summary><div class="pickerWater15"></div></details>'+
+ '<details class="more15" '+(wasOpen?'open':'')+'><summary>Hava, takım ve puan hesabı</summary><small>'+E(x.time.replace('T',' '))+' · Model tahmini</small>'+
+ '<div class="summary10">'+line('Rüzgâr',fmt(x.wind,'km/sa'))+line('Ani rüzgâr',fmt(x.gust,'km/sa'))+line('Basınç',fmt(x.p,'hPa'))+line('Yağış ihtimali',fmt(x.rain,'%'))+line('3 saatlik fark',trend(x.trend))+line('6 saatlik fark',trend(x.trend6))+(s.fresh?'':line('Dalga',fmt(x.wave,'m'))+line('Dalga aralığı',fmt(x.period,'sn'))+line('Su sıcaklığı',fmt(x.sea,'°C'))+line('Akıntı',fmt(x.current,'km/sa')))+'</div>'+
+ (combo?'<p><b>Takım</b> '+E(combo.r.name)+' + '+E(combo.l.name)+'</p>':'')+
+ '<p>'+E(fit.why.join(' · '))+'</p>'+
+ (hint?'<p>'+E(hint.name)+' · Bölge bilgisi. '+(hint.source?.startsWith('https://')?'<a target="_blank" rel="noopener noreferrer" href="'+E(hint.source)+'">Kaynak ↗</a>':'')+'</p>':'')+
+ '<small>Benzer avlarda rüzgâr ve basınç değişimi, denizde dalga ve su sıcaklığı, tatlı suda hava sıcaklığı karşılaştırılır. En az 3 kayıt gerekir.</small></details>'+
+ '<small class="note15">Yüzde kıyı koşullarını gösterir, yakalama ihtimalini göstermez.</small>';
+ const chosenFish=fish.find(f=>f[0]===chosen);if(chosenFish)paint15(box.querySelector('.pickerWater15'),s,chosenFish,x);
  const select=box.querySelector('select');select.value=chosen;select.onchange=()=>{box.dataset.key=select.value;target=select.value;update995();window.hp999?.attach()};
 }
 window.hpUpdate995=update995;

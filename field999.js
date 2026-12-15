@@ -38,7 +38,7 @@ function charts(s,b){
  const p=history.time.slice(Math.max(0,all-24),all+49).map((t,j)=>[t,history.surface_pressure?.[j+Math.max(0,all-24)]]);
  const x=rows[0],angle=bearing(s),dir=x?.dir,delta=num(angle)&&num(dir)?Math.abs((dir-angle+540)%360-180):null;
  const compass=num(dir)?'<b style="display:inline-block;transform:rotate('+dir+'deg);font-size:24px">↑</b> '+nfmt(dir)+'° yönünden · '+(delta===null?'Kıyıya göre yön için saha notuna suya bakış açını gir.':delta<45?'Karşıdan':delta>135?'Arkadan':'Yandan'):'Rüzgâr yönü bilinmiyor';
- return '<p>'+compass+'</p><p>'+E(color(s))+'</p>'+plot('24 saat · '+(HP6_FISH.find(f=>f[0]===target)?.[1]||target),a,'/100')+plot('Basınç · son 24 ve gelecek 48 saat',p,'hPa')+'<small>Open-Meteo yüzey basıncı. Eksik veya riskli saatler tür grafiğinde boş bırakılır.</small>'
+ return '<p>'+compass+'</p>'+plot('24 saat · '+(HP6_FISH.find(f=>f[0]===target)?.[1]||target),a,'/100')+plot('Basınç · son 24 ve gelecek 48 saat',p,'hPa')+'<small>Open-Meteo yüzey basıncı. Eksik veya riskli saatler tür grafiğinde boş bırakılır.</small>'
 }
 async function transect(s,out){
  const deg=Number(out.previousElementSibling.value);
@@ -89,7 +89,7 @@ function explain14(s){
  if(why.includes('Habitat eşleşmesi yok'))a.push('Bilinen kıyı yapısı hedef türün tercihleriyle eşleşmiyor.');
  if(why.includes('Saat uyumu'))a.push('Bu saat türün hareketli olabileceği döneme denk geliyor.');
  if(why.includes('Mera notu'))a.push('Yerel mera notunda bu tür öne çıkıyor.');
- const history=why.find(v=>v.startsWith('Son 90 gün'));if(history)a.push(history.replace('Son 90 gün','Son 90 günde av çıkan seans / toplam seans')+'.');
+ const similar=why.find(v=>v.startsWith('Benzer koşullar'));if(similar)a.push(similar.replace('Benzer koşullar','Benzer koşullarda av çıkan seans / toplam seans')+'.');const history=why.find(v=>v.startsWith('Son 90 gün'));if(history)a.push(history.replace('Son 90 gün','Son 90 günde av çıkan seans / toplam seans')+'.');
  if(c?.missing?.length)a.push('Eksik tahmin: '+c.missing.map(v=>({wind:'rüzgâr',gust:'ani rüzgâr',wave:'dalga',rain:'yağış'})[v]||v).join(', ')+'.');
  if(num(c?.n)&&num(x?.wind)){
  const costs=[['rüzgâr',Math.min(45,x.wind*1.15)],['ani rüzgâr',Math.min(25,x.gust*.43)],['yağış ihtimali',x.rain*.19]];
@@ -99,11 +99,11 @@ function explain14(s){
  if(!reason&&top[1]>=5)a.push('Hava puanını düşüren etkenlerden biri '+top[0]+'.');
  if(c.why?.includes('Basınç hızlı değişiyor.'))a.push('Basınç hızlı değiştiği için model puanı biraz azaltıyor.')
  }
- const prev=b?.w?.hourly?.surface_pressure?.[i-3],delta=num(prev)&&num(x?.p)?x.p-prev:null;
+ const delta=x?.trend;
  const pressure=num(x?.p)?nfmt(x.p)+' hPa · '+(num(delta)?'3 saatte '+(delta>0?'+':'')+nfmt(delta)+' hPa':'önceki değer yok'):'Basınç verisi yok';
- const k=s.fresh?2:/kayal|taş|mendirek/i.test(s.bottom||'')?1:/kum/i.test(s.bottom||'')?0:-1;
+ const k=s.fresh?2:HP995.shore15(s)?.tag==='sand'&&!read('shore_'+s.id,{})?.bottom?0:/kayal|taş|mendirek/i.test(s.bottom||'')?1:/kum/i.test(s.bottom||'')?0:-1;
  const title=c?.hazard?'Riskli koşullar · avı ertele':num(fit?.n)?fit.n+'/100 · '+fit.trust+' güven':'Puan için veri yetersiz';
- root.innerHTML='<small>ŞİMDİ · '+E(name)+' · '+E(s.name)+'</small><h3>'+E(title)+'</h3><p>'+E(c?.hazard?(c.why?.[0]||'Model risk uyarısı veriyor.'):(fit?.n==null&&why[0]?why[0]+'. ':'')+a.join(' ')||(fit?.n==null?why[0]||'Bu saat için tahmin bulunamadı.':'Puan ağırlıklı olarak hava ve kıyı koşullarına dayanıyor.'))+'</p><small>Puan, koşulların uygunluğunu anlatır. Balık sayısı veya yakalama yüzdesi göstermez.</small><details><summary>Basınç ve eksik bilgiler</summary><p>'+E(pressure)+'</p><p>Tek bir basınç değeriyle karar verme. Rüzgâr ve su hareketini birlikte değerlendir.</p>'+(gap?'<p>'+E(gap)+'</p>':'')+'</details>'+(c?.hazard?'':'<details><summary>İlk atışı nereye yapayım?</summary><p>Sarı nokta örnek hedef. Kıyıdaki yapıyı gözünle doğrula.</p>'+(k<0?'<p>Zemin bilgisi yetersiz. Gördüğün kıyıyı seç.</p>'+[0,1].map(j=>'<details><summary>'+cases14[j][0]+'</summary>'+scene14(j)+'</details>').join(''):'<b>'+cases14[k][0]+'</b>'+scene14(k))+'</details>')
+ root.innerHTML='<details><summary>Şu an '+E(name)+' için koşullar nasıl?</summary><p>'+E(c?.hazard?(c.why?.[0]||'Model risk uyarısı veriyor.'):(fit?.n==null&&why[0]?why[0]+'. ':'')+a.join(' ')||(fit?.n==null?why[0]||'Bu saat için tahmin bulunamadı.':'Puan ağırlıklı olarak hava ve kıyı koşullarına dayanıyor.'))+'</p><small>Puan, koşulların uygunluğunu anlatır. Balık sayısı veya yakalama yüzdesi göstermez.</small><p>'+E(pressure)+'</p><p>Tek bir basınç değeriyle karar verme. Rüzgâr ve su hareketini birlikte değerlendir.</p>'+(gap?'<p>'+E(gap)+'</p>':'')+'</details>'+(c?.hazard?'':'<details><summary>İlk atışı nereye yapayım?</summary><p>Sarı nokta örnek hedef. Kıyıdaki yapıyı gözünle doğrula.</p>'+(k<0?'<p>Zemin bilgisi yetersiz. Gördüğün kıyıyı seç.</p>'+[0,1].map(j=>'<details><summary>'+cases14[j][0]+'</summary>'+scene14(j)+'</details>').join(''):'<b>'+cases14[k][0]+'</b>'+scene14(k))+'</details>')
 }
 function attach(){
  const box=by('hp69conditions'),s=spot();if(!box||!s)return;

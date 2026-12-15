@@ -1,11 +1,11 @@
 {
-  "version": "9.9.14",
+  "version": "9.9.15",
   "date": "2026-12-15",
   "changes": [
+    "Kıyı yüzdesi halkası ve sade mera özeti",
+    "Su berraklığına göre yem ve renk seçimi",
+    "25 kıyı için bölge bilgisi ve benzer av karşılaştırması",
     "Hikâyede fotoğraf düzenleme, yazı, saat, mera ve hava",
-    "Tam ekran fotoğraflar ve sohbetten veya gönderiden mera paylaşımı",
-    "İlk atış rehberi ve mera puanı açıklaması",
-    "Mesaja tepki ver, sağa kaydırarak yanıtla veya emoji gönder.",
-    "Anlık sohbet, çevrim içi durumu ve açık konuşmada sessiz bildirim."
+    "Tam ekran fotoğraflar ve sohbetten veya gönderiden mera paylaşımı"
   ]
 }

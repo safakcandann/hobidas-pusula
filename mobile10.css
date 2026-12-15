@@ -181,3 +181,31 @@ body .edit14 button[aria-pressed=true]{background:#17503e!important;color:#fff!i
 .guide14 details{border-top:1px solid #d8dfd2;margin-top:8px}
 body .guide14 svg{width:100%;height:auto;max-width:480px;display:block;margin:6px auto;border-radius:14px}
 #pusulaView[data-panel=map] #why14{display:none}
+
+#fit995 .head15{display:flex;align-items:center;gap:15px;text-align:left}
+#fit995 .head15>div:last-child{min-width:0;flex:1}
+#fit995 .ring15{width:clamp(84px,24vw,110px);aspect-ratio:1;flex:none;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--ink) var(--arc),#e1e7de 0);position:relative}
+#fit995 .ring15:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#fffdf5}
+#fit995 .ring15 strong{position:relative;font:750 clamp(21px,6.2vw,29px)/1 system-ui;letter-spacing:-1px;color:#153f32!important}
+#fit995 .head15 h3{margin:3px 0;font:700 22px Georgia,serif;color:#173f31!important}
+#fit995 p,#fit995 small{margin:3px 0;font:14px/1.38 system-ui;color:#36564b!important}
+#fit995 small{display:block;font-size:12px}
+#fit995 .pick15{display:flex;align-items:center;gap:9px;margin:13px 0 8px;font:600 14px system-ui}
+#fit995 .pick15 select{flex:1;min-width:0;width:0;border:1px solid #c4d2c5;border-radius:12px;background:#f9f9ef!important;font-size:16px;min-height:44px;padding:7px}
+#fit995 .fish15,#fit995 p.bait15{font:650 15px/1.35 system-ui;color:#154834!important}
+#fit995 .when15{background:#e7efe1;color:#174534!important;padding:9px;border-radius:10px;margin:9px 0}
+#fit995 details{border-top:1px solid #dbe1d4;margin-top:9px}
+#fit995 summary{font:600 14px/1.4 system-ui;cursor:pointer;padding:12px 0}
+#fit995 .note15{margin:5px 0}
+#fit995 .water15{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+#fit995 .water15 button{flex:1 1 95px;white-space:nowrap;min-height:41px;font-size:13px;border-radius:11px;padding:4px!important}
+#fit995 .water15 button[aria-pressed=true]{background:#15543e!important;color:#fff!important}
+#fit995 .bait15 i{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #809687;margin:0 5px;vertical-align:-2px}
+#fit995 .summary10{margin:10px 0}
+#fit995 .more15 a{color:#135940!important;text-decoration:underline}
+
+body #fit995 .water15{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body #fit995 .water15 button{border:1px solid #bdcbbd!important;box-shadow:none!important}
+body #fit995 .water15 button:not([aria-pressed=true]){color:#1b4233!important;background:#faf9ef!important}
+body #fit995 .water15 button:focus:not(:focus-visible){outline:none}
+body #fit995 .head15 .ring15{background:conic-gradient(var(--ink) var(--arc),#e1e7de 0)!important;border-radius:50%!important}
