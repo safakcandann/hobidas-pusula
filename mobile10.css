@@ -282,3 +282,8 @@ html.night999 body .hp53-nav,html.night999 body .sheet17 header,html.night999 bo
 .chatLog96 .invite18 button{min-height:44px;width:100%;margin:0}
 .chatLog96 .invite18 button[hidden]{display:none!important}
 .chatLog96 .invite18 button:disabled{opacity:.85}
+
+#hp53home .hp54-location{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#hp53home #hp53gps{grid-column:1/-1;font-size:12px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+#hp53home .hp54-location button{min-height:44px;text-align:center;border-radius:13px;padding:7px;font-size:13px;font-weight:700}
+#hp53home .hp54-location [data-go=PICK21]{color:inherit;background:transparent;border:1px solid currentColor}
