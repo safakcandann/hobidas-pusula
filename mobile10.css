@@ -276,3 +276,9 @@ html.night999 body #sea16 svg text{fill:#153f30!important}
 html.hp53-still body :is(.sheet17,.fold17>div,.hp54-sheet,.pub-body){animation:none!important}
 html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,.hp53-nav,dialog) :is(.hp54-option,.hp54-sheet,.hp54-close,.kit16,.pub-card,.pub-head,.pub-tools,.guide14,.tools999,.sea-card,.hp54-sea,.pub-title,.fold17,.hp54-intro,.sheet17 header,.hp54-row,.hp54-seacopy,.place14,.item994,.v4card,.hp69-disclosure,.pub-caption,.switch10,.nav10,.quick10,.shore-heading,.head14,.chatTop96,.write96,.opts14,.list14,.tiles17,.more15,.baitBox15):not(#meraMap *){background:var(--card17)!important}
 html.night999 body .hp53-nav,html.night999 body .sheet17 header,html.night999 body .hp54-sheet{background:#1b342d!important}
+
+.chatLog96 .invite18{display:grid;gap:6px;clear:both;overflow-wrap:anywhere}
+.chatLog96 .invite18 a{display:flex;align-items:center;color:inherit!important;text-decoration:underline;min-height:44px;font-weight:700}
+.chatLog96 .invite18 button{min-height:44px;width:100%;margin:0}
+.chatLog96 .invite18 button[hidden]{display:none!important}
+.chatLog96 .invite18 button:disabled{opacity:.85}

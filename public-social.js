@@ -365,7 +365,7 @@ function composer12(form,id,s,sync,box){
  opts.append(button('Ava davet et',()=>{opts.hidden=true;choose14(p=>{if(!active96(s)||mode!=='idle')return;
  window.hpInvite17(p,when=>{
  if(!active96(s)||mode!=='idle')return;
- input.value=('Birlikte ava çıkalım mı? '+when+' · '+tag14(p));paint();input.focus()})})}));
+ input.value=('Birlikte ava çıkalım mı? '+when+' · '+tag14(p).replace('\n',' '));paint();input.focus()})})}));
  const camera=icon12('camera','Fotoğraf çek',()=>capture.click());
  const mic=icon12('mic','Ses kaydet',record);
  const cancel=icon12('cancel','Eki iptal et',clear);
@@ -741,6 +741,49 @@ async function inbox96(){
  }catch(e){if(active96(s))error(e)}};
  }catch(e){if(active96(s))error(e)}
 }
+function invite18(raw){
+ const match=/^Birlikte ava çıkalım mı\? (.+? TSİ) · Mera · (.+?)\s*https:\/\/www\.google\.com\/maps\?q=(\d{2}\.\d{5}),(\d{2}\.\d{5})$/u.exec(raw);
+ if(!match)return;
+ const [,when,name,lat,lon]=match;
+ const p=places14().find(v=>v.name===name.trim()&&v.lat.toFixed(5)===lat&&v.lon.toFixed(5)===lon);
+ if(!p)return;
+ const date=/^(\d{1,2}) (\S+) (\d{4})(?: \S+)? (\d\d:\d\d) TSİ$/.exec(when);
+ const month=date&&'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ').indexOf(date[2])+1;
+ const start=month?Date.parse(date[3]+'-'+String(month).padStart(2,'0')+'-'+date[1].padStart(2,'0')+'T'+date[4]+'+03:00'):NaN;
+ return {when,p,start}
+}
+function card18(x,m,form,rows){
+ let card=x.querySelector('.invite18');
+ if(!card&&!m.body?.startsWith('Birlikte ava çıkalım mı? '))return false;
+ const info=card?.info18||invite18(m.body);
+ if(!info)return false;
+ const {when,p,start}=info,mine=m.sender===auth();
+ if(!card){
+  card=el96('div','invite18',x);card.info18=info;
+  line(card,'Birlikte ava çıkalım mı?','strong');line(card,when);
+  const a=el96('a','',card);a.href=url14(p);a.target='_blank';a.rel='noopener noreferrer';a.textContent=p.name+' · Haritada aç ↗';
+  card.append(button('Merayı aç',()=>{if(d.open)d.close();showPage('PUSULA');selectSpotById(p.id)}));
+  const join=button('Katıl',async()=>{
+   if(join.disabled||auth()!==m.recipient||!x.isConnected)return;
+   if(start<=Date.now()){join.disabled=true;join.textContent='Süresi geçti';return}
+   join.disabled=true;join.textContent='Gönderiliyor…';
+   try{
+    const prev=await query(table('dm').select('id,removed16').eq('sender',m.recipient).eq('recipient',m.sender).eq('reply13',m.id).eq('body','Katılıyorum'));
+    if(!x.isConnected||auth()!==m.recipient)return;
+    if(!prev.some(r=>!r.removed16))await query(table('dm').insert({recipient:m.sender,body:'Katılıyorum',reply13:m.id}));
+    join.textContent='Katıldın';form.sync16(true)
+   }catch(e){join.disabled=false;join.textContent='Katıl';alert('Katılım doğrulanamadı. Tekrar dene.')}
+  },'pub-primary');
+  card.join18=join;card.append(join)
+ }
+ const joined=rows.some(r=>r.reply13===m.id&&r.sender===m.recipient&&!r.removed16&&r.body==='Katılıyorum');
+ const b=card.join18,expired=start<=Date.now();
+ if(b.textContent!=='Gönderiliyor…'||joined){
+  b.hidden=mine&&!joined;b.disabled=mine||joined||expired;
+  b.textContent=joined?(mine?'Katılıyor':'Katıldın'):expired?'Süresi geçti':'Katıl'
+ }
+ return true
+}
 function chat96(id){
  if(!gate()||!id||id===auth())return;
  const uid=auth(),root=modal('Mesajlar'),s=dialogSeq;d.classList.add('chat96');
@@ -762,10 +805,10 @@ function chat96(id){
  if(!rows.length)line(box,'Sohbeti başlat. Mesajları yalnızca ikiniz görebilirsiniz.','small');
  for(const m of rows.slice().reverse()){
  if(hidden.has(m.id))continue;let existing=nodes.get(m.id);if(existing&&existing.dataset.edited!==String(m.edited16)){existing.remove();nodes.delete(m.id);existing=null}
- if(existing){if(m.removed16)continue;decorate13(existing,m,form,rows,nodes,hidden);if(existing.dataset.seen!==String(m.seen)){existing.dataset.seen=String(m.seen);if(m.sender===uid)existing.querySelector('.stamp10').textContent=hp61Date(m.created_at)+(m.seen?' · Görüldü':' · Gönderildi')}continue}
+ if(existing){if(m.removed16)continue;card18(existing,m,form,rows);decorate13(existing,m,form,rows,nodes,hidden);if(existing.dataset.seen!==String(m.seen)){existing.dataset.seen=String(m.seen);if(m.sender===uid)existing.querySelector('.stamp10').textContent=hp61Date(m.created_at)+(m.seen?' · Görüldü':' · Gönderildi')}continue}
  const mine=m.sender===uid,x=el96('div',mine?'bubble96 mine96':'bubble96',box);
  nodes.set(m.id,x);x.dataset.edited=String(m.edited16);x.dataset.seen=String(m.seen);{const next=rows.slice(0,rows.indexOf(m)).reverse().find(y=>nodes.has(y.id));if(next)box.insertBefore(x,nodes.get(next.id))}
- if(m.removed16){line(x,'Mesaj silindi','small');continue}if(m.edited16)line(x,'Düzenlendi','small');actions10(x,m,form,key10,hidden);content14(x,m.body);if(m.has_media||m.story_origin)inline9910(x,m,box,observers);line(x,hp61Date(m.created_at)+(mine?(m.seen?' · Görüldü':' · Gönderildi'):''),'small').classList.add('stamp10');decorate13(x,m,form,rows,nodes,hidden)}
+ if(m.removed16){line(x,'Mesaj silindi','small');continue}if(m.edited16)line(x,'Düzenlendi','small');actions10(x,m,form,key10,hidden);if(!card18(x,m,form,rows))content14(x,m.body);if(m.has_media||m.story_origin)inline9910(x,m,box,observers);line(x,hp61Date(m.created_at)+(mine?(m.seen?' · Görüldü':' · Gönderildi'):''),'small').classList.add('stamp10');decorate13(x,m,form,rows,nodes,hidden)}
  box.scrollTop=pinned?box.scrollHeight:box.scrollHeight-dist;
  }
  if(rows.some(x=>x.recipient===uid&&!x.seen)&&!document.hidden&&active96(s)){
