@@ -36,7 +36,7 @@ window.addEventListener('hp54composerready',focusPost);
 document.querySelectorAll('[data-hpnav]').forEach(b=>b.onclick=()=>open(b.dataset.hpnav));
 const sea=`<svg class="hp54-seaart" viewBox="0 0 400 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="110" fill="#9da79a"/><circle cx="310" cy="34" r="23" fill="#d6c09a"/><path d="M0 56 46 35 83 49 117 37 152 58 198 42 243 58H400V110H0Z" fill="#759480"/><path d="M0 62 62 57 121 65 166 58 236 61 286 54 400 65V110H0Z" fill="#456f58"/><path d="M0 83 70 76 145 83 226 75 303 85 400 73V110H0Z" fill="#29474b"/><g stroke="#1c4837" stroke-linejoin="round" fill="#f4edd8"><path d="m236 60 4-25h7l4 25z"/><path d="m238 35 1-7h9l2 7zM237 28l7-6 7 6z"/><path d="m240 45 8-3 1 5-10 3z" fill="#285840"/><path d="M243 28v7m3-7v7m-9 25h16"/><path d="m252 29 18-4m-17 6 20 1" fill="none" stroke-width=".7"/></g><g class="hp54-drift" stroke="#c1ccc0" stroke-width=".8" fill="none" opacity=".6"><path d="M-20 72q45-7 90 0t90 0 90 0 90 0 90 0M-10 87q45-5 90 0t90 0 90 0 90 0 90 0M-20 101q45-5 90 0t90 0 90 0 90 0 90 0"/></g><path d="M0 110 38 85 65 92 89 110Z" fill="#263a35"/><path d="M35 90 57 22 59 22 37 92" fill="#263a35"/><path d="M58 23q29 8 24 42" stroke="#d6d7c9" fill="none" stroke-width=".7"/><g class="hp54-drift" opacity=".4" fill="#a8c2b8"><path d="M345 89q9-6 17 0-8 6-17 0l-6-4v8zM373 98q6-4 12 0-6 4-12 0l-4-3v6z"/></g></svg>`;
 const fishArt=`<svg class="hp54-fishart" viewBox="0 0 100 65" aria-hidden="true"><g stroke="#41584f" fill="none" stroke-width="1.2" stroke-linejoin="round"><path d="M8 29 25 32 22 18 36 26Q64 11 91 31Q77 47 37 40L22 49 25 35 8 38Z" fill="#aeb8a8"/><path d="M36 26 49 14 63 21M42 41l12 9 6-9M74 23q-5 9-1 17M28 33q30-5 59-1M30 35q21 8 41 0"/><circle cx="82" cy="28" r="2.5" fill="#334b42"/><path d="M48 28l5 3m4-5 5 3m-15 7 5 2m6-4 5 2"/></g></svg>`;
-home.innerHTML=`<div class="hp54-intro"><div class="coast95"><div><small>HOBİDAŞ  /  KIYI DEFTERİ</small><h1>Bugün kıyıda</h1><span id="greet95"></span></div></div><div class="hp54-row hp54-location"><span id="hp53gps">Konum bekleniyor</span><button id="hp53gpsbtn" type="button">${icon('fa-location-dot')} Konumu yenile</button><button type="button" data-go="PICK21">Haritadan seç</button></div></div><div class="hp-home-water" role="group" aria-label="En yakın mera su türü"><button type="button" data-home-water="sea">Tuzlu su</button><button type="button" data-home-water="fresh">Tatlı su</button></div><button type="button" class="hp55-nearest" data-go="NEAREST"><span class="hp55-pin">${icon('fa-location-dot')}</span><span><small id="hp55nearestlabel">EN YAKIN MERA · GPS BEKLENİYOR</small><b id="hp53near">—</b><small id="hp53dist">Konum bekleniyor</small></span><span>›</span></button><section class="hp54-sea">${sea}<div class="hp54-seacopy"><div class="hp54-row"><div><small id="hp54status">Koşullar bekleniyor</small><h2 id="hp54verdict">Denize çıkmadan önce.</h2><p id="hp53spot">—</p></div><div class="hp54-score"><span id="hp53score">—</span><small>KIYI KOŞULU</small></div></div><p id="hp54reason" class="hp54-muted">Model verisi bekleniyor.</p><button class="hp54-link" data-go="PUSULA">Mera ve koşulları incele ›</button></div><div class="hp54-metrics"><div><small>Rüzgâr</small><b id="hp53wind">—</b></div><div><small>Dalga</small><b id="hp54wave">—</b></div><div><small>Hava</small><b id="hp53temp">—</b></div><div><small>Basınç</small><b id="hp54pressure">—</b></div></div></section><button type="button" class="hp54-share" data-go="POST"><span class="hp54-plus">+</span><span><b>Hobidaşlarla paylaş</b><small>Avın, fotoğrafın veya yeni planın</small></span><span>›</span></button><div class="hp54-section hp-home-advice-heading"><h2>Bugün nasıl avlanalım?</h2><button class="hp54-link" data-go="HOME_ADVICE">Tüm öneriler ›</button></div><button class="hp54-rec" data-go="HOME_ADVICE">${fishArt}<span><small id="hp54rectag">SAHA TAVSİYESİ</small><b id="hp54recname">Takımını seç</b><span id="hp54recdesc">Çantana göre öneriler</span><span id="hpHomeAdviceNote" class="hp-home-advice-note">Mera koşulları bekleniyor.</span></span><span aria-hidden="true">›</span></button><div id="hp55daily"></div><details class="hp-home-feed"><summary>Arkadaşlarından haberler</summary><div class="hp54-section"><button class="hp54-link" data-go="COMMUNITY">Topluluk ›</button></div><div id="hp54feed"><p class="hp54-muted">Arkadaş akışı yükleniyor…</p></div></details>`;
+home.innerHTML=`<div class="hp54-intro"><div class="coast95"><div><small>HOBİDAŞ  /  KIYI DEFTERİ</small><h1>Bugün kıyıda</h1><span id="greet95"></span></div></div><div class="hp54-row hp54-location"><span id="hp53gps">Konum bekleniyor</span><small style="grid-column:1/-1;font-size:11px">GPS · 9.9.23</small><button id="hp53gpsbtn" type="button">${icon('fa-location-dot')} Konumu yenile</button><button type="button" data-go="PICK21">Haritadan seç</button></div></div><div class="hp-home-water" role="group" aria-label="En yakın mera su türü"><button type="button" data-home-water="sea">Tuzlu su</button><button type="button" data-home-water="fresh">Tatlı su</button></div><button type="button" class="hp55-nearest" data-go="NEAREST"><span class="hp55-pin">${icon('fa-location-dot')}</span><span><small id="hp55nearestlabel">EN YAKIN MERA · GPS BEKLENİYOR</small><b id="hp53near">—</b><small id="hp53dist">Konum bekleniyor</small></span><span>›</span></button><section class="hp54-sea">${sea}<div class="hp54-seacopy"><div class="hp54-row"><div><small id="hp54status">Koşullar bekleniyor</small><h2 id="hp54verdict">Denize çıkmadan önce.</h2><p id="hp53spot">—</p></div><div class="hp54-score"><span id="hp53score">—</span><small>KIYI KOŞULU</small></div></div><p id="hp54reason" class="hp54-muted">Model verisi bekleniyor.</p><button class="hp54-link" data-go="PUSULA">Mera ve koşulları incele ›</button></div><div class="hp54-metrics"><div><small>Rüzgâr</small><b id="hp53wind">—</b></div><div><small>Dalga</small><b id="hp54wave">—</b></div><div><small>Hava</small><b id="hp53temp">—</b></div><div><small>Basınç</small><b id="hp54pressure">—</b></div></div></section><button type="button" class="hp54-share" data-go="POST"><span class="hp54-plus">+</span><span><b>Hobidaşlarla paylaş</b><small>Avın, fotoğrafın veya yeni planın</small></span><span>›</span></button><div class="hp54-section hp-home-advice-heading"><h2>Bugün nasıl avlanalım?</h2><button class="hp54-link" data-go="HOME_ADVICE">Tüm öneriler ›</button></div><button class="hp54-rec" data-go="HOME_ADVICE">${fishArt}<span><small id="hp54rectag">SAHA TAVSİYESİ</small><b id="hp54recname">Takımını seç</b><span id="hp54recdesc">Çantana göre öneriler</span><span id="hpHomeAdviceNote" class="hp-home-advice-note">Mera koşulları bekleniyor.</span></span><span aria-hidden="true">›</span></button><div id="hp55daily"></div><details class="hp-home-feed"><summary>Arkadaşlarından haberler</summary><div class="hp54-section"><button class="hp54-link" data-go="COMMUNITY">Topluluk ›</button></div><div id="hp54feed"><p class="hp54-muted">Arkadaş akışı yükleniyor…</p></div></details>`;
 function selectSpecies(){const isFresh=!!spot().fresh;const keys=Object.keys(species).filter(k=>freshwaterKeys.includes(k)===isFresh);if(!keys.includes(adviceSpecies))adviceSpecies=keys.includes(target)?target:keys[0];return keys}
 function matching(){const x=hourData(data,activeIndex()),sp=species[adviceSpecies]||species.istavrit;return {pairs:HPForecast.pairs(gear,adviceSpecies,x,spot()),x,sp,tough:Number.isFinite(x?.wind)&&x.wind>=18||Number.isFinite(x?.current)&&x.current>=1.8}}
 function renderAdvice(){selectSpecies();const {pairs,x,sp,tough}=matching();const selected=spot();const p=pairs[0],alt=pairs.find(v=>v.l.name!==p?.l.name);const marineKnown=Number.isFinite(x?.wave);const known=!!x&&Number.isFinite(x.wind);const conditions=HPForecast.conditions(x,selected),unsafe=conditions?.hazard;const context=HPForecast.speciesContext(adviceSpecies,x,selected);advice.innerHTML=`<div class="hp54-intro"><small>SAHA TAVSİYELERİ</small><h1>Doğru takım.</h1><p class="hp54-muted">${E(selected.name)} · ${known?'Model koşulları':'Hava verisi bekleniyor'}</p></div><div class="hp54-chips">${selectSpecies().map(k=>`<button type="button" class="${k===adviceSpecies?'on':''}" data-species="${E(k)}">${E(species[k][0])}</button>`).join('')}</div><section class="hp54-panel"><div class="hp54-row hp54-reverse hp-advice-species">${HP6Art.fish(adviceSpecies)}<div class="hp-advice-species-copy"><small>HEDEF TÜR</small><h2><button type="button" class="hp54-link" data-lesson="${E(adviceSpecies)}">${E(sp[0])} · Türü incele ›</button></h2><p class="hp54-muted">${E(sp[1])}</p></div></div><p class="hp54-muted">${E(sp[2])}</p><details><summary>Tahmin dayanağı</summary><p>${E(context.lines.join(" • "))}</p>${context.source?`<a href="${context.source}" target="_blank" rel="noopener noreferrer">Bilimsel kaynak</a>`:""}<p>${E(conditions?.why.join(" • ")||"Hava modeli bekleniyor.")}</p></details></section>${unsafe?'<section class="hp54-panel"><h2>Önce güvenlik.</h2><p>Rüzgâr veya dalga modeli yüksek değer gösteriyor. Kıyı güvenliğini kontrol et; risk varsa avı ertele.</p></section>':`<section class="hp54-panel"><small>${p?'ÇANTANDA VAR · ATAR UYUMU':'TAKIMINI TAMAMLA'}</small><h2>${p?E(p.l.name):'Doğrulanabilir uyumlu takım yok'}</h2>${p?`<p>${E(p.r.name)} · ${E(fmt(p.l.max,' g'))}</p><p class="hp54-muted">${!known?'Hava verisi yok; yalnızca kayıtlı atar uyumu değerlendirildi.':tough?'Rüzgâr, dalga veya model akıntısı yükseldiğinde ip kontrolüne öncelik ver.':'Daha hafif sunumla başlayıp su katmanlarını değiştir.'}</p>`:'<p class="hp54-muted">Kamışın alt/üst atarını ve sahte toplam ağırlığını kaydet. Bu bilgiler olmadan özel eşleşme yapılmaz.</p>'}<button class="hp54-link" data-go="GEAR">Takım çantam ›</button></section>`}<section class="hp54-panel"><small>PLAN B</small><h2>Vuruş gelmezse</h2><p>${!unsafe&&alt?'Atar aralığına uyan alternatif: '+E(alt.l.name)+' ('+E(fmt(alt.l.max,' g'))+') · '+E(alt.r.name)+'. ':''}${tough?'Daha korunaklı kıyıyı değerlendir; zor koşullarda avı bırak.':'Sarım hızını, duraklama süresini ve güvenli derinliği değiştir.'}</p><p class="hp54-muted">Atar uyumu tür uygunluğunu veya av başarısını garanti etmez. Jighead, silikon ve ek parçaların toplam ağırlığını kontrol et.</p></section><div class="hp54-section"><h2>Saha rehberi</h2><button class="hp54-link" data-go="ACADEMY">Animasyonlu bilgi ›</button></div><details class="hp54-panel"><summary>Düğüm ve lider</summary><p>Bağlantıyı avdan önce çekerek kontrol et. Düğümü ıslatarak sık, aşınmış lideri değiştir.</p></details><details class="hp54-panel"><summary>Sahteye aksiyon verme</summary><p>Yavaş sarımla başla. Küçük kamış hareketleri ve kısa duraklamaları dene. Dip takılmasına dikkat et.</p></details><details class="hp54-panel"><summary>Rüzgârı okumak</summary><p>Rüzgâr yönüne, ani rüzgâra ve dalgaya bak; kaygan mendirek ve dalga alan kayalıklardan uzak dur.</p></details><button class="hp54-option" data-go="GUIDE">${icon('fa-fish')}<span>Balık rehberinin tamamı</span>›</button><button class="hp54-option" data-go="FORECAST">${icon('fa-cloud-sun')}<span>7 günlük tahmin</span>›</button>`;}
@@ -61,7 +61,10 @@ window.addEventListener('hp54feed',()=>refreshFeed(true));const timer=setInterva
 let gpsSeq=0,watchdog=0,watchId=null,fixInfo='',attemptManual=false;
 const standalone22=navigator.standalone===true||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&window.matchMedia?.('(display-mode: standalone)').matches);
 let permission22=null,requested22=false;
+let clock23=null;
 function stopGps(){
+ if(clock23!==null){clearInterval(clock23);clock23=null}
+
  clearTimeout(watchdog);
  if(watchId!==null){navigator.geolocation?.clearWatch?.(watchId);watchId=null}
  busy=false
@@ -71,7 +74,8 @@ function gpsLabel(msg){
  refreshHome();
  const line=el('userLocText');if(line&&line.textContent!==msg)line.textContent=msg;
  el('hp53gps').textContent=msg;
- for(const id of ['hp53gpsbtn','gpsBtn'])el(id).setAttribute('aria-busy',String(busy))
+ for(const id of ['hp53gpsbtn','gpsBtn'])el(id)?.setAttribute('aria-busy',String(busy));
+ if(!busy)el('hp53gpsbtn').textContent='Konumu yenile'
 }
 el('hp53gps').setAttribute('role','status');
 window.addEventListener('hp-position',()=>{
@@ -80,7 +84,7 @@ window.addEventListener('hp-position',()=>{
 });
 function gps(manual=false){
  if(!manual&&(state.mapMode==='PICK_USER'||document.hidden||state.locationSource==='manual'||Date.now()-lastGPS<(state.locationSource==='gps'?60000:4000)))return;
- if(busy&&(!manual||attemptManual&&Date.now()-lastGPS<2000))return;
+ if(busy&&(!manual||attemptManual))return;
  if(standalone22&&!manual&&!requested22&&permission22?.state!=='granted'){
   gpsLabel(permission22?.state==='denied'?'GPS 1 · Konum iznini kontrol et.':'Konum için “Konumu yenile”ye dokun ve izin ver.');
   return
@@ -145,24 +149,44 @@ function gps(manual=false){
  if(!navigator.geolocation)return fail(0);
  gpsLabel('Konum aranıyor…'+previous);
  if(standalone22){
-  // Request directly from the tap. A second request only follows a completed error.
+  const tick=()=>{
+   if(!current())return;
+   const seconds=Math.max(0,Math.floor((Date.now()-lastGPS)/1000));
+   el('hp53gpsbtn').textContent='Aranıyor · '+seconds+' sn';
+   const line=el('userLocText');if(line)line.textContent=gpsStatus+' · '+seconds+' sn'
+  };
+  tick();clock23=setInterval(tick,1000);
+ }
+ if(standalone22){
+  // A cancellable watch first, then a single cached-or-fresh request on silence.
+  const geo=navigator.geolocation;
   function locate(exact){
    if(!current())return;
-   const timeout=exact?15000:10000;
+   phase=exact?1:2;
+   const active=()=>current()&&phase===(exact?1:2);
    clearTimeout(watchdog);
-   watchdog=setTimeout(()=>fail(3),timeout+15000);
    function error(e){
-    if(!current())return;
+    if(!active())return;
     clearTimeout(watchdog);
     if(e?.code===1)return fail(1);
     if(!exact)return fail(e?.code===3?3:2);
-    gpsLabel('Yaklaşık konum deneniyor…'+previous);
+    phase=2;
+    if(watchId!==null){geo.clearWatch?.(watchId);watchId=null}
+    gpsLabel('İkinci konum denemesi…'+previous);
     locate(false)
    }
+   const options={enableHighAccuracy:exact,timeout:exact?10500:8500,maximumAge:exact?0:90000};
+   watchdog=setTimeout(()=>error({code:3}),exact?12000:10000);
+   function success(pos){
+    if(!active())return;
+    try{if(!accept(pos,true))error({code:2})}
+    catch{if(active())fail(2);else gpsLabel('GPS 4 · Konum alındı ama ekran güncellenemedi.')}
+   }
    try{
-    navigator.geolocation.getCurrentPosition(pos=>{
-     if(current()&&!accept(pos,true))error({code:2})
-    },error,{enableHighAccuracy:exact,timeout,maximumAge:exact?0:90000})
+    if(exact&&geo.watchPosition){
+     const wid=geo.watchPosition(success,error,options);
+     if(active())watchId=wid;else geo.clearWatch?.(wid)
+    }else geo.getCurrentPosition(success,error,options)
    }catch(e){error({code:e.name==='SecurityError'?1:2})}
   }
   locate(true);return
@@ -182,7 +206,10 @@ try{navigator.permissions?.query?.({name:'geolocation'}).then(permission=>{
   if(permission.state==='granted'&&!busy&&!document.hidden&&state.locationSource!=='manual'){lastGPS=0;gps()}
  })
 }).catch(()=>{});}catch{}
-el('hp53gpsbtn').onclick=()=>gps(true);el('gpsBtn').onclick=()=>gps(true);
+function tap23(){
+ try{gps(true)}catch{gpsSeq++;stopGps();gpsLabel('GPS 5 · Konum isteği başlatılamadı.')}
+}
+el('hp53gpsbtn').onclick=tap23;el('gpsBtn').onclick=tap23;
 const motion=el('hp53motion');try{motion.checked=localStorage.getItem('hp53_still')==='1'}catch{};document.documentElement.classList.toggle('hp53-still',motion.checked);motion.onchange=()=>{document.documentElement.classList.toggle('hp53-still',motion.checked);try{localStorage.setItem('hp53_still',motion.checked?'1':'0')}catch{}};
 const obs=new MutationObserver(()=>{if(current==='HOME'||current==='ADVICE')refreshHome()});for(const id of ['overallScoreValue','wxTemp','wxWindSpeed','wxPressure','userLocText','lastUpdatedLabel']){const e=el(id);if(e)obs.observe(e,{childList:true,subtree:true,characterData:true})}
 document.addEventListener('DOMContentLoaded',()=>gps(),{once:true});
