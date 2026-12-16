@@ -433,8 +433,8 @@
             spotMarkersMap = {};
 
             mapInstance = L.map('meraMap', {
-                center: [41.015, 28.88],
-                zoom: 10,
+                center: state.locationSource==='demo' ? [39,35] : [state.userLat,state.userLon],
+                zoom: state.locationSource==='demo' ? 4 : 13,
                 zoomControl: true,
                 attributionControl: true
             });
@@ -570,8 +570,13 @@
             const container = document.getElementById('meraMap');
             if (!container) return;
 
-            const minLon = 26.1, maxLon = 31.0;
-            const minLat = 40.0, maxLat = 41.5;
+            const known = state.locationSource!=='demo';
+            const focus = state.mapSpotChosen24 && state.selectedSpot;
+            const lat = focus ? focus.lat : known ? state.userLat : 39;
+            const lon = focus ? focus.lon : known ? state.userLon : 35;
+            const span = focus||known ? 0.32 : 10.5;
+            const minLon=lon-span, maxLon=lon+span;
+            const minLat=lat-span/2, maxLat=lat+span/2;
             const W = 800, H = 420;
 
             const project = (lat, lon) => {
@@ -726,6 +731,7 @@
                 }).addTo(mapInstance);
             }
 
+            state.mapSpotChosen24 = true;
             state.selectedSpot = customSpot;
             updateMapVisuals();
             fetchSpotWeather(customSpot);
@@ -761,7 +767,7 @@
             if (selectNearest) {
                 const sorted = getSpotsSortedByDistance();
                 if (sorted.length > 0) {
-                    selectSpotById(sorted[0].id);
+                    selectSpotById(sorted[0].id, true);
                 }
             } else {
                 updateMapVisuals();
@@ -835,7 +841,7 @@
             }).join('');
         }
 
-        function selectSpotById(spotId) {
+        function selectSpotById(spotId, fromLocation = false) {
             const found = SPOTS_DB.find(s => s.id === spotId);
             if (!found) return;
 
@@ -844,6 +850,7 @@
                 customSpotMarker = null;
             }
 
+            state.mapSpotChosen24 = !fromLocation;
             state.selectedSpot = found;
             renderSpotList();
             updateMapVisuals();
@@ -872,12 +879,17 @@
                 mapInstance.removeLayer(distanceLine);
             }
 
-            if(state.locationSource==='demo'){mapInstance.setView([state.selectedSpot.lat,state.selectedSpot.lon],12);return}
+            if(state.locationSource==='demo'){
+                if(state.mapSpotChosen24)mapInstance.setView([state.selectedSpot.lat,state.selectedSpot.lon],12);
+                else mapInstance.setView([39,35],4,{animate:false});
+                return
+            }
             distanceLine = L.polyline(
                 [[state.userLat, state.userLon], [state.selectedSpot.lat, state.selectedSpot.lon]],
                 { color: '#22d3ee', weight: 2.5, dashArray: '6, 6', opacity: 0.9 }
             ).addTo(mapInstance);
 
+            if(!state.mapSpotChosen24){mapInstance.setView([state.userLat,state.userLon],13,{animate:false});return}
             const bounds = L.latLngBounds([
                 [state.userLat, state.userLon],
                 [state.selectedSpot.lat, state.selectedSpot.lon]
@@ -1690,9 +1702,9 @@
             loadJournalFromStorage();
             setStarRating(4);
 
-            // Başlangıçta Büyükçekmece konumuna göre en yakın merayı sırala ve seç
+            // Keep an explicit selection if the map loads after GPS or a deep link.
             const nearestSpots = getSpotsSortedByDistance();
-            state.selectedSpot = nearestSpots[0] || SPOTS_DB[0];
+            if (!state.mapSpotChosen24) state.selectedSpot = nearestSpots[0] || SPOTS_DB[0];
             renderSpotList();
             updateMapVisuals();
             refreshMapSize();
