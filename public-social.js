@@ -275,7 +275,7 @@ function start13(uid){
  if(!uid||!db.channel)return;
  pulse13();beat13=setInterval(()=>{if(!document.hidden)pulse13()},14000);
  const changed=({new:m})=>{
- if(auth()!==uid||document.hidden)return;
+ if(auth()!==uid||document.hidden||!m)return;
  if(activeChat13&&[m.sender,m.recipient].includes(activeChat13.id))activeChat13.sync();
  else {refreshInbox13?.();if(m.recipient===uid)badges96()}
  };
@@ -285,7 +285,12 @@ function start13(uid){
 }
 document.addEventListener('visibilitychange',()=>{pulse13();if(!document.hidden){activeChat13?.sync();refreshInbox13?.()}});
 window.addEventListener('pagehide',()=>pulse13(false));
-window.addEventListener('pageshow',()=>{pulse13();activeChat13?.sync()});
+function resume25(){
+ if(document.hidden||!me)return;
+ pulse13();activeChat13?.sync();refreshInbox13?.();badges96()
+}
+window.addEventListener('online',resume25);
+window.addEventListener('pageshow',e=>{if(e.persisted)resume25()});
 function swipe13(x,reply){
  let start;
  x.addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('button,details,audio,input,a')?e.touches[0]:null},{passive:true});
@@ -700,10 +705,11 @@ function mini96(id,caption,cb){
  line(x,memberName(id),'b');line(x,caption,'small');return b
 }
 function icon96(icon,title,fn){const b=button('',fn,'icon96');b.setAttribute('aria-label',title);b.title=title;b.innerHTML='<i class="fa-solid fa-'+icon+'" aria-hidden="true"></i><span>'+title+'</span>';return b}
+let badgeSeq25=0;
 async function badges96(){
- if(!me||document.hidden)return;const stamp=epoch,uid=auth();
+ if(!me||document.hidden)return;const stamp=epoch,uid=auth(),request25=++badgeSeq25;
  try{const [a,b]=await Promise.all([table('alerts').select('id',{head:true,count:'exact'}).eq('seen',false).neq('kind','dm'),table('dm').select('id',{head:true,count:'exact'}).eq('recipient',uid).eq('seen',false)]);
- if(stamp!==epoch||a.error||b.error)return;
+ if(request25!==badgeSeq25||stamp!==epoch||a.error||b.error)return;
  for(const [id,count,title] of [['alert96',a.count,'Bildirimler'],['mail96',b.count,'Mesajlar']]){const e=$(id);if(e){if(count)e.dataset.unread=count>99?'99+':String(count);else delete e.dataset.unread;e.setAttribute('aria-label',title+(count?' · '+count+' okunmamış':''))}}
  }catch{}
 }
@@ -750,7 +756,7 @@ function invite18(raw){
  const date=/^(\d{1,2}) (\S+) (\d{4})(?: \S+)? (\d\d:\d\d) TSİ$/.exec(when);
  const month=date&&'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ').indexOf(date[2])+1;
  const start=month?Date.parse(date[3]+'-'+String(month).padStart(2,'0')+'-'+date[1].padStart(2,'0')+'T'+date[4]+'+03:00'):NaN;
- return {when,p,start}
+ return Number.isFinite(start)?{when,p,start}:null
 }
 function card18(x,m,form,rows){
  let card=x.querySelector('.invite18');
@@ -770,6 +776,7 @@ function card18(x,m,form,rows){
    try{
     const prev=await query(table('dm').select('id,removed16').eq('sender',m.recipient).eq('recipient',m.sender).eq('reply13',m.id).eq('body','Katılıyorum'));
     if(!x.isConnected||auth()!==m.recipient)return;
+    if(start<=Date.now()){join.textContent='Süresi geçti';return}
     if(!prev.some(r=>!r.removed16))await query(table('dm').insert({recipient:m.sender,body:'Katılıyorum',reply13:m.id}));
     join.textContent='Katıldın';form.sync16(true)
    }catch(e){join.disabled=false;join.textContent='Katıl';alert('Katılım doğrulanamadı. Tekrar dene.')}
@@ -797,17 +804,23 @@ function chat96(id){
  try{
  const rows=await query(table('dm').select('id,sender,recipient,body,created_at,seen,has_media,story_origin,sr13,rr13,reply13,edited16,removed16').or('and(sender.eq.'+uid+',recipient.eq.'+id+'),and(sender.eq.'+id+',recipient.eq.'+uid+')').order('created_at',{ascending:false}).limit(limit));
  if(!active96(s))return;
- const key=rows.map(x=>x.id+x.seen+x.sr13+x.rr13+x.edited16).join();
+ const key=JSON.stringify(rows.map(x=>[x.id,x.seen,x.sr13,x.rr13,x.edited16,x.removed16]));
+ if(key===last){
+ for(const card of box.querySelectorAll('.invite18')){
+  const b=card.join18;
+  if(b&&!b.disabled&&card.info18.start<=Date.now()){b.disabled=true;b.textContent='Süresi geçti'}
+ }
+}
  if(key!==last||!box.childNodes.length){
  const pinned=force||!last||box.scrollHeight-box.scrollTop-box.clientHeight<75,dist=box.scrollHeight-box.scrollTop;last=key;const previous=box.firstChild;if(previous&&!previous.classList?.contains('bubble96'))previous.remove();
  for(const [k,n] of nodes)if(!rows.some(m=>m.id===k)){n.remove();nodes.delete(k)}
  if(rows.length===limit)box.prepend(button('Daha eski mesajlar',()=>{limit+=60;sync()},'pub-link'));
  if(!rows.length)line(box,'Sohbeti başlat. Mesajları yalnızca ikiniz görebilirsiniz.','small');
  for(const m of rows.slice().reverse()){
- if(hidden.has(m.id))continue;let existing=nodes.get(m.id);if(existing&&existing.dataset.edited!==String(m.edited16)){existing.remove();nodes.delete(m.id);existing=null}
+ if(hidden.has(m.id))continue;let existing=nodes.get(m.id);if(existing&&existing.dataset.edited!==JSON.stringify([m.edited16,m.removed16])){existing.remove();nodes.delete(m.id);existing=null}
  if(existing){if(m.removed16)continue;card18(existing,m,form,rows);decorate13(existing,m,form,rows,nodes,hidden);if(existing.dataset.seen!==String(m.seen)){existing.dataset.seen=String(m.seen);if(m.sender===uid)existing.querySelector('.stamp10').textContent=hp61Date(m.created_at)+(m.seen?' · Görüldü':' · Gönderildi')}continue}
  const mine=m.sender===uid,x=el96('div',mine?'bubble96 mine96':'bubble96',box);
- nodes.set(m.id,x);x.dataset.edited=String(m.edited16);x.dataset.seen=String(m.seen);{const next=rows.slice(0,rows.indexOf(m)).reverse().find(y=>nodes.has(y.id));if(next)box.insertBefore(x,nodes.get(next.id))}
+ nodes.set(m.id,x);x.dataset.edited=JSON.stringify([m.edited16,m.removed16]);x.dataset.seen=String(m.seen);{const next=rows.slice(0,rows.indexOf(m)).reverse().find(y=>nodes.has(y.id));if(next)box.insertBefore(x,nodes.get(next.id))}
  if(m.removed16){line(x,'Mesaj silindi','small');continue}if(m.edited16)line(x,'Düzenlendi','small');actions10(x,m,form,key10,hidden);if(!card18(x,m,form,rows))content14(x,m.body);if(m.has_media||m.story_origin)inline9910(x,m,box,observers);line(x,hp61Date(m.created_at)+(mine?(m.seen?' · Görüldü':' · Gönderildi'):''),'small').classList.add('stamp10');decorate13(x,m,form,rows,nodes,hidden)}
  box.scrollTop=pinned?box.scrollHeight:box.scrollHeight-dist;
  }

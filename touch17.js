@@ -66,7 +66,7 @@ const tabs=Array.from(document.querySelectorAll('.hp53-nav [data-hpnav]')).map(b
 const stack=[],ai=()=>$('.hp61-ai:not([hidden])'),visible=()=>ai()?'FISH_AI':page();
 let previous=page(),reverse=false,dir=1;
 function animate(el){
- if(!el||document.documentElement.classList.contains('hp53-still')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(!el?.animate||document.documentElement.classList.contains('hp53-still')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  el.animate([{opacity:.48,transform:'translateX('+dir*28+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:255,easing:'cubic-bezier(.2,.8,.25,1)'})
 }
 new MutationObserver(()=>{
@@ -81,15 +81,21 @@ function back(){
  reverse=true;dir=-1;window.hpOpen17(last?.[0]||'HOME');requestAnimationFrame(()=>scrollTo(0,last?.[1]||0))
 }
 let start;
+document.addEventListener('touchmove',e=>{
+ if(!start)return;
+ if(e.touches.length!==1){start=null;return}
+ const p=e.touches[0],dy=Math.abs(p.clientY-start.y);
+ if(dy>16&&dy>Math.abs(p.clientX-start.x))start=null
+},{passive:true});
 document.addEventListener('touchstart',e=>{
- start=null;if(e.touches.length!==1||visualViewport?.scale>1.01)return;
+ start=null;if(e.touches.length!==1||window.visualViewport?.scale>1.01)return;
  const t=e.target;if(t.closest('#meraMap,.leaflet-container,input,textarea,select,video,audio,canvas,iframe,[contenteditable=true],.bubble96,.times10,.plot999,.story96'))return;
  for(let n=t;n&&n!==document.body;n=n.parentElement)if(n.scrollWidth>n.clientWidth+5&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;
  const a=e.touches[0];start={x:a.clientX,y:a.clientY,at:Date.now(),tab:visible(),dialog:t.closest('dialog[open]'),overlay:t.closest('.hp54-overlay')}
 },{passive:true});
 document.addEventListener('touchcancel',()=>start=null,{passive:true});
 document.addEventListener('touchend',e=>{
- const a=start;start=null;if(!a||e.touches.length||Date.now()-a.at>750||a.tab!==visible()||getSelection()?.toString())return;
+ const a=start;start=null;if(!a||!e.changedTouches.length||e.touches.length||Date.now()-a.at>750||a.tab!==visible()||getSelection()?.toString())return;
  const dx=e.changedTouches[0].clientX-a.x,dy=e.changedTouches[0].clientY-a.y;
  if(Math.abs(dx)<Math.max(62,innerWidth*.15)||Math.abs(dx)<Math.abs(dy)*1.8)return;
  const right=dx>0;
@@ -99,7 +105,7 @@ document.addEventListener('touchend',e=>{
  if(a.overlay&&!ai()){if(right)a.overlay.querySelector('.hp54-close')?.click();return}
  if(ai()&&ai().querySelector('img:not([hidden])'))return;
  const idx=tabs.indexOf(a.tab);
- if(right&&(a.x<48||idx<0)){if(ai())ai().querySelector('.hp54-close')?.click();else back();return}
+ if(right&&(a.x<48||idx<=0)){if(ai())ai().querySelector('.hp54-close')?.click();else back();return}
  if(idx<0)return;
  const next=tabs[idx+(right?-1:1)];if(!next)return;
  dir=right?-1:1;

@@ -287,3 +287,15 @@ html.night999 body .hp53-nav,html.night999 body .sheet17 header,html.night999 bo
 #hp53home #hp53gps{grid-column:1/-1;font-size:12px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
 #hp53home .hp54-location button{min-height:44px;text-align:center;border-radius:13px;padding:7px;font-size:13px;font-weight:700}
 #hp53home .hp54-location [data-go=PICK21]{color:inherit;background:transparent;border:1px solid currentColor}
+
+#hp53home .hp54-location:has(#hp53gps){gap:6px;padding-top:7px}
+#hp53home #hp53gps:empty{display:none}
+#hp53home .hp54-location button,.chatLog96 .invite18>*{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.chatLog96 .invite18{grid-template-columns:minmax(0,1fr)}
+.chatLog96 .invite18 a{line-height:1.4;text-underline-offset:3px}
+html.night999 body #hp53home #hp53gps{color:#dbede4!important}
+html.night999 body #hp53home .hp54-location :is(#hp53gpsbtn,[data-go=PICK21]){background:#204639!important;color:#f1fff8!important;border:1px solid #719788!important}
+html.night999 body .chatLog96 :is(.invite18 a,.place14 a){color:#c1f5db!important}
+html.night999 body .chatLog96 .mine96 .invite18 a{color:white!important}
+html.night999 body .chatLog96 .invite18 button:disabled{opacity:1;background:#2e4b43!important;color:#e2eee8!important}
+@media(max-width:380px){#hp53home .hp54-location button{font-size:12px;padding-inline:4px}.chatLog96 .invite18{gap:4px}}
