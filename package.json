@@ -1,0 +1,8 @@
+{
+  "name": "hobidas-pusula",
+  "private": true,
+  "scripts": {
+    "test": "node tests/forecast.test.cjs && node tests/game.test.cjs && node tests/release.test.cjs && node tests95.cjs && node check994.cjs && node check995.cjs && node check999.cjs",
+    "start": "python -m http.server 8765"
+  }
+}

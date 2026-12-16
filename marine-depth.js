@@ -5,9 +5,8 @@ const num=v=>typeof v==='number'&&Number.isFinite(v);
 const get=async url=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
 async function queryDepth(s){
  const q=encodeURIComponent(`POINT(${s.lon} ${s.lat})`);
- try{const j=await get('https://rest.emodnet-bathymetry.eu/depth_sample?geom='+q);if(num(j.avg)&&j.avg>0&&j.avg<12000)return {depth:j.avg,source:'EMODnet',resolution:'~115 m nominal DTM'};}catch{}
- // OpenTopoData publishes elevation relative to datum: only negative values represent depth.
- try{const j=await get('https://api.opentopodata.org/v1/emod2018,gebco2020?locations='+encodeURIComponent(`${s.lat},${s.lon}`)+'&interpolation=nearest');const r=j.status==='OK'&&j.results?.[0];if(r&&num(r.elevation)&&r.elevation<0&&r.elevation>-12000)return {depth:-r.elevation,source:r.dataset==='emod2018'?'EMODnet 2018 / Open Topo Data':'GEBCO 2020 / Open Topo Data',resolution:r.dataset==='emod2018'?'~100 m':'~450 m'};}catch{}
+ // EMODnet returns elevation (negative = below sea level). OpenTopoData was removed: its public API sends no CORS header.
+ try{const j=await get('https://rest.emodnet-bathymetry.eu/depth_sample?geom='+q);if(num(j.avg)&&j.avg<0&&j.avg>-12000)return {depth:-j.avg,source:'EMODnet'+(j.reference?.identifier?' / '+j.reference.identifier:''),resolution:'~115 m nominal DTM'};}catch(e){console.warn('Derinlik alınamadı',e.message)}
  return {depth:null};
 }
 window.depth999=queryDepth;window.hpDepth995=s=>{const r=cache.get(pointKey(s));return r&&Date.now()-r.at<86400000?r.depth:null};
