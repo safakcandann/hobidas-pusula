@@ -11,7 +11,7 @@ ctx.state.selectedSpot=rows[0];el('gdw994').checked=true;let count=0;
 ctx.L={layerGroup:()=>({addTo(){return this},clearLayers(){count=0}}),marker:()=>({addTo(){count++;return this},on(){}}),divIcon(){},latLngBounds:()=>({getCenter(){}})};
 ctx.window.hp994Map({getBounds:()=>({contains:()=>true}),latLngToContainerPoint:()=>({x:5,y:12}),getZoom:()=>5,on(){}});
 assert.equal(count,2);el('gdw994').checked=false;ctx.window.redraw994();assert.equal(count,1);assert(el('selected994').textContent.includes('Av ve erişim'));
-let src=read('supabase/functions/hp-weather994/index.ts');let fits=eval('('+src.slice(src.indexOf('function fits')).replaceAll(':any','')+')');
+let src=read('hp-weather994.ts');let fits=eval('('+src.slice(src.indexOf('function fits')).replaceAll(':any','')+')');
 const v={wind:18,wave:.5,code:3,rain:25,gust:30},w={wind:18,wave:.5};assert(fits(v,w));
 for(const k in v){assert(!fits({...v,[k]:null},w));assert(!fits({...v,[k]:v[k]+1},w))}
 console.log('800 IDs, 698 references, map clusters, selection, weather thresholds OK');

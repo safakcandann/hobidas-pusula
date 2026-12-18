@@ -798,6 +798,7 @@
         }
 
         function getSpotsSortedByDistance() {
+            window.HPSeason?.seedAll();
             return SPOTS_DB.map(spot => ({
                 ...spot,
                 distanceKm: haversineKm(state.userLat, state.userLon, spot.lat, spot.lon)

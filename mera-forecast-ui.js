@@ -24,7 +24,7 @@ function shoreSummary(s,fish){
  if(!panel){
    panel=document.createElement('div');
    panel.id='shore97';
-   heading.append(panel);
+   (document.getElementById('insightV10')||heading).append(panel);
  }
  const saved=ownRows(s);
  const local=fish.filter(r=>r.tier===0);
@@ -130,6 +130,6 @@ panel.querySelectorAll('[data-hp94remove]').forEach(b=>b.onclick=()=>{if(confirm
 function forecast(){if(page!=='FORECAST')return;const s=spot(),rows=(data?.w?.hourly?.time||[]).map((_,i)=>hourData(data,i)).filter(x=>x&&A.parseTime(x.time)>=Date.now()),day=data?.w?.daily?.sunrise?.[forecastDay]?.slice(0,10)||localNow().slice(0,10),plan=HPForecast.bestWindow(rows.filter(x=>x.time.startsWith(day)),s,target),r=list(s).find(x=>x.id===target),x=plan?.first,ctx=HPForecast.conditions(x,s);const el=document.createElement('section');el.className='v4card hp94-forecast';el.innerHTML=`<p class="hp94-kicker">AV PLANI</p><h3>${E(r?.name||'Hedef tür')} · ${E(s.name)}</h3><div class="hp94-cols"><div><small>Atış ve kıyı koşulları</small><b>${plan?plan.value+'/100':'—'}</b></div><div><small>Tür uygunluğu · ${E(plan?.fit?.trust||'Yetersiz')} güven</small><b>${plan?.fit?.n!=null?plan.fit.n+'/100':'Veri yetersiz'}</b></div><div><small>Tür bilgisinin dayanağı</small><b>${E(r?.label||'Veri yok')}</b></div></div>${history95(r)}${plan?`<p>Önerilen 2 saat: <b>${E(plan.start.slice(11))}–${E(plan.end.slice(11))}</b>${plan.end.slice(0,10)!==plan.start.slice(0,10)?' (ertesi gün)':''}</p><p>${E(plan.reasons.join(' · ')||'Fiziksel model koşullarına göre seçildi.')}</p><div class="hp94-cols"><div><small>Su yüzeyi (model)</small><b>${Number.isFinite(x.sea)?x.sea.toFixed(1)+' °C':'—'}</b></div><div><small>Akıntı (model)</small><b>${Number.isFinite(x.current)?x.current.toFixed(1)+' km/sa':'—'}</b></div><div><small>Basınç değişimi (3 sa)</small><b>${Number.isFinite(x.trend)?x.trend.toFixed(1)+' hPa':'—'}</b></div><div><small>Işık</small><b>${({day:'Gündüz',night:'Gece',twilight:'Alacakaranlık'})[A.light(x)]||'—'}</b></div></div>`:'<p>Bu gün için kesintisiz, risksiz iki saat bulunamadı ya da veri eksik.</p>'}<p class="hp94-muted">Su sıcaklığı, akıntı ve basınç açıklayıcıdır; doğrulanmamış biyolojik katsayı uygulanmaz. Kıyıda ölçüm değildir. Av garantisi ya da yüzdelik yakalama ihtimali değildir.</p><a href="${A.SOURCES.weather}" target="_blank" rel="noopener noreferrer">Model kaynakları · Open-Meteo</a>`;mod.querySelector('.hp94-forecast')?.remove();mod.prepend(el);}
 const oldMarine=renderMarine;renderMarine=function(){oldMarine();guide(spot());};
 const oldShore=window.renderShoreNotes;window.renderShoreNotes=function(s){oldShore?.(s);guide(s);};
-const oldForecast=renderForecast;renderForecast=function(){oldForecast();forecast();};
+hpViews.add('forecast','conditions',20,()=>{forecast();});
 if(state.selectedSpot)guide(state.selectedSpot);
 })();

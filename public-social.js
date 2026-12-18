@@ -19,7 +19,7 @@ const publicIdentityNotice='İlk açık işleminde mevcut profil adın ve fotoğ
 async function ensurePublicProfile(){if(!user)return false;if(!me){setupProfile();return false}return true}
 async function action(b,fn){const stamp=epoch;b.disabled=true;try{await fn()}catch(e){if(stamp===epoch)error(e)}finally{b.disabled=false}}
 async function compress(file,small=false){if(!file?.size)return null;if(file.size>20e6)throw Error('Fotoğraf 20 MB altında olmalı.');const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas'),s=Math.min(1,(small?256:900)/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(let q=small?.72:.81;q>=.15;q-=.1){const x=c.toDataURL('image/jpeg',q);if(x.length<=(small?100000:350000))return x}throw Error('Fotoğraf sıkıştırılamadı.')}finally{URL.revokeObjectURL(url)}}
-function account(register=false){const r=modal(register?'Hesap oluştur':'Hesabım');r.innerHTML=`<p>Hobidaş Pusula herkese açık. Gönderi, yorum ve ilan için hesabına giriş yap.</p><form><label>E-posta<input name="email" type="email" required autocomplete="email"></label><label>Parola<input name="password" type="password" minlength="${register?10:1}" required autocomplete="${register?'new-password':'current-password'}"></label><button type="submit" class="pub-primary">${register?'Hesap oluştur':'Giriş yap'}</button></form>`;r.append(button(register?'Zaten hesabım var':'Yeni hesap oluştur',()=>account(!register)));if(!register)r.append(button('Parolamı unuttum',()=>resetPassword()));const f=r.querySelector('form');f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),b=f.querySelector('button');action(b,async()=>{const email=String(v.get('email')).trim(),password=String(v.get('password'));if(register){const data=await query(db.auth.signUp({email,password,options:{emailRedirectTo:'https://safakcandann.github.io/hobidas-pusula/'}}));if(!data?.session)status('Doğrulama e-postası gönderildiyse bağlantıyı açıp giriş yap.');}else await query(db.auth.signInWithPassword({email,password}));})}}
+function account(register=false){const r=modal(register?'Hesap oluştur':'Hesabım');r.innerHTML=`<p>Hobidaş Pusula herkese açık. Gönderi, yorum ve ilan için hesabına giriş yap.</p><form><label>E-posta<input name="email" type="email" required autocomplete="email"></label><label>Parola<input name="password" type="password" minlength="${register?10:1}" required autocomplete="${register?'new-password':'current-password'}"></label>${register?'<p class="hp-legal-note">Hesap oluşturmadan önce <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve KVKK aydınlatma metnini</a> okuyabilirsin.</p>':''}<button type="submit" class="pub-primary">${register?'Hesap oluştur':'Giriş yap'}</button></form>`;r.append(button(register?'Zaten hesabım var':'Yeni hesap oluştur',()=>account(!register)));if(!register)r.append(button('Parolamı unuttum',()=>resetPassword()));const f=r.querySelector('form');f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),b=f.querySelector('button');action(b,async()=>{const email=String(v.get('email')).trim(),password=String(v.get('password'));if(register){const data=await query(db.auth.signUp({email,password,options:{emailRedirectTo:'https://safakcandann.github.io/hobidas-pusula/'}}));if(!data?.session)status('Doğrulama e-postası gönderildiyse bağlantıyı açıp giriş yap.');}else await query(db.auth.signInWithPassword({email,password}));})}}
 function resetPassword(){const r=modal('Parola sıfırla');r.innerHTML='<form><label>E-posta<input name="email" type="email" required></label><button class="pub-primary">Bağlantı iste</button></form>';r.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target;action(f.querySelector('button'),async()=>{await query(db.auth.resetPasswordForEmail(new FormData(f).get('email'),{redirectTo:'https://safakcandann.github.io/hobidas-pusula/'}));status('Hesap varsa sıfırlama bağlantısı gönderilir.')})}}
 function recovery(){const r=modal('Yeni parola');r.innerHTML='<form><label>Yeni parola<input name="password" type="password" minlength="10" required autocomplete="new-password"></label><button class="pub-primary">Kaydet</button></form>';r.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target;action(f.querySelector('button'),async()=>{await query(db.auth.updateUser({password:new FormData(f).get('password')}));d.close()})}}
 function setupProfile(){if(!user)return account();const uid=auth(),r=modal(me?'Profili düzenle':'Hobidaş profilini oluştur');r.innerHTML=`<p>Adın, seçtiğin fotoğrafın ve açıkça paylaştığın içerikler kayıtlı tüm kullanıcılara görünür. Herkese açık gönderiler tüm üyelere, arkadaş gönderileri yalnızca arkadaşlarına görünür. Kaydettiğinde mevcut profil adın ve seçtiğin fotoğraf genel profilinde kullanılır.</p><form><label>Görünen ad<input name="name" required minlength="2" maxlength="60" value="${E(me?.name||oldPeople.get(uid)?.name||'')}"></label><label>Profil fotoğrafı (isteğe bağlı)<input name="photo" type="file" accept="image/*"></label><label class="pub-check"><input name="remove" type="checkbox"> Mevcut fotoğrafı kaldır</label><label class="pub-check"><input type="checkbox" required> Profilimin tüm kayıtlı kullanıcılara görünmesini kabul ediyorum.</label><button class="pub-primary">Kaydet</button></form>`;r.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target,v=new FormData(f);action(f.querySelector('button'),async()=>{let photo=v.get('remove')?null:(me?.photo??oldPeople.get(uid)?.photo??null);if(v.get('photo')?.size)photo=await compress(v.get('photo'),true);if(auth()!==uid)return;me=await query(table('profiles').upsert({owner:uid,name:String(v.get('name')).trim(),photo}).select('owner,name,photo,bag').single());people.set(uid,me);oldPeople.set(uid,me);paintHeader();d.close();renderPublic()})}}
@@ -652,7 +652,7 @@ if(rows.length){
  searchBox.oninput=()=>{let count=0;const q=normalize(searchBox.value.trim());for(const [elem,t] of cards){const show=t.includes(q);elem.style.setProperty('display',show?'':'none','important');if(show)count++}hint.textContent=count+' / '+rows.length+' içerik'};
 }
 list.append(fragment);if((old.length===feedLimit||latest.length===feedLimit)&&feedLimit<1000)list.append(button('Daha eski kayıtları göster',()=>{feedLimit=Math.min(1000,feedLimit+50);renderPublic()}));if(!rows.length)list.textContent=f?'Arkadaşların henüz paylaşım yapmadı.':k==='posts'?'Henüz gönderi yok. İlk paylaşımı yap.':'Henüz genel ilan yok.'}).catch(e=>{if(n===req)list.textContent=e.message||'Akış alınamadı.'})}
-renderCommunity=function(){viewLegacy=false;mod.replaceChildren();const root=document.createElement('section');root.id='hpPubCommunity';mod.append(root);renderPublic()};
+hpViews.add('community','public',0,()=>{viewLegacy=false;mod.replaceChildren();const root=document.createElement('section');root.id='hpPubCommunity';mod.append(root);renderPublic()});
 window.hp62Club=section=>tools96(section);
 window.hp62OpenCompose=()=>compose('posts');
 async function change(event,session){const uid=session?.user?.id||null;if(uid===auth()&&event!=='PASSWORD_RECOVERY')return;const t=++epoch;++req;++dialogSeq;start13(null);user=session?.user||null;me=null;legacy=false;accountReady=false;refresh98();friendsOnly=false;feedLimit=50;people.clear();oldPeople.clear();if(d.open)d.close();paintHeader();renderPublic();if(event==='PASSWORD_RECOVERY'){recovery();return}window.hp96Session=null;if(viewLegacy)renderCommunity();if(!user){if(waiting96)document.querySelector('[data-hpnav=COMMUNITY]')?.click();return}try{await query(db.rpc('hp96_join'));if(t!==epoch)return;const [p,l]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',uid).maybeSingle()),query(db.from('hp_members').select('id').eq('id',uid).maybeSingle())]);if(t!==epoch)return;me=p;legacy=!!l;if(p)people.set(uid,p);if(legacy)await legacyProfiles();if(t!==epoch)return;accountReady=true;refresh98();paintHeader();renderPublic();start13(uid);badges96();destination96()}catch(e){if(t===epoch){modal('Bağlantı hatası');error(e)}}}
@@ -768,6 +768,14 @@ function card18(x,m,form,rows){
   card=el96('div','invite18',x);card.info18=info;
   line(card,'Birlikte ava çıkalım mı?','strong');line(card,when);
   const a=el96('a','',card);a.href=url14(p);a.target='_blank';a.rel='noopener noreferrer';a.textContent=p.name+' · Haritada aç ↗';
+  const calendar=button('Takvime ekle',()=>{
+   const fmt=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hobidas//Pusula 10//TR','BEGIN:VEVENT',
+    'UID:'+m.id+'@hobidas','DTSTAMP:'+fmt(Date.now()),'DTSTART:'+fmt(start),'SUMMARY:Av daveti',
+    'GEO:'+p.lat+';'+p.lon,'URL:'+url14(p),'END:VEVENT','END:VCALENDAR',''];
+   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+   link.download='Hobidas-Av.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  });card.append(calendar);
   card.append(button('Merayı aç',()=>{if(d.open)d.close();showPage('PUSULA');selectSpotById(p.id)}));
   const join=button('Katıl',async()=>{
    if(join.disabled||auth()!==m.recipient||!x.isConnected)return;
@@ -836,7 +844,9 @@ function chat96(id){
  try{const yes=await query(db.rpc('hp_typing16',{peer_id:id,writing}));typing.textContent=yes?'Yazıyor…':''}catch{typing.textContent=''}};
  const timer16=setInterval(()=>form.typing16(null),3000);form.addEventListener('submit',()=>form.typing16(false));
  const cleanupVoice=composer12(form,id,s,sync,box);activeChat13={id,sync,badge:el96('span','online13',top)};pulse13();
- let cycles=0;const tick=setInterval(()=>{if(!connected13||++cycles%5===0)sync()},4500);cleanup96=()=>{clearInterval(timer16);form.typing16(false);activeChat13=null;pulse13();clearInterval(tick);cleanupVoice();observers.forEach(stop=>stop());box.querySelectorAll("audio").forEach(a=>a.pause())};sync(true);
+ const resume=()=>{if(!document.hidden&&navigator.onLine)sync(true)};
+ document.addEventListener('visibilitychange',resume);
+ let cycles=0;const tick=setInterval(()=>{if(!document.hidden&&navigator.onLine&&(!connected13||++cycles%5===0))sync()},4500);cleanup96=()=>{document.removeEventListener('visibilitychange',resume);clearInterval(timer16);form.typing16(false);activeChat13=null;pulse13();clearInterval(tick);cleanupVoice();observers.forEach(stop=>stop());box.querySelectorAll("audio").forEach(a=>a.pause())};sync(true);
 
 
 }
@@ -928,7 +938,7 @@ async function admin994(k='summary',skipn=0,note=''){
  try{
  const data=await rpc({skipn,note});if(seq!==dialogSeq)return;status('');
  if(k==='summary'){
- const grid=el96('div','grid994',root);
+ const grid=el96('div','grid994',root);window.HPV10?.admin(root);
  for(const [key,v] of Object.entries(data))line(grid,key+' · '+v,'strong');
  root.append(button('Şikâyetleri incele',reportInbox,'pub-primary'),task('Mera doğrulama ve bildirimler',geo999));
  const menus=el96('div','grid994',root);
@@ -990,6 +1000,29 @@ async function reportInbox(){
 
  const back=button('‹ Topluluk menüsü',communityMenu,'pub-link');
  root.append(back);
+ // V10.1.4 · Profil bildirimleri ("Bildir" ile gelen, hp_public_flags). Okuma yetkisi yoksa hata mesajı gösterilir.
+ const flagBox=el96('div','',root);
+ const flagButton=task('Profil bildirimlerini göster',async()=>{
+   const rows=await query(table('flags').select('*').limit(50));
+   if(seq!==dialogSeq)return;
+   flagButton.remove();flagBox.replaceChildren();line(flagBox,'Profil bildirimleri','h3');
+   const list=(rows||[]).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+   if(!list.length)line(flagBox,'Henüz profil bildirimi yok.');
+   for(const f of list){
+     const card=el96('article','choice971',flagBox);
+     line(card,'Profil'+(f.created_at?' · '+hp61Date(f.created_at):''),'strong');
+     line(card,f.reason||'');
+     card.append(task('Profili aç',()=>admin994('profiles',0,f.target)));
+     card.append(task('Yazmayı kısıtla',async()=>{
+       const reason=prompt('Kısıtlama gerekçesi (3–160 karakter)',('Bildirim: '+String(f.reason||'')).slice(0,160));if(!reason)return;
+       if(reason.trim().length<3||reason.length>160)throw Error('Gerekçe 3–160 karakter olmalı.');
+       if(!confirm('Bu üyenin yeni gönderi, yorum, ilan ve sohbet yazması durdurulsun mu?'))return;
+       await query(db.rpc('hp_admin994',{k:'profiles',t:f.target,onoff:true,note:reason.trim()}));status('Üye kısıtlandı.')
+     }));
+     line(card,'Üye numarası · '+f.target,'small');
+   }
+ });
+ root.append(flagButton);
  let offset=0;
  const more=button('Daha eski şikâyetler',loadReports);
  async function loadReports(){
@@ -1013,7 +1046,18 @@ async function reportInbox(){
        let reviewed=done.has(item.id);
        const mark=task(reviewed?'İncelendi · geri al':'İncelendi işaretle',async()=>{await query(reviewed?table('reviewed').delete().eq('report',item.id):table('reviewed').insert({report:item.id}));reviewed=!reviewed;card.dataset.reviewed=String(reviewed);filterReports();mark.textContent=reviewed?'İncelendi · geri al':'İncelendi işaretle'});
        card.dataset.reviewed=String(reviewed);card.append(mark);
-       line(card,'İçerik numarası · '+(item.post_id||item.listing_id||item.comment_id),'small');
+       // V10.1.4 · Şikâyetten doğrudan içeriğe: aç ve gerekçeyle gizle (hp_admin994, işlem kaydı tutulur).
+       const kindKey=item.post_id?'posts':item.listing_id?'listings':'comments',target=item.post_id||item.listing_id||item.comment_id;
+       card.append(task('İçeriği aç',()=>admin994(kindKey,0,target)));
+       card.append(task('İçeriği gizle',async()=>{
+         const reason=prompt('Gizleme gerekçesi (3–160 karakter)',('Şikâyet: '+String(item.reason||'')).slice(0,160));if(!reason)return;
+         if(reason.trim().length<3||reason.length>160)throw Error('Gerekçe 3–160 karakter olmalı.');
+         if(!confirm(kind+' gizlensin mi? Üyeler artık göremez; yönetici görmeye devam eder ve Yönetim ekranından geri alabilir.'))return;
+         await query(db.rpc('hp_admin994',{k:kindKey,t:target,onoff:true,note:reason.trim()}));
+         if(!reviewed){await query(table('reviewed').insert({report:item.id}));reviewed=true;card.dataset.reviewed='true';mark.textContent='İncelendi · geri al'}
+         filterReports();status('İçerik gizlendi, şikâyet incelendi olarak işaretlendi.');renderPublic()
+       }));
+       line(card,'İçerik numarası · '+target,'small');
      }
      filterReports();offset+=rows.length;if(rows.length===25)root.append(more);
    }catch(e){if(seq===dialogSeq)error(e)}finally{more.disabled=false}

@@ -56,12 +56,6 @@ const map=$('#btnPickUserLoc')?.parentElement,layers=$('#layerBtnStreet')?.paren
 if(map&&layers&&map.parentNode===layers.parentNode){
  const fold=document.createElement('details');fold.className='fold17';map.before(fold);add(fold,'summary','','Konum seç ve haritayı değiştir');fold.append(map,layers)
 }
-const switches=$('.switch10');
-if(switches){
- const hint=add(switches,'small','hint17');
- const explain=()=>hint.textContent=({map:'Haritadan veya listeden mera seç. Ardından Tahminler’e geç.',forecast:'Önce saatleri karşılaştır. Puan, koşulların uygunluğunu gösterir.',info:'Kıyıyı tanı, hedef türü ve kullanacağın yemi seç.'})[$('#pusulaView').dataset.panel]||'';
- new MutationObserver(explain).observe($('#pusulaView'),{attributes:true,attributeFilter:['data-panel']});explain()
-}
 const tabs=Array.from(document.querySelectorAll('.hp53-nav [data-hpnav]')).map(b=>b.dataset.hpnav);
 const stack=[],ai=()=>$('.hp61-ai:not([hidden])'),visible=()=>ai()?'FISH_AI':page();
 let previous=page(),reverse=false,dir=1;
@@ -89,8 +83,8 @@ document.addEventListener('touchmove',e=>{
 },{passive:true});
 document.addEventListener('touchstart',e=>{
  start=null;if(e.touches.length!==1||window.visualViewport?.scale>1.01)return;
- const t=e.target;if(t.closest('#meraMap,.leaflet-container,input,textarea,select,video,audio,canvas,iframe,[contenteditable=true],.bubble96,.times10,.plot999,.story96'))return;
- for(let n=t;n&&n!==document.body;n=n.parentElement)if(n.scrollWidth>n.clientWidth+5&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;
+ const t=e.target;if(!t.closest('.lens10')&&t.closest('#meraMap,.leaflet-container,input,textarea,select,video,audio,canvas,iframe,[contenteditable=true],.bubble96,.times10,.plot999,.story96'))return;
+ for(let n=t;n&&n!==document.body;n=n.parentElement)if(!t.closest('.lens10')&&n.scrollWidth>n.clientWidth+5&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;
  const a=e.touches[0];start={x:a.clientX,y:a.clientY,at:Date.now(),tab:visible(),dialog:t.closest('dialog[open]'),overlay:t.closest('.hp54-overlay')}
 },{passive:true});
 document.addEventListener('touchcancel',()=>start=null,{passive:true});
@@ -103,7 +97,7 @@ document.addEventListener('touchend',e=>{
  if(a.dialog.requestClose)a.dialog.requestClose();else if(a.dialog.dispatchEvent(new Event('cancel',{cancelable:true})))a.dialog.close()}return}
  if($('dialog[open]'))return;
  if(a.overlay&&!ai()){if(right)a.overlay.querySelector('.hp54-close')?.click();return}
- if(ai()&&ai().querySelector('img:not([hidden])'))return;
+ 
  const idx=tabs.indexOf(a.tab);
  if(right&&(a.x<48||idx<=0)){if(ai())ai().querySelector('.hp54-close')?.click();else back();return}
  if(idx<0)return;

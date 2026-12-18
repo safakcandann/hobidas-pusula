@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {clean,serve} from '../backend/stations.mjs';
+const now=Date.now(),r={icaoId:'LTFM',lat:41,lon:29,temp:12,obsTime:Math.floor(now/1000),wspd:10};
+const rows=[r,{...r,temp:null},{...r,obsTime:r.obsTime-20},{...r,icaoId:'LTFJ',obsTime:r.obsTime-8000},{...r,wspd:-5}];
+assert.equal(clean(rows,now).length,1);
+assert.equal(clean(rows,now)[0].wind,18.5);
+let calls=0;
+global.fetch=async()=>{calls++;return Response.json(rows)};
+const request=new Request('https://example.org');
+assert.equal((await serve(new Request(request,{method:'POST'}))).status,405);
+const results=await Promise.all([serve(request),serve(request)]);
+assert.equal(calls,1);
+assert.equal((await results[0].json()).stations.length,1);
+const src=readFileSync('water-conditions-ui.js','utf8');
+const marine=Function('return '+src.slice(src.indexOf('function marineFields'),src.indexOf('async function marineBundle')))();
+const hourly={time:['2026-12-18T09:00']};
+for(const key of ['wave_height','wave_period','wave_direction'])hourly[key+'_meteofrance_wave']=[0];
+for(const key of ['sea_surface_temperature','ocean_current_velocity','ocean_current_direction'])hourly[key+'_meteofrance_currents']=[1];
+assert.equal(marine({hourly}).hourly.wave_height[0],0);
+assert.equal(marine({hourly}).hourly.ocean_current_velocity[0],1);
+if(process.env.MARINE_FILE)assert.ok(marine(JSON.parse(readFileSync(process.env.MARINE_FILE))).copernicus);
+hourly.ocean_current_velocity_meteofrance_currents=[null];assert.equal(marine({hourly}),null);
+console.log('METAR freshness, coalescing, marine model fields and missing values OK')

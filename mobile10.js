@@ -2,18 +2,20 @@
 const by=id=>document.getElementById(id),p=by('pusulaView');
 if(p){
  const bar=document.createElement('nav');bar.className='switch10';bar.setAttribute('aria-label','Mera görünümü');
- const items={map:'Harita',forecast:'Tahminler',info:'Mera bilgileri'};
+ const target=key=>key==='forecast'?by('fit995')||p.querySelector('section:not(.shore-heading)'):key==='info'?by('placeV10'):p.querySelector('.shore-heading');
  p.querySelector('.shore-heading')?.after(bar);
+ p.dataset.panel='flow';
  window.hpPanel10=key=>{
-  p.dataset.panel=key;
   for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.key===key));
-  if(key==='map')requestAnimationFrame(()=>{if(typeof mapInstance!=='undefined')mapInstance?.invalidateSize()});
+  requestAnimationFrame(()=>{
+   if(key==='map')mapInstance?.invalidateSize();
+   if(!p.classList.contains('hidden'))target(key)?.scrollIntoView({block:'start',behavior:'instant'})
+  })
  };
- for(const [key,t] of Object.entries(items)){
+ for(const [key,t] of Object.entries({map:'Harita',forecast:'Tahmin',info:'Mera bilgisi'})){
   const b=document.createElement('button');b.textContent=t;b.type='button';b.dataset.key=key;
-  b.onclick=()=>{window.hpPanel10(key);bar.scrollIntoView({block:'nearest'})};bar.append(b)
+  b.setAttribute('aria-pressed',String(key==='map'));b.onclick=()=>window.hpPanel10(key);bar.append(b)
  }
- window.hpPanel10('map');
  document.addEventListener('click',e=>{
   if(e.target.closest('#note999'))window.hpPanel10('info');
   if(e.target.closest('[data-hpnav="PUSULA"]'))window.hpPanel10('map')
