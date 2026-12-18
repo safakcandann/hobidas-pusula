@@ -39,6 +39,13 @@ with sync_playwright() as p:
    t.evaluate('document.querySelector("[data-mode=dark]").click()')
    assert t.evaluate('document.documentElement.classList.contains("night999")')
   if x=='PUSULA':assert t.evaluate('[state.locationSource,state.userLat,state.userLon]')==['gps',41.02,28.97]
+  if x=='PUSULA':
+   assert t.evaluate('''()=>{const top=s=>document.querySelector(s).getBoundingClientRect().top;
+    return top('.shore-heading')<top('#meraMap')&&top('#meraMap')<140&&top('#meraMap')<top('.switch10')&&top('.switch10')<top('#placeV10')}''')
+   for key,selector in [('forecast','#insightV10'),('info','#placeV10'),('map','#meraMap')]:
+    t.locator('.switch10 [data-key='+key+']').click(timeout=3000)
+    t.wait_for_function('s=>Math.abs(document.querySelector(s).getBoundingClientRect().top)<170',arg=selector,timeout=3000)
+   assert t.locator('#placeV10 .fold11').count()==2
   if x=='PUSULA' and os.environ.get('TEST_GALLERY'):
    t.evaluate('selectSpotById("kuleli")')
    t.wait_for_timeout(350)

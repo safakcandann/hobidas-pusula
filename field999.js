@@ -81,7 +81,7 @@ function scene14(i){const a=cases14[i];return drawing14(i)+'<p>'+a[1]+'</p><p><b
 function guide14(){return '<div class="guide14"><small>İLK AVIM · KIYIYI OKUMA</small><h2>Nereye atayım?</h2><p>Sarı nokta örnek hedef. Kesikli çizgi yemin izleyebileceği yolu gösterir. Çizimler temsili.</p>'+cases14.map((a,i)=>'<details><summary>'+a[0]+'</summary>'+scene14(i)+'</details>').join('')+'<details><summary>Vuruş gelmezse neyi değiştiririm?</summary><p>Vuruş, misinada hissettiğin ani dokunuştur. Önce aynı yemi farklı açılara at. Sonra sarma hızını değiştir. Her seferinde tek şeyi değiştir.</p><p>İstavrit için küçük yem balıklarının hareketini izle. Levrek için kıyıdaki taş ve kum geçişini tara. İz görmemen balık olmadığını kanıtlamaz.</p></details></div>'}
 function explain14(s){
  const bar=by('pusulaView')?.querySelector('.switch10');if(!bar)return;
- let root=by('why14');if(!root){root=document.createElement('div');root.id='why14';root.className='guide14';bar.after(root)}
+ let root=by('why14');if(!root){root=document.createElement('div');root.id='why14';root.className='guide14';by('pusulaView').querySelector('aside').after(root)}
  const b=model(s),i=b?currentIndex(b):-1,x=i>=0?hourData(b,i):null,c=x?HPForecast.conditions(x,s):null;
  const fit=x?HP995.fit(s,target,x,c?.n):null,why=fit?.why||[],name=HP6_FISH.find(f=>f[0]===target)?.[1]||target;
  const a=[],gap=why.find(v=>v.startsWith('Eksik'));

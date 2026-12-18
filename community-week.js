@@ -80,6 +80,7 @@ async function compute(){
 function html(d){
  if(!d)return '<small class="hp-week-k">BU HAFTA BÖLGENDE</small><p>Konumunu seçince bölgendeki sezonu ve haftanın havasını burada görürsün.</p>';
  const sp=d.species,o=d.outlook,m=d.mine,parts=[];
+ if(document.documentElement.lang==='en')return '<small class="hp-week-k">THIS WEEK · '+E(d.zoneName)+'</small><p>'+E(sp.ids.map(fishName).join(', '))+'</p>'+(o.total?'<p>Good conditions on '+o.good+' of '+o.total+' days</p>':'')+(m.trips?'<p>Your trips with catches: '+m.wins+' / '+m.trips+'</p>':'');
  if(sp.ids.length)parts.push('<p><b>'+(sp.level===3?'En iyi dönemde':sp.level===2?'İyi dönemde':'Olası')+':</b> '+E(sp.ids.map(fishName).join(', '))+'</p>');
  else parts.push('<p>Bu ay bölgede sezonu açık tür az.</p>');
  if(o.total)parts.push('<p><b>Hava:</b> '+o.total+' günün '+o.good+(SUFFIX[o.good]||"'i")+' kıyıya uygun'+(o.best?' · en iyisi '+E(dayName(o.best.date,d.today)):'')+'</p>');
@@ -87,7 +88,7 @@ function html(d){
  return '<small class="hp-week-k">BU HAFTA · '+E(d.zoneName.toLocaleUpperCase('tr-TR'))+'</small>'+parts.join('')+
   '<small class="hp-week-note">Bölge sezon takvimi ve hava modeline göre. Topluluğun av kayıtları arttıkça burada görünecek.</small>';
 }
-const INTRO='<p class="hp-comm-lead">Hobidaşlarla avını paylaş, birlikte ava çık.</p>'+
+const INTRO=localStorage.getItem('hp10_locale')==='en'?'<p class="hp-comm-lead">Share a catch or plan your next fishing trip.</p><ul class="hp-comm-list"><li><b>Feed</b><span>Post your catches and photos.</span></li><li><b>Events</b><span>Organise a trip or join a local meetup.</span></li><li><b>Anglers</b><span>Find friends and chat.</span></li></ul>':'<p class="hp-comm-lead">Hobidaşlarla avını paylaş, birlikte ava çık.</p>'+
  '<ul class="hp-comm-list">'+
  '<li><b>Akış</b><span>Avlarını ve fotoğraflarını paylaş, başkalarınınkini gör.</span></li>'+
  '<li><b>Etkinlikler</b><span>Yakındaki av buluşmalarına katıl ya da kendin düzenle.</span></li>'+

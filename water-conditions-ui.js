@@ -9,49 +9,7 @@ const normal=x=>String(x??'').toLocaleLowerCase('tr').normalize('NFD').replace(/
 const style=document.createElement('style');style.textContent=`
 .hp69-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.hp69-tabs .v4btn{flex:1 1 auto;min-height:42px;font-size:12px}.hp69-tabs .on{background:var(--pine,#315b49)!important;color:#fff!important}.hp69-disclosure{padding:10px 12px;border:1px solid var(--line,#d9e0d5);border-radius:12px;margin:8px 0}.hp69-disclosure>summary{font-weight:600;cursor:pointer;min-height:30px;line-height:1.5;list-style-position:inside}.hp69-disclosure[open]>summary{margin-bottom:10px}.hp69-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hp69-grid>div{padding:10px;background:var(--card-fill,#f7f7f1);border:1px solid #8da18b33;border-radius:8px;min-width:0;overflow-wrap:anywhere}.hp69-grid small,.hp69-grid b{display:block}.hp69-grid small{font-size:11px;color:var(--secondary-ink,#617367)}.hp69-grid b{font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--pine,#315b49)}.hp69-source{font-size:11px;color:var(--secondary-ink,#617367);margin:9px 0;line-height:1.6}.hp69-source a{text-decoration:underline}.hp69-home-summary{padding:12px 14px}.hp69-home-summary h3{font-weight:600;margin:0 0 8px}.hp69-home-summary .hp69-grid>div{padding:8px}.hp69-home-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hp69-home-tools button{flex:1}.hp69-search{display:block;width:100%;min-height:44px;margin:0 0 10px}.hp69-search-results{max-height:43vh;overflow:auto}.hp69-search-results button{width:100%;text-align:left;margin:3px 0}.hp69-search-results small{display:block}.hp69-action:focus-visible,.hp69-disclosure>summary:focus-visible{outline:2px solid #397e6a;outline-offset:2px}.hp69-optional .v4grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hp69-optional{grid-column:1/-1}.hp69-optional input{min-width:0}.hp69-fresh #hp62Depth{opacity:.55}.hp69-live .hp62-counters button{min-height:90px;touch-action:manipulation}.hp69-live #hp5finish{min-height:48px}.hp69-live .hp62-live-head{padding:12px!important}.hp69-live .hp62-counters button b{font-size:28px!important}.hp69-more-tools{font-size:12px}.hp69-gear-nav{position:sticky;top:0;z-index:2;background:var(--card-fill,#f7f7f1);padding:6px;border-radius:10px}.hp69-hide-legacy-score #overallScoreValue{font-variant-numeric:tabular-nums}.hp69-home-summary .v4btn{min-height:42px}.hp69-region{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.hp69-region .v4btn{min-height:42px}.hp69-selected{font-weight:600;font-size:13px}.hp69-home-summary .hp69-source{margin-bottom:0} @media(max-width:360px){.hp69-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 document.head.append(style);
-// Every coordinate uses identical weather retrieval; sea data is never requested for lakes/rivers.
-const weatherCache=new Map(), pending=new Map();
-const endpoint=(s)=>`latitude=${s.lat}&longitude=${s.lon}&timezone=Europe%2FIstanbul&forecast_days=7`;
-const timed=async(url)=>{try{return await getJson(url)}catch{return null}};
-const validHourly=x=>x&&Array.isArray(x.hourly?.time)&&x.hourly.time.length>0?x:null;
 const river=s=>s.id==='hp6_sakaryanehri';
-// Copernicus Marine through Open-Meteo. Keep the prior model as a fallback.
-function marineFields(payload){
- const h=payload?.hourly;
- if(!h?.time?.length)return null;
- const clean={time:h.time},units={time:payload.hourly_units?.time};
- for(const key of ['wave_height','wave_period','wave_direction','sea_surface_temperature','ocean_current_velocity','ocean_current_direction']){
-  const field=key+(key.startsWith('wave_')?'_meteofrance_wave':'_meteofrance_currents');
-  const values=h[field];
-  if(!Array.isArray(values)||values.length!==h.time.length)return null;
-  clean[key]=values;units[key]=payload.hourly_units?.[field]
- }
- if(!clean.wave_height.some(Number.isFinite)||!clean.ocean_current_velocity.some(Number.isFinite))return null;
- return {...payload,hourly:clean,hourly_units:units,copernicus:true}
-}
-async function marineBundle(base){
- const url='https://marine-api.open-meteo.com/v1/marine?'+base+'&past_days=1&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
- const primary=marineFields(await timed(url+'&models=meteofrance_wave,meteofrance_currents'));
- return primary||timed(url)
-}
-fetchBundle=async function(s){const key=`${s.lat},${s.lon},${!!s.fresh},${river(s)}`;const hit=weatherCache.get(key);if(hit&&Date.now()-hit.at<(hit.w&& (s.fresh||hit.m)?600000:60000))return hit;if(pending.has(key))return pending.get(key);
- const request=(async()=>{const base=endpoint(s);const [w,m,f]=await Promise.all([
- timed('https://api.open-meteo.com/v1/forecast?'+base+'&past_days=1&current=temperature_2m,apparent_temperature,precipitation,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,visibility,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset'),
- s.fresh?null:marineBundle(base),
- river(s)?timed('https://flood-api.open-meteo.com/v1/flood?latitude='+s.lat+'&longitude='+s.lon+'&daily=river_discharge&forecast_days=7'):null]);
- if(w?.hourly?.time&&w.current?.time){
-  const today=w.current.time.slice(0,10),offset=w.hourly.time.findIndex(t=>t.startsWith(today));
-  if(offset>0){
-   w.full999={time:w.hourly.time,surface_pressure:w.hourly.surface_pressure};w.history995={time:w.hourly.time.slice(Math.max(0,offset-6),offset),surface_pressure:w.hourly.surface_pressure?.slice(Math.max(0,offset-6),offset)};w.previous99={time:w.hourly.time.slice(offset-3,offset),surface_pressure:w.hourly.surface_pressure?.slice(offset-3,offset)};
-   for(const [k,v] of Object.entries(w.hourly))if(Array.isArray(v))w.hourly[k]=v.slice(offset)
-  }
-  const day=w.daily?.time?.indexOf(today);if(day>0)for(const [k,v] of Object.entries(w.daily))if(Array.isArray(v))w.daily[k]=v.slice(day)
- }
- const b={w:validHourly(w),m:validHourly(m),f:f?.daily?.time?f:null,at:Date.now(),spotKey:key};if(weatherCache.size>=100)weatherCache.delete(weatherCache.keys().next().value);if(b.w&&s.id&&!s.personal&&!s.custom&&SPOTS_DB.some(p=>p.id===s.id&&p.lat===s.lat&&p.lon===s.lon&&!p.personal&&!p.custom)){
- try{localStorage.setItem('hp16last',JSON.stringify({name:s.name,at:b.at,rows:b.w.hourly.time.map((t,i)=>[t,b.w.hourly.surface_pressure?.[i],b.w.hourly.wind_speed_10m?.[i]])}))}catch{}
-}weatherCache.set(key,b);return b})();pending.set(key,request);try{return await request}finally{pending.delete(key)}};
-const previousRefresh=refreshLiveWeather;refreshLiveWeather=function(){weatherCache.clear();return previousRefresh()};
-hourData=function(b,i){const h=b?.w?.hourly;if(!h||i<0||i>=h.time.length)return null;const t=h.time[i],m=b.m?.hourly,j=m?.time?.indexOf(t)??-1;const v=(o,k,n)=>finite(o?.[k]?.[n])?o[k][n]:null;const p=v(h,'surface_pressure',i),prior=i<3?b.w.previous99:h,pi=i<3?i:i-3,old=v(prior,'surface_pressure',pi);const q=i>=6?h:b.w.history995,z=i>=6?i-6:(q?.time?.length||0)+i-6,p6=v(q,'surface_pressure',z);return {time:t,code:v(h,'weather_code',i),visibility:v(h,'visibility',i),trend6:p!==null&&p6!==null&&Date.parse(t+'+03:00')-Date.parse(q.time[z]+'+03:00')===21600000?p-p6:null,temp:v(h,'temperature_2m',i),wind:v(h,'wind_speed_10m',i),dir:v(h,'wind_direction_10m',i),gust:v(h,'wind_gusts_10m',i),p,msl:v(h,'pressure_msl',i),trend:p!==null&&old!==null&&Date.parse(t+'+03:00')-Date.parse(prior.time[pi]+'+03:00')===10800000?p-old:null,rain:v(h,'precipitation_probability',i),humidity:v(h,'relative_humidity_2m',i),wave:v(m,'wave_height',j),period:v(m,'wave_period',j),sea:v(m,'sea_surface_temperature',j),current:v(m,'ocean_current_velocity',j),currentDir:v(m,'ocean_current_direction',j),waveDir:v(m,'wave_direction',j)}};
 const grid=rows=>'<div class="hp69-grid">'+rows.map(([k,v])=>`<div><small>${E(k)}</small><b>${E(v)}</b></div>`).join('')+'</div>';
 const direction=d=>finite(d)?['K','KD','D','GD','G','GB','B','KB'][Math.round((d%360+360)%360/45)%8]+' · '+Math.round(d)+'°':'—';
 const source=(label,url)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -91,6 +49,6 @@ const combine=hp56combine;hp56combine=function(){gearPane='add';combine()};
 const sheet=document.querySelector('.hp54-sheet');if(sheet){const search=document.createElement('input');search.type='search';search.className='hp69-search';search.placeholder='Mera, balık veya araç ara';search.setAttribute('aria-label','Uygulamada ara');const results=document.createElement('div');results.className='hp69-search-results';results.hidden=true;const header=sheet.firstElementChild;header?.after(search,results);const choices=[...sheet.querySelectorAll('[data-go]')].map(b=>({title:b.querySelector('b')?.textContent||b.textContent,desc:'Araç',run:()=>b.click()}));search.oninput=()=>{const q=normal(search.value.trim());results.replaceChildren();results.hidden=!q;if(!q)return;const items=[...choices,...SPOTS_DB.map(s=>({title:s.name,desc:'Mera · '+s.regionLabel,run:()=>{sheet.querySelector('.hp54-close')?.click();selectSpotById(s.id);nav('PUSULA')}})),...HP6_FISH.map(f=>({title:f[1],desc:'Balık · '+f[2],run:()=>{openTool('GUIDE');const input=el('hp6fishquery');if(input){input.value=f[1];input.dispatchEvent(new Event('input'))}}}))];for(const r of items.filter(x=>normal(x.title+' '+x.desc).includes(q)).slice(0,18)){const b=button(r.title,()=>{search.value='';results.hidden=true;r.run()});const d=document.createElement('small');d.textContent=r.desc;b.append(d);results.append(b)}if(!results.children.length)results.textContent='Sonuç bulunamadı.'};}
 // Keep the feed and fixed composer; reduce the number of exposed club buttons.
 hpViews.add('privateClub','header',40,()=>{const head=el('hp62community');if(!head)return;const labels={feed:'Gönderiler',club:'Ekip',legacy:'Arşiv'};for(const b of head.querySelectorAll('[data-hp62view]'))b.textContent=labels[b.dataset.hp62view]||b.textContent;});
-const club=window.hp5Render;if(club)window.hp5Render=function(){club();const root=el('hp5'),tabs=root?.querySelector('.hp5tabs');if(!tabs)return;const secondary=[...tabs.querySelectorAll('[data-hp5]')].filter(b=>['expense','personal','assistant','backup'].includes(b.dataset.hp5));if(secondary.length){const d=disclosure('Diğer ekip araçları',secondary);d.classList.add('hp69-more-tools');d.open=secondary.some(b=>b.classList.contains('primary'));tabs.after(d)}root.classList.toggle('hp69-live',!!root.querySelector('[data-hp5="live"].primary'))};
+window.addEventListener('hp-club-ready',()=>{const root=el('hp5'),tabs=root?.querySelector('.hp5tabs');if(!tabs||root.classList.contains('guest11'))return;const secondary=[...tabs.querySelectorAll('[data-hp5]')].filter(b=>['expense','personal','assistant','backup'].includes(b.dataset.hp5));if(secondary.length){const d=disclosure('Diğer ekip araçları',secondary);d.classList.add('hp69-more-tools');d.open=secondary.some(b=>b.classList.contains('primary'));tabs.after(d)}root.classList.toggle('hp69-live',!!root.querySelector('[data-hp5="live"].primary'))});
 renderConditions();
 })();

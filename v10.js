@@ -17,6 +17,30 @@ const aside=coast.querySelector(':scope>aside');
 aside.after(insights);
 const analysis=coast.querySelector(':scope>section:not(.shore-heading)');
 if(analysis)analysis.prepend(place);else insights.after(place);
+const mapCard=by('meraMap')?.parentElement;
+const switcher=coast.querySelector('.switch10');
+if(mapCard&&switcher){
+ const directory=by('hp8shops');
+ if(directory)aside.querySelector('.sea-card')?.append(directory);
+ mapCard.classList.add('map11');
+ switcher.before(mapCard);
+ const save=by('quickSaveToJournalBtn');
+ if(save)aside.querySelector('.sea-card').append(save);
+ const grip=make('button','grip11');grip.type='button';
+ grip.setAttribute('aria-label','Tahmini göster');grip.onclick=()=>window.hpPanel10('forecast');
+ switcher.before(grip);
+ let startY;
+ const reset=()=>{startY=undefined};
+ for(const area of [grip,switcher]){
+  area.addEventListener('touchstart',e=>{startY=e.touches.length===1?e.touches[0].clientY:undefined},{passive:true});
+  area.addEventListener('touchcancel',reset);
+  area.addEventListener('touchend',e=>{
+   if(startY===undefined)return;
+   const delta=(e.changedTouches[0]?.clientY??startY)-startY;reset();
+   if(Math.abs(delta)>44)window.hpPanel10(delta>0?'map':'forecast')
+  },{passive:true})
+ }
+}
 if(by('shore97'))insights.append(by('shore97'));
 const shortDistance=d=>d.toLocaleString('tr-TR',{maximumFractionDigits:1})+' km';
 function paintPlace(){
@@ -35,7 +59,10 @@ function paintPlace(){
   const cell=make('div','');cell.append(make('dt','',key),make('dd','',value||'Veri yok'));items.append(cell)
  }
  const h=make('h3','',s.discovery?'Keşif noktası':'Mera bilgisi');
+ const keep=place.dataset.spot===String(s.id)?[...place.querySelectorAll(':scope>.fold11')]:[];
+ place.dataset.spot=s.id;
  place.replaceChildren(h,items);
+ if(keep.length)place.append(...keep);else window.HPCoast?.place(place,s);
  if(s.desc)place.append(make('p','coast-note',s.desc));
  if(s.discovery)place.append(make('p','coast-note','Bu işaret bir referans noktasıdır. Kıyı erişimi ve av izni doğrulanmadı.'));
  const links=make('div','coast-actions');
@@ -109,6 +136,7 @@ settingsSections.set('appearance',()=>{
 'use strict';
 const en=localStorage.getItem('hp10_locale')==='en';
 const dictionary={
+ 'Menü':'Menu','Ava başla':'Start trip','Av kaydet':'Log catch','Etkinlikler':'Events','Hava verisine ulaşılamadı.':'Weather unavailable.','Biraz sonra yeniden dene.':'Try again shortly.','Tekrar dene':'Retry','Merayı aç':'Open spot','Tüm öneriler':'All recommendations','Diğer meraları karşılaştır ›':'Compare other spots ›','Çantanda yok':'Not in your bag','Öneri nasıl hesaplanıyor?':'How is this calculated?','Konumu kullan':'Use my location','Çanta ve av günlüğü eşitleme':'Sync gear and journal','Saha notlarım':'Field notes','Av hazırlığı':'Trip checklist','Bulut yedeğini sil':'Delete cloud backup','Bugün için uygun iki saat bulunamadı.':'No suitable two-hour window today.','Yarın için uygun iki saat bulunamadı.':'No suitable two-hour window tomorrow.',
  'Balığı tanı: fotoğraftan tür analizi':'Identify fish from a photo','Balık ara':'Find fish','Su türü':'Water type','Ana Sayfa':'Home','Ana sayfa':'Home','Meralar':'Fishing spots','Çantam':'Gear','Topluluk':'Community','Balığı Tanı':'Identify','Balığı tanı':'Identify fish','Diğer araçlar':'More tools','Diğer araçlar ▾':'More tools ▾','Ayarlar':'Settings',
  '7 günlük tahmin':'7-day forecast','Av zamanını planla':'Plan your trip','Mera bulucu':'Spot finder','Kıyıları karşılaştır':'Compare spots','Av önerileri':'Fishing tips','Mera ve takıma göre':'By spot and gear','Bilgi ve eğitim':'Learn','40 teknik rehber':'40 guides','Fotoğraftan tür analizi':'Identify from a photo','Av günlüğüm':'My journal','Kişisel saha kayıtların':'Your fishing logs','Balık rehberi':'Fish guide','Türler ve teknikler':'Species and techniques','Boğazda Olta':'Bosphorus fishing','7 mera · 3D kıyı avı':'7 spots · 3D shore fishing','Bildirimler ve yedekleme':'Alerts and backup','Av hazırlığı':'Trip planning','Saha defteri':'Field notes','Oyun ve ayarlar':'Game and settings',
  'Bugün kıyıda':'Today on the coast','Konum bekleniyor':'Waiting for location','Konumu yenile':'Update location','Haritadan seç':'Choose on map','Tuzlu su':'Saltwater','Tatlı su':'Freshwater','Mera ve koşulları incele ›':'View spot and conditions ›','Rüzgâr':'Wind','Dalga':'Waves','Hava':'Weather','Basınç':'Pressure','Hobidaşlarla paylaş':'Share with the community','Avın, fotoğrafın veya yeni planın':'Your catch, photo or next trip','Bugün nasıl avlanalım?':'How to fish today','Tüm öneriler ›':'All tips ›','Arkadaşlarından haberler':'Friends’ updates','Topluluk ›':'Community ›',
@@ -126,7 +154,7 @@ function translate(el){
   const k=el.getAttribute(attr);if(Object.hasOwn(dictionary,k))el.setAttribute(attr,dictionary[k])
  }
 }
-const selector='[data-hpnav],[data-hpnav] span,#hp54menu,#hp54menu span,.hp54-sheet :is(h2,h3,button,small,b,.guide10,.hp61-consent,input,video),#hp53home :is(h1,h2,button,small,summary,.hp54-share b),.switch10 button,#placeV10 :is(h3,dt,a,summary),.shore-heading small,.settingsV10 :is(summary,label,button,h3),.modesV10 button,.tools999 h3,.tools999 summary,.v4hero h2,.hp91-nav button,.hp91-hero :is(h2,button),.hp6-guide-card button';
+const selector='[data-hpnav],[data-hpnav] span,#hp54menu,#hp54menu span,.hp54-sheet :is(h2,h3,button,small,b,.guide10,.hp61-consent,input,video),#hp53home :is(h1,h2,button,small,summary,.hp-today-how,.hp-today-bag,.hp54-share b),.switch10 button,#placeV10 :is(h3,dt,a,summary),.shore-heading small,.settingsV10 :is(summary,label,button,h3),.modesV10 button,.tools999 h3,.tools999 summary,.v4hero h2,.hp91-nav button,.hp91-hero :is(h2,button),.hp6-guide-card button';
 function labels(){
  for(const [id,label] of Object.entries({spotSearchInput:'Mera ara',regionFilter:'Bölge seç',journalSearchInput:'Av günlüğünde ara',hp6fishquery:'Balık ara',hp6fishtype:'Su türü',hp53gps:'Konum durumu'})){
   const el=document.getElementById(id);if(el&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',dictionary[label]&&en?dictionary[label]:label)

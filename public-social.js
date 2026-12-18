@@ -26,7 +26,9 @@ function setupProfile(){if(!user)return account();const uid=auth(),r=modal(me?'P
 function paintHeader(){
  const slot=$('hp54profileSlot');if(!slot)return;
  let b=$('hpPubLaunch');if(!b){b=button('',()=>user?profile(auth()):account(),'pub-launch');b.id='hpPubLaunch';slot.append(b)}
- b.innerHTML=(me||oldPeople.get(auth()))?avatar(me||oldPeople.get(auth())):'<i class="fa-solid fa-user" aria-hidden="true"></i>';
+ const hello=$('greet95'),first=(me?.name||'').trim().split(/\s+/)[0];
+ if(hello){hello.dataset.first=first;hello.closest('.coast95')?.querySelector('small')?.replaceChildren(first?('HOBİDAŞ  /  '+first):'HOBİDAŞ  /  KIYI DEFTERİ')}
+ b.innerHTML=(me||oldPeople.get(auth()))?avatar(me||oldPeople.get(auth())):'<svg class="glyph11" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21Q4 14 12 14T20 21"/></svg>';
  b.setAttribute('aria-label',user?'Profilim':'Giriş yap veya hesap oluştur');
  delete b.dataset.unread;
  for(const [id,title,icon,fn] of [['alert96','Bildirimler','fa-bell',alerts96],['mail96','Mesajlar','fa-comment-dots',inbox96]]){
@@ -1065,6 +1067,11 @@ async function reportInbox(){
  await loadReports();
 }
 function tools96(section='event'){
+ if(section==='live'&&!user){
+  const panel=document.createElement('section');panel.id='hp5';panel.className='hp5 v4card guest11';
+  mod.replaceChildren(button('‹ Ana sayfa',()=>document.querySelector('[data-hpnav=HOME]').click(),'pub-back'),panel);
+  window.hp5Render('live');return
+ }
  if(!user)return account();if(!accountReady){pendingTool=section;return}
  viewLegacy=true;window.hp96Session={user,db,members:[...oldPeople.values()].map(p=>({id:p.owner,name:p.name}))};
  const root=document.createElement('section');root.id='hp5';root.className='v4card hp5';mod.replaceChildren(button('‹ Topluluk',()=>renderCommunity(),'pub-back'),button('Topluluk menüsü',communityMenu,'pub-back'),root);window.hp5Render();const b=[...root.querySelectorAll('[data-hp5]')].find(x=>x.dataset.hp5===section);b?.click()

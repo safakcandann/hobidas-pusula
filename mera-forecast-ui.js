@@ -1,7 +1,6 @@
 /* Keep prior modules intact; decorate the selected spot and forecast view. */
 (()=>{'use strict';
 const E=escapeHtml,$=id=>document.getElementById(id),A=window.HP94,KEY='v94_av_results';
-const oldHour=hourData;hourData=function(b,i){const x=oldHour(b,i);if(!x)return x;const d=b?.w?.daily,day=x.time.slice(0,10),j=d?.sunrise?.findIndex(t=>t.slice(0,10)===day)??-1;return {...x,sunrise:d?.sunrise?.[j]||null,sunset:d?.sunset?.[j]||null};};
 HPForecast.bestWindow=(rows,s,k)=>A.bestWindow(rows,s,k,HPForecast.conditions);
 const results=()=>{const r=read(KEY,[]);return Array.isArray(r)?r.filter(A.validResult):[]};
 const note=s=>read('shore_'+s.id,{})||{};

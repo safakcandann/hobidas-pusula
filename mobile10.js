@@ -2,7 +2,7 @@
 const by=id=>document.getElementById(id),p=by('pusulaView');
 if(p){
  const bar=document.createElement('nav');bar.className='switch10';bar.setAttribute('aria-label','Mera görünümü');
- const target=key=>key==='forecast'?by('fit995')||p.querySelector('section:not(.shore-heading)'):key==='info'?by('placeV10'):p.querySelector('.shore-heading');
+ const target=key=>key==='forecast'?by('insightV10')||by('fit995')||p.querySelector('section:not(.shore-heading)'):key==='info'?by('placeV10'):p.querySelector('.shore-heading');
  p.querySelector('.shore-heading')?.after(bar);
  p.dataset.panel='flow';
  window.hpPanel10=key=>{
