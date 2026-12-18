@@ -1,0 +1,191 @@
+(()=>{
+'use strict';
+const screens={HOME:'Ana sayfa',PUSULA:'Meralar',GEAR:'Çantam',COMMUNITY:'Topluluk',FISH_AI:'Balığı tanı',FORECAST:'Tahmin',SETTINGS:'Ayarlar',JOURNAL:'Av günlüğüm',GUIDE:'Balık rehberi',ACADEMY:'Eğitim',COMPARE:'Karşılaştır',ADVICE:'Öneriler'};
+const season=month=>Math.floor((month%12)/3)+1;
+function summarize(rows,now=Date.now()){
+ const seen=new Set(),groups=new Map();
+ for(const r of rows){
+  if(!HP94.validResult(r)||seen.has(r.id)||r.at>now||now-r.at>730*86400000)continue;
+  seen.add(r.id);
+  const q=season(new Date(r.at+10800000).getUTCMonth()+1),key=r.species+':'+q;
+  const b=groups.get(key)||{species:r.species,season:q,trips:0,wins:0};
+  b.trips++;b.wins+=Number(r.count>0);groups.set(key,b)
+ }
+ return [...groups.values()]
+}
+function nearest(rows,s,limit,ttl,now=Date.now()){
+ let best=null;
+ for(const r of rows||[]){
+  if(![r.lat,r.lon,r.at].every(Number.isFinite)||now-r.at>ttl||r.at>now+300000)continue;
+  const km=haversineKm(s.lat,s.lon,r.lat,r.lon);
+  if(km<=limit&&(!best||km<best.km))best={...r,km}
+ }
+ return best
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={summarize,nearest,season};return}
+const db=window.hpPushClient;
+const add=(p,tag,t)=>{const el=document.createElement(tag);if(t!=null)el.textContent=t;p.append(el);return el};
+const fold=(p,title)=>{const d=add(p,'details');d.className='settingsV10';add(d,'summary',title);return d};
+const action=(p,title,run)=>{
+ const b=add(p,'button',title);b.type='button';b.className='v4btn';
+ b.onclick=async()=>{b.disabled=true;try{await run()}finally{b.disabled=false}};return b
+};
+let last='',model=new Map();
+function visit(screen){
+ if(last===screen||!Object.hasOwn(screens,screen))return;
+ last=screen;
+ if(localStorage.getItem('hp10_metrics')!=='on'||!window.HP_CLOUD||!navigator.onLine)return;
+ const {url,key}=window.HP_CLOUD;
+ fetch(url+'/rest/v1/rpc/hp10_visit',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+ headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({screen_name:screen})}).catch(()=>{})
+}
+async function rpc(name,args={}){
+ if(!db)throw Error();
+ const {data,error}=await db.rpc(name,args);if(error)throw error;return data
+}
+async function refresh(){
+ try{
+  const rows=await rpc('hp10_model');
+  model=new Map(rows.map(x=>[x.species+':'+x.season,x.adjustment]))
+ }catch{model.clear()}
+}
+function adjust(id,month){
+ const a=model.get(id+':'+season(month));return Number.isInteger(a)&&Math.abs(a)<=4?a:0
+}
+let cache,expires=0;
+function feeds(){
+ if(!cache||Date.now()>expires){
+  expires=Date.now()+600000;
+  const saved=fetch('./conditions10.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const live=window.HP_CLOUD?fetch(window.HP_CLOUD.url+'/functions/v1/hp-stations10',{
+   credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:window.HP_CLOUD.key},signal:AbortSignal.timeout(10000)
+  }).then(r=>r.ok?r.json():null).catch(()=>null):null;
+  cache=Promise.all([saved,live]).then(([local,remote])=>({stations:remote?.stations?.length?remote.stations:local?.stations,marine:local?.marine}))
+ }
+ return cache
+}
+const galleryCache=new Map();
+function gallery(parent,s){
+ if(s.personal||!Number.isFinite(s.lat)||!Number.isFinite(s.lon))return;
+ const d=fold(parent,'Çevre fotoğrafları'),note=add(d,'p','750 m içindeki fotoğraflar için bu noktanın koordinatları Wikimedia Commons’a gönderilir.');
+ const grid=add(d,'div');grid.className='gallery10';
+ const load=action(d,'Fotoğrafları getir',async()=>{
+  const query=new URLSearchParams({action:'query',generator:'geosearch',ggsnamespace:6,ggscoord:s.lat+'|'+s.lon,ggsradius:750,ggslimit:10,
+   prop:'imageinfo',iiprop:'url|extmetadata|mime',iiurlwidth:500,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl',format:'json',formatversion:2,origin:'*'});
+  const key=String(query);
+  try{
+   note.textContent='Çevre taranıyor…';
+   if(!galleryCache.has(key)){
+    const r=await fetch('https://commons.wikimedia.org/w/api.php?'+key,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(14000)});
+    if(!r.ok)throw Error();
+    const data=await r.json();if(data.error)throw Error();
+    if(galleryCache.size>=12)galleryCache.delete(galleryCache.keys().next().value);
+    galleryCache.set(key,data.query?.pages||[])
+   }
+   if(!grid.isConnected)return;
+   grid.replaceChildren();
+   for(const page of galleryCache.get(key)){
+    const i=page.imageinfo?.[0],m=i?.extmetadata;
+    if(i?.mime!=='image/jpeg'||!/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(i.thumburl)||!/^https:\/\/commons\.wikimedia\.org\/wiki\//.test(i.descriptionurl))continue;
+    if(!m?.Artist?.value||!/^https:\/\/creativecommons\.org\//.test(m.LicenseUrl?.value)||!m.LicenseShortName?.value)continue;
+    const artist=m.Artist.value.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').trim();if(!artist)continue;
+    const f=add(grid,'figure'),a=add(f,'a'),img=add(a,'img');
+    a.href=i.descriptionurl;a.target='_blank';a.rel='noopener noreferrer';
+    img.alt=page.title.replace(/^File:/,'');img.referrerPolicy='no-referrer';img.loading='lazy';img.src=i.thumburl;
+    img.onerror=()=>{a.textContent=img.alt+' ↗'};
+    const caption=add(f,'figcaption',artist+' · '),license=add(caption,'a',m.LicenseShortName.value);
+    license.href=m.LicenseUrl.value;license.target='_blank';license.rel='noopener noreferrer';
+    if(grid.children.length===3)break
+   }
+   note.textContent=grid.children.length?'Wikimedia Commons · Yakın çevre. Görseller av noktasını göstermeyebilir.':'Yakın çevrede uygun fotoğraf bulunamadı.';
+   load.hidden=true
+  }catch{note.textContent='Wikimedia Commons yanıt vermedi. Tekrar deneyebilirsin.'}
+ })
+}
+async function observations(p,s){
+ gallery(p,s);
+ const d=fold(p,'İstasyon ve deniz modeli');
+ d.ontoggle=async()=>{
+  if(!d.open)return;
+  d.ontoggle=null;
+  const text=add(d,'p','Veriler kontrol ediliyor…'),data=await feeds();
+  const obs=nearest(data?.stations,s,60,7200000),sea=s.fresh?null:nearest(data?.marine,s,10,129600000);
+  const stamp=r=>r.km.toFixed(1)+' km · '+new Date(r.at).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});
+  text.textContent=obs?'NOAA METAR · '+obs.id+' · '+stamp(obs)+' · '+obs.temp+' °C · '+obs.wind+' km/sa':'60 km içinde son 2 saate ait istasyon verisi yok.';
+  if(!s.fresh){
+   const b=await fetchBundle(s),row=hourData(b,currentIndex(b));
+   if(b.m?.copernicus&&row){
+    const fmt=(n,unit)=>Number.isFinite(n)?n.toLocaleString('tr-TR',{maximumFractionDigits:2})+unit:'—';
+    add(d,'p','Copernicus Marine · Météo-France / Open-Meteo · '+row.time.replace('T',' ')+' TSİ');
+    add(d,'p','Yüzey '+fmt(row.sea,' °C')+' · Akıntı '+fmt(row.current,' km/sa')+' · Yön '+fmt(row.currentDir,'°')+' · Dalga '+fmt(row.wave,' m'))
+   }
+   if(sea)add(d,'p','Copernicus Marine · Günlük açık deniz modeli · '+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+' PSU · Akıntı '+sea.speed+' m/s');
+   if(!sea&&!b.m?.copernicus)add(d,'p','Güncel Copernicus modeli yok.')
+  }
+ }
+}
+function review(root){
+ const frame=fold(root,'Veri kontrolü');
+ const mode=add(frame,'select'),field=add(frame,'input'),info=add(frame,'p'),rows=add(frame,'div');
+ mode.setAttribute('aria-label','İnceleme listesi');field.type='search';field.placeholder='Ürün veya mera ara';field.setAttribute('aria-label',field.placeholder);
+ for(const [id,title] of [['photo','Fotoğrafsız ürünler'],['spec','Teknik bilgi kontrolü'],['spot','Kaynak bekleyen noktalar'],['discover','Keşif noktaları']])mode.add(new Option(title,id));
+ const more=action(frame,'Daha fazla göster',()=>display(false));
+ let filtered=[],offset=0;
+ function display(reset=true){
+  if(reset){
+   const key=mode.value;
+   const list=key==='photo'||key==='spec'?window.HP91Bag?.review(key)||[]:
+    SPOTS_DB.filter(p=>!p.personal&&!p.custom&&(key==='spot'?!p.source95:p.discovery)).map(p=>({title:p.name,url:p.source95,detail:p.regionLabel}));
+   const q=field.value.trim().toLocaleLowerCase('tr');
+   filtered=list.filter(r=>r.title.toLocaleLowerCase('tr').includes(q));offset=0;rows.replaceChildren();
+   info.textContent=filtered.length+' kayıt'
+  }
+  for(const r of filtered.slice(offset,offset+15)){
+   const item=add(rows,'article');add(item,'strong',r.title);
+   if(r.detail)add(item,'p',r.detail);
+   if(/^https:\/\//.test(r.url||'')){
+    const a=add(item,'a','Kaynağı aç ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer'
+   }
+  }
+  offset+=15;more.hidden=offset>=filtered.length
+ }
+ frame.ontoggle=()=>{if(frame.open)display()};mode.onchange=field.oninput=()=>display()
+}
+function admin(root){
+ review(root);
+ const d=fold(root,'Kullanım · son 30 gün'),msg=add(d,'p','Açmayı tercih eden cihazlardan gelen ekran açılışları.');
+ d.ontoggle=async()=>{
+  if(!d.open)return;
+  try{
+   const rows=await rpc('hp10_stats');msg.textContent=rows.length?'Ekran açılışları':'Henüz kayıt yok.';
+   d.querySelector('ol')?.remove();const list=add(d,'ol');
+   for(const r of rows)add(list,'li',(screens[r.screen]||'Diğer')+' · '+r.visits)
+  }catch{msg.textContent='İstatistik servisi veya yönetici yetkisi kullanılamıyor.'}
+ }
+}
+settingsSections.set('privacy10',()=>{
+ const d=fold(mod,'Gizlilik ve katkı'),label=add(d,'label'),cb=add(label,'input');
+ cb.type='checkbox';cb.checked=localStorage.getItem('hp10_metrics')==='on';
+ label.append(' Ekran açılışlarını say');cb.onchange=()=>localStorage.setItem('hp10_metrics',cb.checked?'on':'off');
+ add(d,'p','Yalnızca ekran adı gönderilir. Sayaç tablosunda hesap, konum veya cihaz kimliği tutulmaz.');
+ add(d,'h3','Tahmine katkı');
+ add(d,'p','Son 730 günün tür ve mevsim bazında av ve başarılı seans sayıları hesabınla saklanır. Konum ve fotoğraf gönderilmez. Her paylaşım öncekinin yerini alır.');
+ const msg=add(d,'p');msg.setAttribute('role','status');
+ async function send(remove){
+  try{
+   const batch=remove?[]:summarize(read('v94_av_results',[]));
+   if(!remove&&!batch.length){msg.textContent='Paylaşılacak seans yok.';return}
+   if(!confirm(remove?'Hesabındaki tahmin katkısı silinsin mi?':batch.reduce((n,r)=>n+r.trips,0)+' seansın özetini bir defa paylaşmayı kabul ediyor musun?'))return;
+   await rpc('hp10_share',{batch});await refresh();
+   msg.textContent=remove?'Katkı silindi.':'Özet paylaşıldı.'
+  }catch{msg.textContent='İşlem tamamlanmadı. Oturumu ve servis bağlantısını kontrol et.'}
+ }
+ action(d,'Özeti paylaş',()=>send(false));action(d,'Katkımı geri çek',()=>send(true))
+});
+window.HPV10=Object.freeze({adjust,visit,admin,observations});
+if(db)db.auth.onAuthStateChange((event,session)=>{
+ if(!session)model.clear();
+ else if(['INITIAL_SESSION','SIGNED_IN'].includes(event))setTimeout(refresh,0)
+});
+visit(document.body.dataset.hp54page||'HOME');
+})();

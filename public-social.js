@@ -652,7 +652,7 @@ if(rows.length){
  searchBox.oninput=()=>{let count=0;const q=normalize(searchBox.value.trim());for(const [elem,t] of cards){const show=t.includes(q);elem.style.setProperty('display',show?'':'none','important');if(show)count++}hint.textContent=count+' / '+rows.length+' içerik'};
 }
 list.append(fragment);if((old.length===feedLimit||latest.length===feedLimit)&&feedLimit<1000)list.append(button('Daha eski kayıtları göster',()=>{feedLimit=Math.min(1000,feedLimit+50);renderPublic()}));if(!rows.length)list.textContent=f?'Arkadaşların henüz paylaşım yapmadı.':k==='posts'?'Henüz gönderi yok. İlk paylaşımı yap.':'Henüz genel ilan yok.'}).catch(e=>{if(n===req)list.textContent=e.message||'Akış alınamadı.'})}
-renderCommunity=function(){viewLegacy=false;mod.replaceChildren();const root=document.createElement('section');root.id='hpPubCommunity';mod.append(root);renderPublic()};
+hpViews.add('community','public',0,()=>{viewLegacy=false;mod.replaceChildren();const root=document.createElement('section');root.id='hpPubCommunity';mod.append(root);renderPublic()});
 window.hp62Club=section=>tools96(section);
 window.hp62OpenCompose=()=>compose('posts');
 async function change(event,session){const uid=session?.user?.id||null;if(uid===auth()&&event!=='PASSWORD_RECOVERY')return;const t=++epoch;++req;++dialogSeq;start13(null);user=session?.user||null;me=null;legacy=false;accountReady=false;refresh98();friendsOnly=false;feedLimit=50;people.clear();oldPeople.clear();if(d.open)d.close();paintHeader();renderPublic();if(event==='PASSWORD_RECOVERY'){recovery();return}window.hp96Session=null;if(viewLegacy)renderCommunity();if(!user){if(waiting96)document.querySelector('[data-hpnav=COMMUNITY]')?.click();return}try{await query(db.rpc('hp96_join'));if(t!==epoch)return;const [p,l]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',uid).maybeSingle()),query(db.from('hp_members').select('id').eq('id',uid).maybeSingle())]);if(t!==epoch)return;me=p;legacy=!!l;if(p)people.set(uid,p);if(legacy)await legacyProfiles();if(t!==epoch)return;accountReady=true;refresh98();paintHeader();renderPublic();start13(uid);badges96();destination96()}catch(e){if(t===epoch){modal('Bağlantı hatası');error(e)}}}
@@ -768,6 +768,14 @@ function card18(x,m,form,rows){
   card=el96('div','invite18',x);card.info18=info;
   line(card,'Birlikte ava çıkalım mı?','strong');line(card,when);
   const a=el96('a','',card);a.href=url14(p);a.target='_blank';a.rel='noopener noreferrer';a.textContent=p.name+' · Haritada aç ↗';
+  const calendar=button('Takvime ekle',()=>{
+   const fmt=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hobidas//Pusula 10//TR','BEGIN:VEVENT',
+    'UID:'+m.id+'@hobidas','DTSTAMP:'+fmt(Date.now()),'DTSTART:'+fmt(start),'SUMMARY:Av daveti',
+    'GEO:'+p.lat+';'+p.lon,'URL:'+url14(p),'END:VEVENT','END:VCALENDAR',''];
+   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+   link.download='Hobidas-Av.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  });card.append(calendar);
   card.append(button('Merayı aç',()=>{if(d.open)d.close();showPage('PUSULA');selectSpotById(p.id)}));
   const join=button('Katıl',async()=>{
    if(join.disabled||auth()!==m.recipient||!x.isConnected)return;
@@ -836,7 +844,9 @@ function chat96(id){
  try{const yes=await query(db.rpc('hp_typing16',{peer_id:id,writing}));typing.textContent=yes?'Yazıyor…':''}catch{typing.textContent=''}};
  const timer16=setInterval(()=>form.typing16(null),3000);form.addEventListener('submit',()=>form.typing16(false));
  const cleanupVoice=composer12(form,id,s,sync,box);activeChat13={id,sync,badge:el96('span','online13',top)};pulse13();
- let cycles=0;const tick=setInterval(()=>{if(!connected13||++cycles%5===0)sync()},4500);cleanup96=()=>{clearInterval(timer16);form.typing16(false);activeChat13=null;pulse13();clearInterval(tick);cleanupVoice();observers.forEach(stop=>stop());box.querySelectorAll("audio").forEach(a=>a.pause())};sync(true);
+ const resume=()=>{if(!document.hidden&&navigator.onLine)sync(true)};
+ document.addEventListener('visibilitychange',resume);
+ let cycles=0;const tick=setInterval(()=>{if(!document.hidden&&navigator.onLine&&(!connected13||++cycles%5===0))sync()},4500);cleanup96=()=>{document.removeEventListener('visibilitychange',resume);clearInterval(timer16);form.typing16(false);activeChat13=null;pulse13();clearInterval(tick);cleanupVoice();observers.forEach(stop=>stop());box.querySelectorAll("audio").forEach(a=>a.pause())};sync(true);
 
 
 }
@@ -928,7 +938,7 @@ async function admin994(k='summary',skipn=0,note=''){
  try{
  const data=await rpc({skipn,note});if(seq!==dialogSeq)return;status('');
  if(k==='summary'){
- const grid=el96('div','grid994',root);
+ const grid=el96('div','grid994',root);window.HPV10?.admin(root);
  for(const [key,v] of Object.entries(data))line(grid,key+' · '+v,'strong');
  root.append(button('Şikâyetleri incele',reportInbox,'pub-primary'),task('Mera doğrulama ve bildirimler',geo999));
  const menus=el96('div','grid994',root);

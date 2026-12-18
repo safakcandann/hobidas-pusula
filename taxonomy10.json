@@ -1,0 +1,172 @@
+{
+  "levrek": {
+    "name": "Dicentrarchus labrax",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126975",
+    "date": "2026-12-18"
+  },
+  "istavrit": {
+    "name": "Trachurus trachurus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126822",
+    "date": "2026-12-18"
+  },
+  "cinekop": {
+    "name": "Pomatomus saltatrix",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=151482",
+    "date": "2026-12-18"
+  },
+  "eskina": {
+    "name": "Sciaena umbra",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127010",
+    "date": "2026-12-18"
+  },
+  "mirmir": {
+    "name": "Lithognathus mormyrus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127055",
+    "date": "2026-12-18"
+  },
+  "iskorpit": {
+    "name": "Scorpaena porcus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127247",
+    "date": "2026-12-18"
+  },
+  "karagoz": {
+    "name": "Diplodus vulgaris",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127054",
+    "date": "2026-12-18"
+  },
+  "ispari": {
+    "name": "Diplodus annularis",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127049",
+    "date": "2026-12-18"
+  },
+  "cupra": {
+    "name": "Sparus aurata",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=151523",
+    "date": "2026-12-18"
+  },
+  "kefaldeniz": {
+    "name": "Mugil cephalus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126983",
+    "date": "2026-12-18"
+  },
+  "zargana": {
+    "name": "Belone belone",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126375",
+    "date": "2026-12-18"
+  },
+  "mezgit": {
+    "name": "Merlangius merlangus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126438",
+    "date": "2026-12-18"
+  },
+  "barbun": {
+    "name": "Mullus barbatus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126985",
+    "date": "2026-12-18"
+  },
+  "tekir": {
+    "name": "Mullus surmuletus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126986",
+    "date": "2026-12-18"
+  },
+  "kirlangic": {
+    "name": "Chelidonichthys lucerna",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127262",
+    "date": "2026-12-18"
+  },
+  "trakonya": {
+    "name": "Trachinus draco",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127082",
+    "date": "2026-12-18"
+  },
+  "dil": {
+    "name": "Solea solea",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127160",
+    "date": "2026-12-18"
+  },
+  "kalkan": {
+    "name": "Scophthalmus maximus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127149",
+    "date": "2026-12-18"
+  },
+  "uskumru": {
+    "name": "Scomber scombrus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127023",
+    "date": "2026-12-18"
+  },
+  "kolyoz": {
+    "name": "Scomber colias",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=151174",
+    "date": "2026-12-18"
+  },
+  "sardalya": {
+    "name": "Sardina pilchardus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126421",
+    "date": "2026-12-18"
+  },
+  "hamsi": {
+    "name": "Engraulis encrasicolus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=126426",
+    "date": "2026-12-18"
+  },
+  "palamut": {
+    "name": "Sarda sarda",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127021",
+    "date": "2026-12-18"
+  },
+  "minekop": {
+    "name": "Umbrina cirrosa",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127012",
+    "date": "2026-12-18"
+  },
+  "sazan": {
+    "name": "Cyprinus carpio",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=154582",
+    "date": "2026-12-18"
+  },
+  "turna": {
+    "name": "Esox lucius",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=154210",
+    "date": "2026-12-18"
+  },
+  "tatlilevrek": {
+    "name": "Perca fluviatilis",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=151353",
+    "date": "2026-12-18"
+  },
+  "kefal": {
+    "name": "Squalius cephalus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=282855",
+    "date": "2026-12-18"
+  },
+  "sudak": {
+    "name": "Sander lucioperca",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=151308",
+    "date": "2026-12-18"
+  },
+  "yayin": {
+    "name": "Silurus glanis",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=154677",
+    "date": "2026-12-18"
+  },
+  "kizilkanat": {
+    "name": "Scardinius erythrophthalmus",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=154165",
+    "date": "2026-12-18"
+  },
+  "kadife": {
+    "name": "Tinca tinca",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=154343",
+    "date": "2026-12-18"
+  },
+  "capak": {
+    "name": "Abramis brama",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=154281",
+    "date": "2026-12-18"
+  },
+  "gumus": {
+    "name": "Atherina boyeri",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=272027",
+    "date": "2026-12-18"
+  }
+}

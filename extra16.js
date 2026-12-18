@@ -54,9 +54,8 @@ if(home){
  try{const a=JSON.parse(localStorage.getItem('hp16last'));const r=a.rows.find(r=>r[0]===new Date(Date.now()+10800000).toISOString().slice(0,13)+':00');if(r&&Date.now()-a.at<7200000)offline.textContent+=' '+a.name+' · '+new Date(a.at).toLocaleTimeString('tr-TR')+' kaydı · '+(r[1]??'—')+' hPa · '+(r[2]??'—')+' km/sa'}catch{}}
  refresh();window.addEventListener('online',refresh);window.addEventListener('offline',refresh)
 }
-const orig=renderGear;
-renderGear=function(...args){
- orig.apply(this,args);const c=kit(),d=make(c,'details');mod.prepend(c);make(d,'summary','Av hazırlığı · Eksikler ve yem geçmişi');
+window.addEventListener('hp-gear-ready',()=>{
+ const c=kit(),d=make(c,'details');mod.prepend(c);make(d,'summary','Av hazırlığı · Eksikler ve yem geçmişi');
  const items=gear.filter(g=>g.qty!==0),rods=items.filter(g=>g.type==='rod');
  const missing=['rod','reel','lure','line'].map((t,i)=>items.some(g=>g.type===t)?'':['Kamış','Makine','Yem','Misina'][i]).filter(Boolean);
  make(d,'p',missing.length?'Kayıtsız · '+missing.join(', '):'Temel ekipmanlar kayıtlı.');
@@ -81,5 +80,5 @@ renderGear=function(...args){
  file.onchange=async()=>{const f=file.files[0];if(!f)return;const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();const canvas=document.createElement('canvas'),ratio=Math.min(1,450/Math.max(im.width,im.height));canvas.width=im.width*ratio;canvas.height=im.height*ratio;canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);write(k,canvas.toDataURL('image/jpeg',.73));show()}catch{alert('Fotoğraf okunamadı.')}finally{URL.revokeObjectURL(url)}};
  btn(row,'Fotoğrafı kaldır',()=>{write(k,'');show()})
  }
-}
+});
 })();

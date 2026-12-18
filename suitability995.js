@@ -94,6 +94,8 @@ function fit(s,id,x,coast,ctx=meta(s)){
  if(!num(compass(note.bearing)))gaps.push('kıyı yönü');
  if(gaps.length)why.push('Eksik · '+gaps.join(', '));
  const trust=context&&recent.length<3?'Düşük':recent.length>=10&&gaps.length<=1&&match?'Yüksek':(match||recent.length>=3)&&gaps.length<=5?'Orta':'Düşük';
+ const adj=g.HPV10?.adjust(id,month)||0;
+ if(adj){score+=adj;why.push('Topluluk · mevsim '+(adj>0?'+':'')+adj)}
  return {n:Math.min(100,Math.max(0,Math.round(score))),trust,why}
 }
 function pair(s,k,a,b,value){
