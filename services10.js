@@ -30,7 +30,9 @@ const action=(p,title,run)=>{
  const b=add(p,'button',title);b.type='button';b.className='v4btn';
  b.onclick=async()=>{b.disabled=true;try{await run()}finally{b.disabled=false}};return b
 };
-let last='',model=new Map();
+let last='',model=new Map(),modelRequest=0;
+const missingRpc=e=>['PGRST202','42883'].includes(e?.code);
+const pendingText='Bu özellik için sunucu kurulumu henüz tamamlanmadı.';
 function visit(screen){
  if(last===screen||!Object.hasOwn(screens,screen))return;
  last=screen;
@@ -44,10 +46,12 @@ async function rpc(name,args={}){
  const {data,error}=await db.rpc(name,args);if(error)throw error;return data
 }
 async function refresh(){
+ const request=++modelRequest;
  try{
   const rows=await rpc('hp10_model');
+  if(request!==modelRequest)return;
   model=new Map(rows.map(x=>[x.species+':'+x.season,x.adjustment]))
- }catch{model.clear()}
+ }catch{if(request===modelRequest)model.clear()}
 }
 function adjust(id,month){
  const a=model.get(id+':'+season(month));return Number.isInteger(a)&&Math.abs(a)<=4?a:0
@@ -160,7 +164,7 @@ function admin(root){
    const rows=await rpc('hp10_stats');msg.textContent=rows.length?'Ekran açılışları':'Henüz kayıt yok.';
    d.querySelector('ol')?.remove();const list=add(d,'ol');
    for(const r of rows)add(list,'li',(screens[r.screen]||'Diğer')+' · '+r.visits)
-  }catch{msg.textContent='İstatistik servisi veya yönetici yetkisi kullanılamıyor.'}
+  }catch(e){d.querySelector('ol')?.remove();msg.textContent=missingRpc(e)?pendingText:'İstatistik servisi veya yönetici yetkisi kullanılamıyor.'}
  }
 }
 settingsSections.set('privacy10',()=>{
@@ -173,18 +177,21 @@ settingsSections.set('privacy10',()=>{
  const msg=add(d,'p');msg.setAttribute('role','status');
  async function send(remove){
   try{
+   const owner=(await db?.auth.getSession())?.data?.session?.user?.id;
+   if(!owner){msg.textContent='Önce Topluluk bölümünden giriş yap.';return}
    const batch=remove?[]:summarize(read('v94_av_results',[]));
    if(!remove&&!batch.length){msg.textContent='Paylaşılacak seans yok.';return}
    if(!confirm(remove?'Hesabındaki tahmin katkısı silinsin mi?':batch.reduce((n,r)=>n+r.trips,0)+' seansın özetini bir defa paylaşmayı kabul ediyor musun?'))return;
+   if((await db.auth.getSession()).data?.session?.user?.id!==owner){msg.textContent='Oturum değişti. Tekrar dene.';return}
    await rpc('hp10_share',{batch});await refresh();
    msg.textContent=remove?'Katkı silindi.':'Özet paylaşıldı.'
-  }catch{msg.textContent='İşlem tamamlanmadı. Oturumu ve servis bağlantısını kontrol et.'}
+  }catch(e){msg.textContent=missingRpc(e)?pendingText:'İşlem tamamlanmadı. Oturumu ve servis bağlantısını kontrol et.'}
  }
  action(d,'Özeti paylaş',()=>send(false));action(d,'Katkımı geri çek',()=>send(true))
 });
 window.HPV10=Object.freeze({adjust,visit,admin,observations});
 if(db)db.auth.onAuthStateChange((event,session)=>{
- if(!session)model.clear();
+ if(!session){modelRequest++;model.clear()}
  else if(['INITIAL_SESSION','SIGNED_IN'].includes(event))setTimeout(refresh,0)
 });
 visit(document.body.dataset.hp54page||'HOME');

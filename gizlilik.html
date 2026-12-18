@@ -20,7 +20,7 @@ h3{font-size:16px;margin:18px 0 4px}
 p,li{margin:6px 0}
 ul{padding-left:20px}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
-th,td{text-align:left;vertical-align:top;border:1px solid var(--line);padding:8px}
+th,td{overflow-wrap:anywhere;text-align:left;vertical-align:top;border:1px solid var(--line);padding:8px}
 th{background:var(--well)}
 .note{background:var(--well);border-radius:12px;padding:12px 14px;font-size:14px}
 .todo{background:var(--mark);color:#3a2d00;border-radius:4px;padding:0 4px;font-weight:600}
@@ -34,11 +34,11 @@ small{color:var(--soft)}
 <header><div>
 <a href="./">‹ Hobidaş Pusula</a>
 <h1>Gizlilik, KVKK Aydınlatma Metni ve Künye</h1>
-<small style="color:#d4e0cf">Son güncelleme: <span class="todo">[DOLDUR: yayın tarihi]</span></small>
+<small style="color:#d4e0cf">Son güncelleme: <time datetime="2026-12-18">18 Aralık 2026</time></small>
 </div></header>
 <main>
 
-<!-- Yayından önce: aşağıdaki "DOLDUR" alanlarını doldurun, bu kutuyu kaldırın ve metni bir hukukçuya gösterin. -->
+
 <p class="draft"><b>Taslak.</b> Sarı ile işaretli alanlar doldurulmadan ve metin bir hukukçu tarafından gözden geçirilmeden kesinleşmiş sayılmaz.</p>
 
 <nav class="toc" aria-label="Bölümler">
@@ -62,7 +62,7 @@ small{color:var(--soft)}
 <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca hazırlanmıştır.</p>
 
 <h3>1. Veri sorumlusu</h3>
-<p><span class="todo">[DOLDUR: Ad Soyad veya şirket unvanı]</span>, <span class="todo">[DOLDUR: adres]</span>. İletişim: <span class="todo">[DOLDUR: iletişim e-postası]</span>.</p>
+<p>Şafak Candan, Kumburgaz Mahallesi Mavi Marmara 1 Sitesi 4AA/2, Büyükçekmece, İstanbul. İletişim: <a href="mailto:safakcandan74@gmail.com">safakcandan74@gmail.com</a>.</p>
 
 <h3>2. Hangi verileri, hangi amaçla ve hangi hukuki sebeple işliyoruz</h3>
 <table>
@@ -75,10 +75,10 @@ small{color:var(--soft)}
 <tr><td>Anlık konum (izin verirseniz) veya haritadan seçtiğiniz nokta</td><td>En yakın merayı ve mesafeyi bulmak; hava ve deniz tahmini almak</td><td>Sözleşmenin ifası</td><td>Cihazınızda. Tahmin için yalnızca koordinat dış servislere gönderilir (aşağıda).</td></tr>
 <tr><td>Takip ettiğiniz mera ve uyarı eşikleri</td><td>Hava uyarısı bildirimi göndermek</td><td>Sözleşmenin ifası</td><td>Supabase (yalnız bildirimi açarsanız)</td></tr>
 <tr><td>Bildirim aboneliği ve seçtiğiniz konular</td><td>Telefon bildirimi göndermek</td><td>Açık rıza (bildirim izni)</td><td>Supabase</td></tr>
-<tr><td>Av günlüğü, av sonuçları, ekipman, özel meralar, fotoğraflar</td><td>Kişisel kayıt ve önerileri size göre ayarlamak</td><td>Sözleşmenin ifası</td><td>Cihazınızda. "Buluta yedekle"yi seçerseniz bir kopyası Supabase'de.</td></tr>
-<tr><td>Av sonuçlarının tür ve mevsim özeti (konumsuz)</td><td>Tahminleri iyileştirmek</td><td>Açık rıza (Ayarlar → Gizlilik ve katkı)</td><td>Supabase</td></tr>
+<tr><td>Av günlüğü, tür seansları ve çanta kayıtları (kayıtlara eklediğiniz konumlar dahil)</td><td>Kişisel kayıt ve önerileri size göre ayarlamak</td><td>Sözleşmenin ifası</td><td>Cihazınızda. “Buluta gönder ve otomatik yükle” seçeneğiyle Supabase’e eşitlenir.</td></tr>
+<tr><td>Hesaba bağlı tür ve mevsim özeti (son 730 günün seans ve başarı sayıları, konumsuz)</td><td>Tahminleri iyileştirmek</td><td>Açık rıza (Ayarlar → Gizlilik ve katkı)</td><td>Supabase</td></tr>
 <tr><td>Balığı Tanı fotoğrafı</td><td>Fotoğraftaki balığın türünü tahmin etmek</td><td>Açık rıza (analizi başlatırken)</td><td>Supabase üzerinden Google Gemini'ye gönderilir; uygulama tarafından saklanmaz.</td></tr>
-<tr><td>Ekran açılış sayısı (hesap, konum ve cihaz kimliği olmadan)</td><td>Hangi ekranların kullanıldığını görmek</td><td>Açık rıza (Ayarlar'dan açılırsa)</td><td>Supabase</td></tr>
+<tr><td>Günlük ekran açılış sayısı (sayaç tablosunda hesap, konum veya cihaz kimliği tutulmaz)</td><td>Hangi ekranların kullanıldığını görmek</td><td>Açık rıza (Ayarlar'dan açılırsa)</td><td>Supabase</td></tr>
 </tbody>
 </table>
 <p class="note">Toplulukta paylaştıklarınız diğer üyelere görünür. "Yalnızca arkadaşlarım" seçeneğiyle paylaştıklarınızı yalnızca arkadaşlarınız görür.</p>
@@ -88,7 +88,7 @@ small{color:var(--soft)}
 <table>
 <thead><tr><th>Alıcı</th><th>Ne gönderilir</th><th>Neden</th></tr></thead>
 <tbody>
-<tr><td>Supabase (veritabanı, giriş ve sunucu fonksiyonları)</td><td>Yukarıdaki tabloda "Supabase" yazan veriler</td><td>Hesap ve topluluk hizmeti. Sunucu bölgesi: <span class="todo">[DOLDUR: Supabase proje bölgesi]</span></td></tr>
+<tr><td>Supabase (veritabanı, giriş ve sunucu fonksiyonları)</td><td>Yukarıdaki tabloda "Supabase" yazan veriler</td><td>Hesap ve topluluk hizmeti. Sunucu bölgesi: eu-west-1</td></tr>
 <tr><td>Google (Gemini)</td><td>Balığı Tanı fotoğrafı</td><td>Tür tahmini. Ücretsiz hizmette içerik, Google'ın ürün geliştirmesinde kullanılabilir.</td></tr>
 <tr><td>Open-Meteo</td><td>Seçilen noktanın koordinatı</td><td>Hava ve deniz tahmini</td></tr>
 <tr><td>EMODnet, OpenTopoData</td><td>Seçilen noktanın koordinatı</td><td>Derinlik bilgisi</td></tr>
@@ -98,16 +98,18 @@ small{color:var(--soft)}
 <tr><td>Google Fonts, cdnjs, jsDelivr, GitHub Pages</td><td>Bağlantı bilgisi (IP adresi)</td><td>Uygulama dosyalarını ve yazı tiplerini yüklemek</td></tr>
 </tbody>
 </table>
-<p><b>Yurt dışına aktarım.</b> Bu sağlayıcıların sunucuları Türkiye dışında olabilir. Aktarım KVKK m.9 kapsamında <span class="todo">[DOLDUR: dayanak, örneğin standart sözleşme veya açık rıza; hukukçuyla belirlenmeli]</span> dayanağıyla yapılır.</p>
+<p><b>Yurt dışına aktarım.</b> Supabase projesi Türkiye dışında barındırılır. Diğer hizmet sağlayıcıların sunucuları da yurt dışında olabilir. <span class="todo">KVKK m.9 kapsamındaki aktarım dayanağı henüz doğrulanmadı.</span></p>
 
 <h3>4. Toplama yöntemi</h3>
 <p>Veriler, uygulamaya girdiğiniz bilgiler, verdiğiniz izinler (konum, kamera, bildirim) ve uygulamayı kullanırken oluşan kayıtlar yoluyla elektronik ortamda toplanır.</p>
 
 <h3>5. Saklama süresi</h3>
 <ul>
-<li>Hesap verileri, hesabınız açık olduğu sürece saklanır. Hesabı sildiğinizde hesabınıza bağlı sunucu kayıtları kalıcı olarak silinir.</li>
+<li>Hesap verileri hesabınız açık olduğu sürece saklanır. Hesap silme işlemi cihazınızdaki kopyaları temizlemez.</li>
+<li>Bulut yedeğinizi kaldırmak için Ayarlar → Çanta ve av günlüğü eşitleme → Bulut yedeğini sil yolunu izleyin. Otomatik yüklemeyi kapatmak tek başına mevcut yedeği silmez.</li>
+<li>Tahmine katkı, bulut yedeğinden ayrıdır. Her paylaşım önceki özetin yerini alır. Özeti silmek için Ayarlar → Gizlilik ve katkı → Katkımı geri çek seçeneğini kullanın.</li>
 <li>Cihazınızdaki kayıtlar, siz silene veya tarayıcı verilerini temizleyene kadar cihazınızda kalır.</li>
-<li>Şikâyet ve yönetim işlem kayıtları, hukuki yükümlülükler için <span class="todo">[DOLDUR: süre]</span> saklanır.</li>
+<li>İçerik ve profil şikâyetleri 60 günün ardından ilk günlük temizlikte silinir. Yönetim kararları ayrı tutulur.</li>
 </ul>
 </section>
 
@@ -124,7 +126,7 @@ small{color:var(--soft)}
 <li>Yalnızca otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etmek</li>
 <li>Kanuna aykırı işleme nedeniyle zarara uğradıysanız zararın giderilmesini talep etmek</li>
 </ul>
-<p><b>Nasıl başvurulur:</b> <span class="todo">[DOLDUR: iletişim e-postası]</span> adresine, kimliğinizi doğrulayabileceğimiz bilgilerle yazın. Başvurunuz en geç 30 gün içinde ücretsiz yanıtlanır.</p>
+<p><b>Nasıl başvurulur:</b> <a href="mailto:safakcandan74@gmail.com">safakcandan74@gmail.com</a> adresine, kimliğinizi doğrulayabileceğimiz bilgilerle yazın. Başvurunuz en geç 30 gün içinde ücretsiz yanıtlanır.</p>
 <p><b>Uygulamanın içinden yapabilecekleriniz:</b> Hesabı silmek (Ayarlar → Hesabı sil), tahmin katkısını geri çekmek (Ayarlar → Gizlilik ve katkı), bildirimleri kapatmak (Ayarlar → Telefon bildirimleri), cihaz kayıtlarınızı Ayarlar'daki yedekleme bölümünden dosya olarak indirmek.</p>
 </section>
 
@@ -133,9 +135,9 @@ small{color:var(--soft)}
 <table>
 <tbody>
 <tr><th>Uygulama</th><td>Hobidaş Pusula</td></tr>
-<tr><th>Sahibi ve içerik sağlayıcı</th><td><span class="todo">[DOLDUR: Ad Soyad veya şirket unvanı]</span></td></tr>
-<tr><th>Adres</th><td><span class="todo">[DOLDUR: adres]</span></td></tr>
-<tr><th>E-posta</th><td><span class="todo">[DOLDUR: iletişim e-postası]</span></td></tr>
+<tr><th>Sahibi ve içerik sağlayıcı</th><td>Şafak Candan</td></tr>
+<tr><th>Adres</th><td>Kumburgaz Mahallesi Mavi Marmara 1 Sitesi 4AA/2, Büyükçekmece, İstanbul</td></tr>
+<tr><th>E-posta</th><td><a href="mailto:safakcandan74@gmail.com">safakcandan74@gmail.com</a></td></tr>
 <tr><th>Barındırma</th><td>Uygulama dosyaları: GitHub Pages (GitHub, Inc.). Hesap ve topluluk verileri: Supabase.</td></tr>
 </tbody>
 </table>
@@ -147,7 +149,7 @@ small{color:var(--soft)}
 <p>Topluluktaki bir gönderi, yorum, ilan veya profil hakkınızı ihlal ediyorsa ya da hukuka aykırıysa:</p>
 <ul>
 <li>Uygulamada içeriğin yanındaki <b>Bildir</b> düğmesini kullanın, veya</li>
-<li><span class="todo">[DOLDUR: iletişim e-postası]</span> adresine içeriğin bağlantısı veya ekran görüntüsüyle yazın.</li>
+<li><a href="mailto:safakcandan74@gmail.com">safakcandan74@gmail.com</a> adresine içeriğin bağlantısı veya ekran görüntüsüyle yazın.</li>
 </ul>
 <p>Talepler en geç <b>24 saat</b> içinde yanıtlanır. Hukuka aykırı bulunan içerik yayından kaldırılır.</p>
 <p>Bir üyeyi engellerseniz birbirinizin profilini ve gönderilerini göremezsiniz ve özel mesajlar kapanır.</p>

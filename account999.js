@@ -15,6 +15,18 @@ async function sync(mode,msg){
  try{
  const id=await uid(),remote=await fetchRow(id),local=snapshot(),rev=localStorage.getItem(storage(id));
  if(mode==='auto'&&(!rev||localStorage.getItem(activeKey)!==id))return;if(await uid()!==id)throw Error('Oturum değişti.');
+ if(mode==='remove'){
+  if(!remote){msg.textContent='Hesabında bulut yedeği yok.';return}
+  if(!confirm('Hesabındaki çanta, av günlüğü ve tür seansları yedeği kalıcı olarak silinecek. Bu cihazdaki kayıtlar korunacak. Devam edilsin mi?'))return;
+  if(await uid()!==id)throw Error('Oturum değişti.');
+  clearTimeout(timer);
+  localStorage.removeItem(activeKey);
+  localStorage.removeItem(storage(id));
+  const removed=await query(db.from('hp_sync999').delete().eq('owner',id).eq('rev',remote.rev).select('rev'));
+  if(await uid()!==id)return;
+  msg.textContent=removed?.length===1?'Bulut yedeği silindi. Bu cihazdaki kayıtlar korundu.':'Yedek değişti veya artık yok. Otomatik yükleme kapalı. Tekrar kontrol et.';
+  return
+ }
  if(mode==='get'){
  if(!remote)throw Error('Henüz eşitlenen kayıt yok.');
  if(!keys.every(k=>Object.hasOwn(remote.payload,k)))throw Error('Eksik yedek geri yüklenemedi.');const incoming=normalize(remote.payload);
@@ -43,11 +55,11 @@ window.hpThemeV10=theme;
 systemTheme.addEventListener?.('change',theme);
 theme();
 settingsSections.set('account',()=>{const root=document.createElement('section');root.className='v4card tools999';
- root.innerHTML='<h3>Görünüm ve kişisel veriler</h3><button class="v4btn" id="theme999"></button><details><summary>Tür koleksiyonu ve aylık rozetler</summary>'+hp999.book()+'</details><details><summary>Çanta ve av günlüğü eşitleme</summary><p>Bu cihazdaki kayıtlar ortak kullanılabilir. Yalnızca kendi verilerini gönder. Bir cihazdan diğerine geçerken önce bulut kopyasını al. Sürümler otomatik birleştirilmez. Çıkış yapmak veya buluttan almak otomatik yüklemeyi durdurur.</p><button class="v4btn" id="put999">Buluta gönder ve otomatik yükle</button> <button class="v4btn" id="get999">Buluttan al</button> <button class="v4btn" id="off999">Otomatik yüklemeyi kapat</button></details><button id="copy999" class="v4btn">Yerel verilerimi indir</button><details><summary>Hesabı sil</summary><p>Hesap ve ona bağlı sunucu kayıtları kalıcı silinir. Cihazdaki yerel kayıtlar korunur. Yönetici hesabı korunur.</p><form><label>Mevcut şifre<input type="password" autocomplete="current-password" required></label><label>HESABIMI SİL yaz<input required autocomplete="off"></label><button class="v4btn">Hesabımı kalıcı sil</button></form></details>';
+ root.innerHTML='<h3>Görünüm ve kişisel veriler</h3><button class="v4btn" id="theme999"></button><details><summary>Tür koleksiyonu ve aylık rozetler</summary>'+hp999.book()+'</details><details><summary>Çanta ve av günlüğü eşitleme</summary><p>Bu cihazdaki kayıtlar ortak kullanılabilir. Yalnızca kendi verilerini gönder. Bir cihazdan diğerine geçerken önce bulut kopyasını al. Sürümler otomatik birleştirilmez. Çıkış yapmak veya buluttan almak otomatik yüklemeyi durdurur.</p><button class="v4btn" id="put999">Buluta gönder ve otomatik yükle</button> <button class="v4btn" id="get999">Buluttan al</button> <button class="v4btn" id="off999">Otomatik yüklemeyi kapat</button> <button type="button" class="v4btn" id="remove999">Bulut yedeğini sil</button></details><button id="copy999" class="v4btn">Yerel verilerimi indir</button><details><summary>Hesabı sil</summary><p>Hesap ve ona bağlı sunucu kayıtları kalıcı silinir. Cihazdaki yerel kayıtlar korunur. Yönetici hesabı korunur.</p><form><label>Mevcut şifre<input type="password" autocomplete="current-password" required></label><label>HESABIMI SİL yaz<input required autocomplete="off"></label><button class="v4btn">Hesabımı kalıcı sil</button></form></details>';
  mod.prepend(root);root.append(status);
  const b=root.querySelector('#theme999'),label=()=>b.textContent=document.documentElement.classList.contains('night999')?'Açık temaya geç':'Koyu temaya geç';label();
  b.onclick=()=>{localStorage.setItem('hp999theme',localStorage.getItem('hp999theme')==='dark'?'light':'dark');theme();label()};
- for(const k of ['get','put'])root.querySelector('#'+k+'999').onclick=()=>sync(k,status);
+ for(const k of ['get','put','remove'])root.querySelector('#'+k+'999').onclick=()=>sync(k,status);
  root.querySelector('#off999').onclick=async()=>{try{localStorage.removeItem(activeKey);localStorage.removeItem(storage(await uid()));status.textContent='Otomatik yükleme kapalı.'}catch(e){status.textContent=e.message}};
  root.querySelector('#copy999').onclick=backupAll;
  root.querySelector('form').onsubmit=async e=>{
