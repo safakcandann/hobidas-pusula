@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / 'conditions10.json'
+TARGET = Path(os.environ.get('HP_CONDITIONS_TARGET', ROOT / 'conditions10.json'))
 API = 'https://aviationweather.gov/api/data/metar?bbox=35,25,43,45&format=json'
 
 def clean(rows, now):
@@ -57,23 +57,35 @@ def marine():
 def main():
     data=json.loads(TARGET.read_text()) if TARGET.exists() else {}
     updated=False
+    failed=[]
+    user=os.getenv('COPERNICUSMARINE_SERVICE_USERNAME')
+    password=os.getenv('COPERNICUSMARINE_SERVICE_PASSWORD')
+    required=os.getenv('HP_REQUIRE_MARINE')=='1'
+    if (required or user or password) and not (user and password):
+        raise SystemExit('Incomplete Copernicus credentials')
     for key,fn,ttl in [('stations',stations,7200),('marine',marine,129600)]:
         data[key]=[r for r in data.get(key,[]) if 0<=time.time()-r['at']/1000<ttl]
-        if key=='marine' and (not os.getenv('COPERNICUSMARINE_SERVICE_USERNAME') or
+        if key=='marine' and (not user or
             (data[key] and datetime.fromtimestamp(data[key][0]['at']/1000,timezone.utc).date()==datetime.now(timezone.utc).date())):
             continue
         try:
             rows=fn()
-            if rows:
-                data[key]=rows
-                updated=True
+            if not rows:
+                raise ValueError('No usable records')
+            if data[key] and max(r['at'] for r in rows)<max(r['at'] for r in data[key]):
+                raise ValueError('Older snapshot')
+            data[key]=rows
+            updated=True
         except Exception as exc:
+            failed.append(key)
             print(key,type(exc).__name__,file=sys.stderr)
     if not updated:
         raise SystemExit('No fresh data received')
     tmp=TARGET.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,allow_nan=False,separators=(',',':')))
     tmp.replace(TARGET)
+    if failed:
+        raise SystemExit('Partial refresh: '+','.join(failed))
 
 if __name__=='__main__':
     main()

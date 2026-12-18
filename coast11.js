@@ -21,7 +21,7 @@ function calendar(parent,s){
   if(!picks.length)el('p',rows,tr('Sezon verisi yok','No season data'));
   for(const {id,season} of picks){
    const line=el('div',rows,null,'line11');
-   el('b',line,speciesName(id));el('span',line,level(season)+(rules[id]?' · '+rules[id]+' cm':''));
+   el('b',line,speciesName(id));el('span',line,level(season)+(!s.fresh&&rules[id]?' · '+rules[id]+' cm':''));
   }
  }
  months.onchange=render;d.ontoggle=()=>{if(d.open)render()};
@@ -31,6 +31,16 @@ function calendar(parent,s){
 }
 function place(root,s){
  calendar(root,s);
+ if(!s.custom&&!s.personal){
+  const sakarya=['hp6_sapanca','hp6_sakaryanehri','hp6_poyrazlargolu','hp6_buyukakgol'].includes(s.id);
+  if(sakarya||s.id==='galata_halic'){
+   const region=fold(root,tr('İl müdürlüğü duyurusu','Provincial notice'));
+   const a=el('a',region,sakarya?tr('Sakarya · İç sular · 15 Mart–15 Haziran 2026 ↗','Sakarya · Inland waters · 15 March–15 June 2026 ↗'):tr('Galata ve Unkapanı köprüleri · Denetim ↗','Galata and Unkapanı bridges · Inspection ↗'));
+   a.href=sakarya?'https://sakarya.tarimorman.gov.tr/Haber/326/Ic-Sularda-Av-Yasagi-Basliyor-_15-Mart-15-Haziran-2026_)':'https://istanbul.tarimorman.gov.tr/Sayfalar/GormeEngellilerDetay.aspx?Liste=Haber&OgeId=3125';
+   a.target='_blank';a.rel='noopener noreferrer';
+   el('p',region,tr('Arşiv duyurusu. Bu noktada güncel av iznini, erişimi veya derinliği doğrulamaz.','Archived notice. It does not verify current permission, access or depth at this spot.'));
+  }
+ }
  const key='notes11_'+s.id,d=fold(root,tr('Saha notlarım','Field notes')),saved=read(key,{})||{};
  el('p',d,tr('Yalnızca bu cihazda saklanır.','Stored only on this device.'));
  const form=el('form',d);
@@ -56,7 +66,7 @@ function recommend(box,ranked,day){
  const k=box.querySelector('.hp-today-k');k.textContent=(day?tr('YARIN','TOMORROW'):tr('BUGÜN','TODAY'))+' · '+tr('KOŞUL PUANI','CONDITIONS SCORE');
  const panel=el('div',null,null,'kit11'),pair=HPForecast.pairs(gear,p.id,w.first,s)[0];
  if(pair){el('small',panel,tr('ÇANTANDAN','FROM YOUR BAG'));el('b',panel,pair.r.name+' · '+pair.l.name);el('span',panel,tr('Toplam ağırlığı kamış atarıyla karşılaştır.','Check total weight against rod rating.'))}
- if(rules[p.id])el('span',panel,tr('Asgari boy · ','Minimum size · ')+rules[p.id]+' cm');
+ if(!s.fresh&&rules[p.id])el('span',panel,tr('Asgari boy · ','Minimum size · ')+rules[p.id]+' cm');
  if(panel.childElementCount)box.querySelector('.hp-today-actions').before(panel);
  if(ranked.length>1){
   box.querySelector('.hp-today-alt')?.remove();

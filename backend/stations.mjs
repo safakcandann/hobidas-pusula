@@ -6,7 +6,7 @@ export function clean(records,now){
  const newest=new Map();
  for(const row of records){
   const {icaoId:id,lat,lon,temp,wspd,obsTime}=row||{};
-  if(!/^[A-Z0-9]{4}$/.test(id)||![lat,lon,temp,wspd,obsTime].every(Number.isFinite))continue;
+  if(typeof id!=='string'||!/^[A-Z0-9]{4}$/.test(id)||![lat,lon,temp,wspd,obsTime].every(Number.isFinite))continue;
   if(lat<35||lat>43||lon<25||lon>45||temp< -60||temp>60||wspd<0||wspd>200)continue;
   const at=obsTime*1000;
   if(at>now||now-at>7200000||at<=(newest.get(id)?.at||0))continue;
@@ -29,10 +29,10 @@ async function obtain(){
  await pending
 }
 export async function serve(req){
- if(req.method==='OPTIONS')return new Response(null,{headers});
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(req.method!=='GET')return new Response(null,{status:405,headers});
  await obtain();
  const fresh=stations.filter(r=>Date.now()-r.at<=7200000);
- return Response.json({stations:fresh},{status:fresh.length?200:503,headers:{...headers,'Cache-Control':'public, max-age=300'}})
+ return Response.json({stations:fresh},{status:fresh.length?200:503,headers:{...headers,'Cache-Control':fresh.length?'public, max-age=300':'no-store'}})
 }
 if(typeof Deno!=='undefined')Deno.serve(serve);

@@ -369,6 +369,9 @@ function composer12(form,id,s,sync,box){
  opts.append(button('Fotoğraf veya ses',()=>{opts.hidden=true;file.click()}),button('Mera konumu',()=>{opts.hidden=true;choose14(p=>{
  if(!active96(s)||mode!=='idle')return;mode='ready';label=tag14(p);attachment='';preview.replaceChildren();place14(preview,p,clear);line(preview,memberName(id)+' ile paylaşılacak','small');paint()
  })}));
+ opts.append(button(document.documentElement.lang==='en'?'Shared fishing history':'Ortak av geçmişi',()=>{
+  opts.hidden=true;if(active96(s))history11(form,auth(),id)
+ }));
  opts.append(button('Ava davet et',()=>{opts.hidden=true;choose14(p=>{if(!active96(s)||mode!=='idle')return;
  window.hpInvite17(p,when=>{
  if(!active96(s)||mode!=='idle')return;
@@ -760,6 +763,50 @@ function invite18(raw){
  const start=month?Date.parse(date[3]+'-'+String(month).padStart(2,'0')+'-'+date[1].padStart(2,'0')+'T'+date[4]+'+03:00'):NaN;
  return Number.isFinite(start)?{when,p,start}:null
 }
+function accepted11(rows,hidden,now){
+ const visible=rows.filter(m=>!m.removed16&&!hidden.has(m.id));
+ const replies=new Map(visible.filter(r=>r.reply13&&r.body==='Katılıyorum').map(r=>[r.reply13,r]));
+ const trips=[];
+ for(const m of visible){
+  const r=replies.get(m.id);
+  if(!r||r.sender!==m.recipient||r.recipient!==m.sender||m.edited16||r.edited16)continue;
+  const info=invite18(m.body);
+  if(info&&info.start<=now&&Date.parse(r.created_at)<=info.start)trips.push({...info,id:m.id});
+ }
+ return trips.sort((a,b)=>b.start-a.start)
+}
+function history11(form,uid,peer){
+ const t=(a,b)=>document.documentElement.lang==='en'?b:a;
+ const panel=el96('dialog','',form.parentElement);
+ panel.style.cssText='width:min(92vw,400px);max-height:70dvh;overflow:auto;border:0;border-radius:16px;padding:16px;color:inherit;background:Canvas;color:CanvasText';
+ panel.append(button(t('Kapat','Close'),()=>panel.close()));
+ line(panel,t('Ortak av geçmişi','Shared fishing history'),'h3');
+ line(panel,t('Yüklenen mesajlardaki kabul edilmiş geçmiş davetler. Gerçekleşen avları yalnız bu cihazda işaretle.','Past accepted invites in loaded messages. Mark completed trips on this device only.'));
+ const list=el96('div','',panel);
+ panel.onclose=()=>panel.remove();
+ form.renderTrips11=()=>{
+  if(!panel.isConnected||auth()!==uid)return;
+  list.replaceChildren();
+  const trips=form.trips11?.()||[];
+  if(!trips.length)line(list,t('Kayıt yok. Daha eski mesajları yüklemeyi dene.','No trips found. Try loading older messages.'));
+  for(const trip of trips){
+   const item=el96('article','',list);
+   line(item,trip.p.name,'strong');
+   line(item,new Date(trip.start).toLocaleString(t('tr-TR','en-GB'),{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'})+' UTC+3');
+   const label=el96('label','',item),input=el96('input','',label);
+   input.type='checkbox';input.style.width='auto';
+   const key=['hp11_trip',uid,peer,trip.id].join(':');
+   label.append(t(' Birlikte avlandık',' We fished together'));
+   try{input.checked=localStorage.getItem(key)==='1'}catch{input.disabled=true}
+   input.onchange=()=>{
+    if(auth()!==uid){panel.close();return}
+    try{if(input.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key)}
+    catch{input.checked=!input.checked;line(item,t('Kaydedilemedi','Could not save'))}
+   }
+  }
+ };
+ form.renderTrips11();panel.showModal()
+}
 function card18(x,m,form,rows){
  let card=x.querySelector('.invite18');
  if(!card&&!m.body?.startsWith('Birlikte ava çıkalım mı? '))return false;
@@ -814,6 +861,7 @@ function chat96(id){
  try{
  const rows=await query(table('dm').select('id,sender,recipient,body,created_at,seen,has_media,story_origin,sr13,rr13,reply13,edited16,removed16').or('and(sender.eq.'+uid+',recipient.eq.'+id+'),and(sender.eq.'+id+',recipient.eq.'+uid+')').order('created_at',{ascending:false}).limit(limit));
  if(!active96(s))return;
+ form.trips11=()=>accepted11(rows,hidden,Date.now());
  const key=JSON.stringify(rows.map(x=>[x.id,x.seen,x.sr13,x.rr13,x.edited16,x.removed16]));
  if(key===last){
  for(const card of box.querySelectorAll('.invite18')){
@@ -822,6 +870,7 @@ function chat96(id){
  }
 }
  if(key!==last||!box.childNodes.length){
+ form.renderTrips11?.();
  const pinned=force||!last||box.scrollHeight-box.scrollTop-box.clientHeight<75,dist=box.scrollHeight-box.scrollTop;last=key;const previous=box.firstChild;if(previous&&!previous.classList?.contains('bubble96'))previous.remove();
  for(const [k,n] of nodes)if(!rows.some(m=>m.id===k)){n.remove();nodes.delete(k)}
  if(rows.length===limit)box.prepend(button('Daha eski mesajlar',()=>{limit+=60;sync()},'pub-link'));

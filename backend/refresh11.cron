@@ -1,0 +1,2 @@
+# Example user crontab, install on the staging host only after configuring paths.
+7,37 * * * * (set -a; . /etc/hobidas/feeds.env && cd /opt/hobidas && /bin/sh backend/refresh11.sh)

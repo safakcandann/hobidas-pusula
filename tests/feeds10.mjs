@@ -22,3 +22,5 @@ assert.equal(marine({hourly}).hourly.ocean_current_velocity[0],1);
 if(process.env.MARINE_FILE)assert.ok(marine(JSON.parse(readFileSync(process.env.MARINE_FILE))).copernicus);
 hourly.ocean_current_velocity_meteofrance_currents=[null];assert.equal(marine({hourly}),null);
 console.log('METAR freshness, coalescing, marine model fields and missing values OK')
+assert.equal((await serve(new Request(request,{method:'OPTIONS'}))).status,204);
+assert.equal(clean([{...r,icaoId:1234}],now).length,0);
