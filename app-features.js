@@ -5,7 +5,7 @@ const species={istavrit:['İstavrit','Orta su, ışık sınırları','2–5 g mi
 Object.assign(species,{sazan:['Sazan','Tatlı su','İzinli alanlarda yemli dip takımı'],turna:['Turna','Tatlı su','Uygun maket ve dişe dayanıklı lider'],tatlilevrek:['Tatlı su levreği','Tatlı su','Hafif spin veya LRF'],kefal:['Tatlı su kefali','Tatlı su','Küçük yapay yem']});
 const freshwaterKeys=['sazan','turna','tatlilevrek','kefal'];
 HP6_FISH.forEach(([id,n,latin,fresh,hab,tech])=>{species[id]=[n,hab,tech];if(fresh&&!freshwaterKeys.includes(id))freshwaterKeys.push(id)});
-let page='PUSULA', forecastDay=0, target='istavrit', data=null, serial=0, cache=new Map(), gear=read('gear',[]), reports=read('reports',[]), plans=read('plans',[]), profile=read('profile',{name:'Hobidaş',private:true}), notes=read('spots',{}), customBearing=read('bearing',180);
+let page='PUSULA', forecastDay=0, target='istavrit', data=null, serial=0, gear=read('gear',[]), reports=read('reports',[]), plans=read('plans',[]), profile=read('profile',{name:'Hobidaş',private:true}), notes=read('spots',{}), customBearing=read('bearing',180);
 const fmt=(v,u='')=>Number.isFinite(v)?`${Math.round(v*10)/10}${u}`:'—';
 const fishOptions=()=>Object.entries(species).map(([k,v])=>`<option value="${k}" ${target===k?'selected':''}>${v[0]}</option>`).join('');
 const hero=(k,t,d)=>`<div class="v4hero"><span class="v4badge">HOBİDAŞ PUSULA / ${k}</span><h2>${t}</h2><p>${d}</p></div>`;
@@ -15,10 +15,54 @@ const spot=()=>state.selectedSpot||SPOTS_DB[0];
 const localNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(' ','T');
 const dateStr=()=>localNow().slice(0,10);
 async function getJson(url){const c=new AbortController();const t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.error)throw Error(j.reason);return j}finally{clearTimeout(t)}}
-async function fetchBundle(s){const key=`${s.lat},${s.lon}`;const old=cache.get(key);if(old&&Date.now()-old.at<600000)return old;const base=`latitude=${s.lat}&longitude=${s.lon}&timezone=Europe%2FIstanbul&forecast_days=7`;
-const [w,m]=await Promise.allSettled([getJson('https://api.open-meteo.com/v1/forecast?'+base+'&current=temperature_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset'),s.fresh?Promise.resolve(null):getJson('https://marine-api.open-meteo.com/v1/marine?'+base+'&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction')]);
-const b={w:w.status==='fulfilled'?w.value:null,m:m.status==='fulfilled'?m.value:null,at:Date.now()};if(b.w)cache.set(key,b);return b}
-function hourData(b,i){const h=b?.w?.hourly;if(!h||i<0||i>=h.time.length)return null;const t=h.time[i],m=b.m?.hourly,j=m?.time?.indexOf(t)??-1;return {time:t,temp:h.temperature_2m[i],wind:h.wind_speed_10m[i],dir:h.wind_direction_10m[i],gust:h.wind_gusts_10m[i],p:h.surface_pressure[i],trend:i>=3?h.surface_pressure[i]-h.surface_pressure[i-3]:null,rain:h.precipitation_probability[i],wave:j>=0?m.wave_height?.[j]:null,period:j>=0?m.wave_period?.[j]:null,sea:j>=0?m.sea_surface_temperature?.[j]:null,current:j>=0?m.ocean_current_velocity?.[j]:null,currentDir:j>=0?m.ocean_current_direction?.[j]:null,waveDir:j>=0?m.wave_direction?.[j]:null}}
+const {fetchBundle,hourData,clearWeatherCache}=(()=>{
+const finite=Number.isFinite;
+// Every coordinate uses identical weather retrieval; sea data is never requested for lakes/rivers.
+const weatherCache=new Map(), pending=new Map();
+const endpoint=(s)=>`latitude=${s.lat}&longitude=${s.lon}&timezone=Europe%2FIstanbul&forecast_days=7`;
+const timed=async(url)=>{try{return await getJson(url)}catch{return null}};
+const validHourly=x=>x&&Array.isArray(x.hourly?.time)&&x.hourly.time.length>0?x:null;
+const river=s=>s.id==='hp6_sakaryanehri';
+// Copernicus Marine through Open-Meteo. Keep the prior model as a fallback.
+function marineFields(payload){
+ const h=payload?.hourly;
+ if(!h?.time?.length)return null;
+ const clean={time:h.time},units={time:payload.hourly_units?.time};
+ for(const key of ['wave_height','wave_period','wave_direction','sea_surface_temperature','ocean_current_velocity','ocean_current_direction']){
+  const field=key+(key.startsWith('wave_')?'_meteofrance_wave':'_meteofrance_currents');
+  const values=h[field];
+  if(!Array.isArray(values)||values.length!==h.time.length)return null;
+  clean[key]=values;units[key]=payload.hourly_units?.[field]
+ }
+ if(!clean.wave_height.some(Number.isFinite)||!clean.ocean_current_velocity.some(Number.isFinite))return null;
+ return {...payload,hourly:clean,hourly_units:units,copernicus:true}
+}
+async function marineBundle(base){
+ const url='https://marine-api.open-meteo.com/v1/marine?'+base+'&past_days=1&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
+ const primary=marineFields(await timed(url+'&models=meteofrance_wave,meteofrance_currents'));
+ return primary||timed(url)
+}
+async function fetchBundle(s){const key=`${s.lat},${s.lon},${!!s.fresh},${river(s)}`;const hit=weatherCache.get(key);if(hit&&hit.day===dateStr()&&Date.now()-hit.at<(hit.w&& (s.fresh||hit.m)?600000:60000))return hit;if(pending.has(key))return pending.get(key);
+ const request=(async()=>{const base=endpoint(s);const [w,m,f]=await Promise.all([
+ timed('https://api.open-meteo.com/v1/forecast?'+base+'&past_days=1&current=temperature_2m,apparent_temperature,precipitation,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,visibility,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset'),
+ s.fresh?null:marineBundle(base),
+ river(s)?timed('https://flood-api.open-meteo.com/v1/flood?latitude='+s.lat+'&longitude='+s.lon+'&daily=river_discharge&forecast_days=7'):null]);
+ if(w?.hourly?.time&&w.current?.time){
+  const today=w.current.time.slice(0,10),offset=w.hourly.time.findIndex(t=>t.startsWith(today));
+  if(offset>0){
+   w.full999={time:w.hourly.time,surface_pressure:w.hourly.surface_pressure};w.history995={time:w.hourly.time.slice(Math.max(0,offset-6),offset),surface_pressure:w.hourly.surface_pressure?.slice(Math.max(0,offset-6),offset)};w.previous99={time:w.hourly.time.slice(offset-3,offset),surface_pressure:w.hourly.surface_pressure?.slice(offset-3,offset)};
+   for(const [k,v] of Object.entries(w.hourly))if(Array.isArray(v))w.hourly[k]=v.slice(offset)
+  }
+  const day=w.daily?.time?.indexOf(today);if(day>0)for(const [k,v] of Object.entries(w.daily))if(Array.isArray(v))w.daily[k]=v.slice(day)
+ }
+ const b={w:validHourly(w),m:validHourly(m),f:f?.daily?.time?f:null,at:Date.now(),day:dateStr(),spotKey:key};if(weatherCache.size>=36)weatherCache.delete(weatherCache.keys().next().value);if(b.w&&state.selectedSpot?.id===s.id&&s.id&&!s.personal&&!s.custom&&SPOTS_DB.some(p=>p.id===s.id&&p.lat===s.lat&&p.lon===s.lon&&!p.personal&&!p.custom)){
+ try{localStorage.setItem('hp16last',JSON.stringify({name:s.name,at:b.at,rows:b.w.hourly.time.map((t,i)=>[t,b.w.hourly.surface_pressure?.[i],b.w.hourly.wind_speed_10m?.[i]])}))}catch{}
+}weatherCache.set(key,b);return b})();pending.set(key,request);try{return await request}finally{pending.delete(key)}};
+function weatherHour(b,i){const h=b?.w?.hourly;if(!h||i<0||i>=h.time.length)return null;const t=h.time[i],m=b.m?.hourly,j=m?.time?.indexOf(t)??-1;const v=(o,k,n)=>finite(o?.[k]?.[n])?o[k][n]:null;const p=v(h,'surface_pressure',i),prior=i<3?b.w.previous99:h,pi=i<3?i:i-3,old=v(prior,'surface_pressure',pi);const q=i>=6?h:b.w.history995,z=i>=6?i-6:(q?.time?.length||0)+i-6,p6=v(q,'surface_pressure',z);return {time:t,code:v(h,'weather_code',i),visibility:v(h,'visibility',i),trend6:p!==null&&p6!==null&&Date.parse(t+'+03:00')-Date.parse(q.time[z]+'+03:00')===21600000?p-p6:null,temp:v(h,'temperature_2m',i),wind:v(h,'wind_speed_10m',i),dir:v(h,'wind_direction_10m',i),gust:v(h,'wind_gusts_10m',i),p,msl:v(h,'pressure_msl',i),trend:p!==null&&old!==null&&Date.parse(t+'+03:00')-Date.parse(prior.time[pi]+'+03:00')===10800000?p-old:null,rain:v(h,'precipitation_probability',i),humidity:v(h,'relative_humidity_2m',i),wave:v(m,'wave_height',j),period:v(m,'wave_period',j),sea:v(m,'sea_surface_temperature',j),current:v(m,'ocean_current_velocity',j),currentDir:v(m,'ocean_current_direction',j),waveDir:v(m,'wave_direction',j)}};
+
+function hourData(b,i){const x=weatherHour(b,i);if(!x)return x;const d=b?.w?.daily,day=x.time.slice(0,10),j=d?.sunrise?.findIndex(t=>t.slice(0,10)===day)??-1;return {...x,sunrise:d?.sunrise?.[j]||null,sunset:d?.sunset?.[j]||null};};
+return {fetchBundle,hourData,clearWeatherCache:()=>weatherCache.clear()}
+})();
 function score(x,s,k=target,b=data){const r=HPForecast.conditions(x,s);return r&&Number.isFinite(r.n)?r:null}
 function currentIndex(b){const h=b?.w?.hourly?.time||[];return h.findIndex(t=>t===localNow().slice(0,13)+':00')}
 function moon(t){const d=(new Date(t+'T12:00:00Z')-new Date('2000-01-06T18:14:00Z'))/864e5;const phase=((d/29.530588853)%1+1)%1;return Math.round((1-Math.cos(phase*2*Math.PI))*50)}
@@ -28,7 +72,7 @@ renderWeatherAndAnalysis=function(){if(!state.weatherRaw){clearWeather();return}
 function activeIndex(){if(!data?.w)return -1;const h=data.w.hourly.time,now=currentIndex(data);if(state.timeMode==='LIVE')return now;for(let i=Math.max(0,now);i<h.length;i++){const t=h[i],d=data.w.daily.sunrise.findIndex(a=>a.slice(0,10)===t.slice(0,10));const rise=+data.w.daily.sunrise[d]?.slice(11,13),set=+data.w.daily.sunset[d]?.slice(11,13);const targetHour={DAWN:rise,DUSK:set,DAY:13,NIGHT:23}[state.timeMode];if(+t.slice(11,13)===targetHour)return i}return -1}
 applyTimeModeWeather=function(){const i=activeIndex(),x=hourData(data,i);if(!x){clearWeather();return}const h=data.w.hourly,d=data.w.daily.sunrise.findIndex(a=>a.slice(0,10)===x.time.slice(0,10));state.activeWeather={temp:Math.round(x.temp),apparent:Math.round(h.apparent_temperature[i]),windSpeed:x.wind,windDeg:x.dir,windName:getTurkishWindName(x.dir),pressure:x.p,precipProb:x.rain,weatherCode:h.weather_code[i],hour:+x.time.slice(11,13),sunrise:data.w.daily.sunrise[d]?.slice(11),sunset:data.w.daily.sunset[d]?.slice(11)};renderWeatherAndAnalysis()};
 fetchSpotWeather=async function(s){const req=++serial;data=null;state.weatherRaw=null;clearWeather();updateSpotHeaderUI();$('selectedDistanceTag').textContent=haversineKm(state.userLat,state.userLon,s.lat,s.lon).toFixed(1)+' km kuş uçuşu';$('lastUpdatedLabel').textContent='Veriler alınıyor…';$('refreshIcon').classList.add('fa-spin');renderMarine();const b=await fetchBundle(s);if(req!==serial)return;data=b;state.weatherRaw=b.w;$('refreshIcon').classList.remove('fa-spin');$('lastUpdatedLabel').textContent=b.w?'Model verisi • '+localNow().slice(11):'Veri alınamadı';if(b.w){$('liveHourLabel').textContent=localNow().slice(11);applyTimeModeWeather()}else clearWeather();renderMarine();if(page==='FORECAST')renderForecast()};
-refreshLiveWeather=function(){if(state.selectedSpot){cache.delete(`${spot().lat},${spot().lon}`);fetchSpotWeather(spot())}};
+refreshLiveWeather=function(){if(state.selectedSpot){clearWeatherCache();fetchSpotWeather(spot())}};
 function renderMarine(){let el=$('v4marine');if(!el){el=document.createElement('div');el.id='v4marine';el.className='v4card';$('fishActivityContainer').parentElement.after(el)}if(spot().fresh){el.innerHTML=`<h3>Tatlı su koşulları</h3><p>Deniz modeli kullanılmaz. Göl sıcaklığı, akıntı, tür varlığı ve av izni doğrulanmadı.</p><p>Ani rüzgâr: ${fmt(hourData(data,activeIndex())?.gust,' km/sa')}</p><label>Özel mera notu</label><textarea id="spotNote">${esc(notes[spot().id]||'')}</textarea><button class="v4btn" onclick="saveSpotNote()">Notu kaydet</button>`;return;}const x=hourData(data,activeIndex());const diff=Number.isFinite(x?.dir)?Math.cos((x.dir-customBearing)*Math.PI/180):null;el.innerHTML=`<h3>Deniz & kıyı koşulları</h3><div class="v4grid">${[['Dalga',fmt(x?.wave,' m')],['Dalga periyodu',fmt(x?.period,' s')],['Deniz sıcaklığı',fmt(x?.sea,' °C')],['Model akıntısı',fmt(x?.current,' km/sa')],['Akıntı yönü',fmt(x?.currentDir,'°')],['Ani rüzgâr',fmt(x?.gust,' km/sa')],['Ay aydınlığı (yaklaşık)',moon(x?.time?.slice(0,10)||dateStr())+'%']].map(([k,v])=>`<div class="sea-subcard rounded-xl p-3"><small>${k}</small><div class="v4num" style="font-size:20px">${v}</div></div>`).join('')}</div><p class="v4muted">Open-Meteo model tahmini; kıyı ve Boğaz akıntısını güvenilir biçimde çözmeyebilir. — = veri yok. Uygunluk skoru yakalama olasılığı değildir.</p><div class="v4row"><div style="flex:1"><label>Kıyıdan denize bakış açısı (elle ayarla)</label><input type="number" min="0" max="359" value="${customBearing}" onchange="setBearing(this.value)"></div><div style="flex:1;text-align:center"><svg viewBox="0 0 120 120" style="width:100px;margin:auto"><circle cx="60" cy="60" r="44" fill="#0a202d" stroke="#436476"/><text x="60" y="12" text-anchor="middle" fill="white" font-size="10">K</text><g transform="rotate(${x?.dir??0} 60 60)"><path d="M60 23V55l-8-9m8 9 8-9" stroke="#52e1cf" stroke-width="4" fill="none"/></g><g transform="rotate(${customBearing} 60 60)"><path d="M60 65V97" stroke="#f8cf8a" stroke-width="3"/></g></svg><small>${diff===null?'Rüzgâr yok/veri yok':diff>.5?'Karşı rüzgâr':diff<-.5?'Arka rüzgâr':'Yan rüzgâr'}</small></div></div><button class="v4btn" onclick="deviceBearing()">Telefon yönünü kullan</button> <button class="v4btn" onclick="showPage('FORECAST')">7 günlük tahmin</button><p class="v4muted">Telefon yönü yalnızca telefon denize dönük tutulduğunda anlamlıdır.</p><label>Özel mera notu (park, ışık, erişim, dip)</label><textarea id="spotNote" rows="2">${esc(notes[spot().id]||'')}</textarea><button class="v4btn" onclick="saveSpotNote()">Notu kaydet</button>`}
 function setBearing(v){customBearing=((Number(v)||0)%360+360)%360;write('bearing',customBearing);renderMarine()}
 async function deviceBearing(){try{if(typeof DeviceOrientationEvent==='undefined')throw Error();if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error();let done=false;const f=e=>{const heading=e.webkitCompassHeading??(e.absolute&&e.alpha!==null?360-e.alpha:null);if(Number.isFinite(heading)){done=true;window.removeEventListener('deviceorientation',f);setBearing(heading)}};window.addEventListener('deviceorientation',f);setTimeout(()=>{window.removeEventListener('deviceorientation',f);if(!done)alert('Mutlak pusula verisi alınamadı; açıyı elle ayarlayın.')},5000)}catch{alert('Pusula izni veya sensörü yok.')}}

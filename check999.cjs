@@ -7,6 +7,6 @@ assert.equal(new Set(db.map(x=>x.id)).size,db.length);assert(db.length>=808);ass
 for(const r of db.filter(x=>x.region==='C999'))assert(r.discovery&&r.source95.includes('wikipedia.org'));
 let hourly={time:Array.from({length:192},(_,i)=>new Date(Date.UTC(2026,11,14,i)).toISOString().slice(0,16)),surface_pressure:Array(192).fill(1012)};
 ctx.w={hourly,current:{time:'2026-12-15T04:05'},daily:{time:[]}};
-let src=read('water-conditions-ui.js');vm.runInNewContext(src.slice(src.indexOf('if(w?.hourly?.time&&w.current'),src.indexOf(' const b={w:validHourly(w)')),ctx);
+let src=read('app-features.js');vm.runInNewContext(src.slice(src.indexOf('if(w?.hourly?.time&&w.current'),src.indexOf(' const b={w:validHourly(w)')),ctx);
 assert.equal(ctx.w.full999.time.length,192);assert.equal(ctx.w.hourly.time.length,168);
 console.log('V9.9.9 ·',db.length,'unique points + historical pressure OK');

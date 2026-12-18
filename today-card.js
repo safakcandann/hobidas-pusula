@@ -71,7 +71,7 @@ async function compute(){
   if(run!==seq)return;
  }
  const ok=out.filter(r=>r.w).sort((a,b)=>b.rank-a.rank);
- const result=ok.length?{main:ok[0],alt:ok.find(r=>r.s.id!==ok[0].s.id)||null}:{blocked:out.some(r=>r.none==='hazard'),noWeather:out.every(r=>r.none==='weather')};
+ const result=ok.length?{ranked:ok,main:ok[0],alt:ok.find(r=>r.s.id!==ok[0].s.id)||null}:{blocked:out.some(r=>r.none==='hazard'),noWeather:out.every(r=>r.none==='weather')};
  last=result;lastAt=Date.now();render(box,result);
 }
 function num(v,d=0){return Number.isFinite(v)?(+v).toFixed(d).replace('.',','):''}
@@ -126,12 +126,13 @@ function render(box,r){
   const k=box.querySelector('.hp-today-k');if(k)k.textContent=day?'YARIN İÇİN ÖNERİ':'BUGÜN İÇİN ÖNERİ';
   tabs(box)
  }
+ if(r.main)window.HPCoast?.recommend(box,r.ranked,day);
  const ask=askHtml();if(ask)box.insertAdjacentHTML('afterbegin',ask);
 }
 function draw(box,r){
  if(r.prompt){box.innerHTML='<small class="hp-today-k">BUGÜN İÇİN ÖNERİ</small><h2>Konumunu seç, sana en yakın merayı önereyim.</h2><div class="hp-today-actions"><button type="button" data-today="gps">Konumu kullan</button><button type="button" data-today="pick">Haritadan seç</button></div>';return}
  if(r.empty){box.innerHTML='<small class="hp-today-k">BUGÜN İÇİN ÖNERİ</small><h2>35 km içinde kayıtlı '+(r.fresh?'tatlı su':'deniz')+' merası yok.</h2><div class="hp-today-actions"><button type="button" data-today="pick">Haritadan seç</button></div>';return}
- if(!r.main){box.innerHTML='<small class="hp-today-k">BUGÜN İÇİN ÖNERİ</small><h2>'+(r.blocked?(day?'Yarın':'Bugün')+' kıyı riskli görünüyor.':r.noWeather?'Hava verisine ulaşılamadı.':(day?'Yarın':'Bugün')+' için uygun iki saat bulunamadı.')+'</h2><p class="hp-today-how">'+(r.blocked?'Rüzgâr veya dalga yüksek. Ava çıkma.':'Biraz sonra yeniden dene.')+'</p><div class="hp-today-actions"><button type="button" data-today="forecast">7 günlük tahmin</button></div>';return}
+ if(!r.main){box.innerHTML='<small class="hp-today-k">BUGÜN İÇİN ÖNERİ</small><h2>'+(r.blocked?(day?'Yarın':'Bugün')+' kıyı riskli görünüyor.':r.noWeather?'Hava verisine ulaşılamadı.':(day?'Yarın':'Bugün')+' için uygun iki saat bulunamadı.')+'</h2><p class="hp-today-how">'+(r.blocked?'Rüzgâr veya dalga yüksek. Ava çıkma.':'Biraz sonra yeniden dene.')+'</p><div class="hp-today-actions">'+(r.noWeather?'<button type="button" data-today="retry">Tekrar dene</button>':'')+'<button type="button" data-today="forecast">7 günlük tahmin</button></div>';return}
  const {s,p,w}=r.main;
  const phase=window.HP94.light(w.first),ctx=window.HPLure.context(w.first,s,phase);
  const lure=window.HPLure.pick(p.id,ctx,typeof gear!=='undefined'?gear:[]);
@@ -158,6 +159,7 @@ function useSpot(id,fish){
 function onClick(e){
  const b=e.target.closest('[data-today]');if(!b)return;const box=el('hpToday'),go=window.hpOpen17;
  switch(b.dataset.today){
+  case 'retry':schedule(0);break;
   case 'day':if(day!==Number(b.dataset.day)){day=Number(b.dataset.day);schedule(0)}break;
   case 'gps':window.detectUserLocation?.();break;
   case 'pick':go?.('PICK21');break;
@@ -181,5 +183,7 @@ window.addEventListener('hp-position',()=>schedule());
 window.addEventListener('hp-home-water-change',()=>{last=null;schedule(200)});
 window.addEventListener('load',()=>schedule(1200),{once:true});
 setInterval(()=>{if(!document.hidden&&!home()?.hidden&&Date.now()-lastAt>15*60000)schedule(0)},60000);
+window.addEventListener('online',()=>schedule(100));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAt>900000)schedule(0)});
 window.hpTodayRefresh=()=>schedule(0);
 })();

@@ -23,6 +23,7 @@ function nearest(rows,s,limit,ttl,now=Date.now()){
  return best
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={summarize,nearest,season};return}
+const tr11=(a,b)=>document.documentElement.lang==='en'?b:a;
 const db=window.hpPushClient;
 const add=(p,tag,t)=>{const el=document.createElement(tag);if(t!=null)el.textContent=t;p.append(el);return el};
 const fold=(p,title)=>{const d=add(p,'details');d.className='settingsV10';add(d,'summary',title);return d};
@@ -71,9 +72,9 @@ function feeds(){
 const galleryCache=new Map();
 function gallery(parent,s){
  if(s.personal||!Number.isFinite(s.lat)||!Number.isFinite(s.lon))return;
- const d=fold(parent,'Çevre fotoğrafları'),note=add(d,'p','750 m içindeki fotoğraflar için bu noktanın koordinatları Wikimedia Commons’a gönderilir.');
+ const d=fold(parent,tr11('Çevre fotoğrafları','Nearby photos')),note=add(d,'p',tr11('750 m içindeki fotoğraflar için bu noktanın koordinatları Wikimedia Commons’a gönderilir.','Fetching photos within 750 m sends this spot’s coordinates to Wikimedia Commons.'));
  const grid=add(d,'div');grid.className='gallery10';
- const load=action(d,'Fotoğrafları getir',async()=>{
+ const load=action(d,tr11('Fotoğrafları getir','Load photos'),async()=>{
   const query=new URLSearchParams({action:'query',generator:'geosearch',ggsnamespace:6,ggscoord:s.lat+'|'+s.lon,ggsradius:750,ggslimit:10,
    prop:'imageinfo',iiprop:'url|extmetadata|mime',iiurlwidth:500,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl',format:'json',formatversion:2,origin:'*'});
   const key=String(query);
@@ -101,39 +102,40 @@ function gallery(parent,s){
     license.href=m.LicenseUrl.value;license.target='_blank';license.rel='noopener noreferrer';
     if(grid.children.length===3)break
    }
-   note.textContent=grid.children.length?'Wikimedia Commons · Yakın çevre. Görseller av noktasını göstermeyebilir.':'Yakın çevrede uygun fotoğraf bulunamadı.';
+   note.textContent=grid.children.length?tr11('Wikimedia Commons · Yakın çevre. Görseller av noktasını göstermeyebilir.','Wikimedia Commons · Nearby photos may not show this spot.'):tr11('Yakın çevrede uygun fotoğraf bulunamadı.','No suitable photos nearby.');
    load.hidden=true
-  }catch{note.textContent='Wikimedia Commons yanıt vermedi. Tekrar deneyebilirsin.'}
+  }catch{note.textContent=tr11('Wikimedia Commons yanıt vermedi. Tekrar deneyebilirsin.','Wikimedia Commons did not respond. Try again.')}
  })
 }
 async function observations(p,s){
  gallery(p,s);
- const d=fold(p,'İstasyon ve deniz modeli');
+ const d=fold(p,tr11('İstasyon ve deniz modeli','Weather station and marine model'));
  d.ontoggle=async()=>{
   if(!d.open)return;
   d.ontoggle=null;
-  const text=add(d,'p','Veriler kontrol ediliyor…'),data=await feeds();
+  const text=add(d,'p',tr11('Veriler kontrol ediliyor…','Checking data…')),data=await feeds();
   const obs=nearest(data?.stations,s,60,7200000),sea=s.fresh?null:nearest(data?.marine,s,10,129600000);
-  const stamp=r=>r.km.toFixed(1)+' km · '+new Date(r.at).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});
-  text.textContent=obs?'NOAA METAR · '+obs.id+' · '+stamp(obs)+' · '+obs.temp+' °C · '+obs.wind+' km/sa':'60 km içinde son 2 saate ait istasyon verisi yok.';
+  const stamp=r=>r.km.toFixed(1)+' km · '+new Date(r.at).toLocaleString(tr11('tr-TR','en-GB'),{dateStyle:'short',timeStyle:'short'});
+  text.textContent=obs?'NOAA METAR · '+obs.id+' · '+stamp(obs)+' · '+obs.temp+' °C · '+obs.wind+tr11(' km/sa',' km/h'):tr11('60 km içinde son 2 saate ait istasyon verisi yok.','No observations within 60 km in the last 2 hours.');
   if(!s.fresh){
-   const b=await fetchBundle(s),row=hourData(b,currentIndex(b));
-   if(b.m?.copernicus&&row){
-    const fmt=(n,unit)=>Number.isFinite(n)?n.toLocaleString('tr-TR',{maximumFractionDigits:2})+unit:'—';
-    add(d,'p','Copernicus Marine · Météo-France / Open-Meteo · '+row.time.replace('T',' ')+' TSİ');
-    add(d,'p','Yüzey '+fmt(row.sea,' °C')+' · Akıntı '+fmt(row.current,' km/sa')+' · Yön '+fmt(row.currentDir,'°')+' · Dalga '+fmt(row.wave,' m'))
+   let b,row;
+   try{b=await fetchBundle(s);row=hourData(b,currentIndex(b))}catch{/* Offline snapshot remains usable. */}
+   if(b?.m?.copernicus&&row){
+    const fmt=(n,unit)=>Number.isFinite(n)?n.toLocaleString(tr11('tr-TR','en-GB'),{maximumFractionDigits:2})+unit:'—';
+    add(d,'p','Copernicus Marine · Météo-France / Open-Meteo · '+row.time.replace('T',' ')+tr11(' TSİ',' UTC+3'));
+    add(d,'p',tr11('Yüzey ','Surface ')+fmt(row.sea,' °C')+tr11(' · Akıntı ',' · Current ')+fmt(row.current,tr11(' km/sa',' km/h'))+tr11(' · Yön ',' · Direction ')+fmt(row.currentDir,'°')+tr11(' · Dalga ',' · Waves ')+fmt(row.wave,' m'))
    }
-   if(sea)add(d,'p','Copernicus Marine · Günlük açık deniz modeli · '+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+' PSU · Akıntı '+sea.speed+' m/s');
-   if(!sea&&!b.m?.copernicus)add(d,'p','Güncel Copernicus modeli yok.')
+   if(sea)add(d,'p',tr11('Copernicus Marine · Günlük açık deniz modeli · ','Copernicus Marine · Daily offshore model · ')+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+tr11(' PSU · Akıntı ',' PSU · Current ')+sea.speed+' m/s');
+   if(!sea&&!b?.m?.copernicus)add(d,'p',tr11('Güncel Copernicus modeli yok.','No current Copernicus model.'))
   }
  }
 }
 function review(root){
- const frame=fold(root,'Veri kontrolü');
+ const frame=fold(root,tr11('Veri kontrolü','Data review'));
  const mode=add(frame,'select'),field=add(frame,'input'),info=add(frame,'p'),rows=add(frame,'div');
- mode.setAttribute('aria-label','İnceleme listesi');field.type='search';field.placeholder='Ürün veya mera ara';field.setAttribute('aria-label',field.placeholder);
- for(const [id,title] of [['photo','Fotoğrafsız ürünler'],['spec','Teknik bilgi kontrolü'],['spot','Kaynak bekleyen noktalar'],['discover','Keşif noktaları']])mode.add(new Option(title,id));
- const more=action(frame,'Daha fazla göster',()=>display(false));
+ mode.setAttribute('aria-label',tr11('İnceleme listesi','Review queue'));field.type='search';field.placeholder=tr11('Ürün veya mera ara','Search products or spots');field.setAttribute('aria-label',field.placeholder);
+ for(const [id,title] of [['photo',tr11('Fotoğrafsız ürünler','Products without photos')],['spec',tr11('Teknik bilgi kontrolü','Check specifications')],['spot',tr11('Kaynak bekleyen noktalar','Spots missing sources')],['discover',tr11('Keşif noktaları','Exploration spots')]])mode.add(new Option(title,id));
+ const more=action(frame,tr11('Daha fazla göster','Show more'),()=>display(false));
  let filtered=[],offset=0;
  function display(reset=true){
   if(reset){
@@ -142,13 +144,13 @@ function review(root){
     SPOTS_DB.filter(p=>!p.personal&&!p.custom&&(key==='spot'?!p.source95:p.discovery)).map(p=>({title:p.name,url:p.source95,detail:p.regionLabel}));
    const q=field.value.trim().toLocaleLowerCase('tr');
    filtered=list.filter(r=>r.title.toLocaleLowerCase('tr').includes(q));offset=0;rows.replaceChildren();
-   info.textContent=filtered.length+' kayıt'
+   info.textContent=filtered.length+tr11(' kayıt',' records')
   }
   for(const r of filtered.slice(offset,offset+15)){
    const item=add(rows,'article');add(item,'strong',r.title);
    if(r.detail)add(item,'p',r.detail);
    if(/^https:\/\//.test(r.url||'')){
-    const a=add(item,'a','Kaynağı aç ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer'
+    const a=add(item,'a',tr11('Kaynağı aç ↗','Open source ↗'));a.href=r.url;a.target='_blank';a.rel='noopener noreferrer'
    }
   }
   offset+=15;more.hidden=offset>=filtered.length

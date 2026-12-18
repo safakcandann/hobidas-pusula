@@ -50,12 +50,22 @@
  const brandLabel=p=>p.source?.includes('avfoni.com')?'Avfoni':p.source?.includes('balikmarketim.com')?'Balıkmarketim':p.source?.includes('oltamuhendisi.com')?'Olta Mühendisi':p.source?'Kaynak kayıt':'Kaynak belirtilmemiş';
  const checkedSpec10=p=>p.brand==='Shimano'&&((p.model==='Speedmaster H Surf Hybrid'&&p.variant==='SMSFH425CXHL')||
  (p.model==='Sedona FJ'&&['2500HG','C3000'].includes(p.variant)));
- function sourceLink(p){const box=node('div','hp91-source');if(!p?.source)return box;try{const u=new URL(p.source);if(u.protocol!=='https:')return box;const a=node('a','',p.sourceKind==='category'?`${brandLabel(p)} · mağaza liste sayfası ↗`:'Ürün / kaynak sayfası ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';box.append(a);
+ const rapala11=new Map([
+  ['X-Rap CountDown',{page:'x-rap-countdown',hooks:{XRCD05:[2,10],XRCD07:[2,6]}}],
+  ['Original Floater',{page:'original-floating',hooks:{F03:[2,12],F05:[2,10],F07:[2,8],F09:[2,8],F11:[3,6],F13:[3,5],F18:[3,2]}}],
+  ['CountDown',{page:'countdown?childSku=us-CD07S',hooks:{CD01:[1,12],CD03:[2,12],CD05:[2,10],CD07:[2,7],CD09:[2,5],CD11:[2,3]}}]
+ ]);
+ function sourceLink(p){const en=document.documentElement.lang==='en';const box=node('div','hp91-source');if(!p?.source)return box;try{const u=new URL(p.source);if(u.protocol!=='https:')return box;const a=node('a','',p.sourceKind==='category'?`${brandLabel(p)} · ${en?"Store listing":"Mağaza liste sayfası"} ↗`:(en?'Product / source ↗':'Ürün / kaynak sayfası ↗'));a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';box.append(a);
+ const line=p.brand==='Rapala'&&rapala11.get(p.model);
+ if(line&&Object.hasOwn(line.hooks,p.variant)){
+  const [qty,size]=line.hooks[p.variant],ref=node('a','',p.variant+' · Rapala US · '+(en?'Hooks':'İğne')+' '+qty+' × #'+size+' ↗');
+  ref.href='https://www.rapala.com/us_en/'+line.page;ref.target='_blank';ref.rel='noopener noreferrer';box.append(ref)
+ }
  const verified=checkedSpec10(p);
  if(verified){
  a.href=p.model==='Sedona FJ'?'https://fish.shimano.com/es-AR/product/reels/spinningreels/generaluse/a075f00003s9eq8qai.html':'https://fish.shimano.com/en-GB/product/rods/surfcasting/p-speedmaster-h-surf-3pc.html';
- a.textContent='Shimano · Teknik bilgiler kontrol edildi ↗'
- }else box.append(node('small','','Teknik değerleri ürün etiketiyle karşılaştır.'))
+ a.textContent=en?'Shimano · Specifications checked ↗':'Shimano · Teknik bilgiler kontrol edildi ↗'
+ }else box.append(node('small','',en?'Check specifications against the product label.':'Teknik değerleri ürün etiketiyle karşılaştır.'))
  }catch{}return box}
  function specs(p){return p.spec||'Teknik bilgiyi ürün etiketinden kontrol et';}
  function makeOption(v,label){return new Option(label,v)}
