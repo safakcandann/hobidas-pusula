@@ -24,6 +24,10 @@ with sync_playwright() as p:
  for x in ['HOME','PUSULA','GEAR','COMMUNITY','FORECAST','JOURNAL','GUIDE','SETTINGS','FISH_AI']:
   t.evaluate('x=>document.querySelector(x).click()',('[data-go="SETTINGS"]' if x=='SETTINGS' else '[data-go="'+x+'"]' if x in ('FORECAST','JOURNAL','GUIDE') else '[data-hpnav="'+x+'"]'))
   t.wait_for_timeout(500)
+  if x=='HOME':
+   t.wait_for_function("document.querySelector('#hpToday [data-day]')!==null",timeout=6500)
+   t.evaluate("""document.querySelector('#hpToday [data-day="1"]').click()""")
+   t.wait_for_function("""document.querySelector('#hpToday [data-day="1"][aria-pressed="true"]')!==null""",timeout=4500)
   if x=='HOME' and os.environ.get('EN'):assert 'Identify' in t.locator('body').inner_text()
   if x=='GEAR':
    assert t.evaluate("HP91Bag.review('photo').length===HP91Bag.count-HP91Bag.photos")
