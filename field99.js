@@ -39,7 +39,7 @@ function openPlan(){
  by('start99').onclick=()=>runPlan(false);
  async function runPlan(auto){
   const run=++seq, key=by('fish99').value,fish=HP6_FISH.find(f=>f[0]===key),hours=+by('time99').value,out=by('out99');
-  const spots=auto?all.filter(s=>!!s.fresh===!!fish[3]&&s.distanceKm<=100&&(!s.gdw||read('shore_'+s.id,{})?.bottom)).slice(0,10):[...new Set([...d.querySelectorAll('.row99 select')].map(x=>x.value).filter(Boolean))].map(id=>ids.find(x=>x.id===id));
+  const spots=auto?all.filter(s=>!!s.fresh===!!fish[3]&&s.distanceKm<=100&&(!s.gdw||read('shore_'+s.id,{})?.bottom||window.HPSeason?.present(s,key))).slice(0,10):[...new Set([...d.querySelectorAll('.row99 select')].map(x=>x.value).filter(Boolean))].map(id=>ids.find(x=>x.id===id));
   if(!spots.length||!fish){out.textContent=auto?'100 km içinde kayıtlı uygun mera bulunamadı.':'Mera ve tür seç.';return}
   out.textContent='Koşullar alınıyor…';by('start99').disabled=true;
   const now=Date.now(),end=now+hours*3600000;

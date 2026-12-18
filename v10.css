@@ -15,7 +15,7 @@ body[data-hp54page] :is(#hp53home,#v4module,#pusulaView,#hp55academy,#hp54advice
  --hp54-bg:var(--paper10);--hp54-ink:var(--ink10);--hp54-line:var(--line10);--hp54-muted:var(--soft10);--hp54-green:var(--accent10);--sheet:var(--surface10);
  --card17:var(--surface10);--well17:var(--well10);--ink17:var(--ink10)
 }
-body[data-hp54page] :is(#hp53home,#v4module,#pusulaView,#hp55academy,#hp54advice) :is(.hp55-nearest,.sea-card,.v4card,.hp69-disclosure,.hp54-rec,.hp91-hero,.hp91-inv-card,.hp91-product,.pub-card,.hp54-sea,.shore-heading,.coast-card,.coast-grid,.settingsV10,.hp91-category):not(#meraMap *) {
+body[data-hp54page] :is(#hp53home,#v4module,#pusulaView,#hp55academy,#hp54advice) :is(.hp55-nearest,.sea-card,.v4card,.hp69-disclosure,.hp54-rec,.hp91-inv-card,.hp91-product,.pub-card,.hp54-sea,.shore-heading,.coast-card,.coast-grid,.settingsV10,.hp91-category):not(#meraMap *) {
  border:1px solid var(--line10)!important;background-color:var(--surface10)!important;
  border-radius:var(--radius10)!important;color:var(--ink10)!important;box-shadow:var(--shadow10)!important;
  min-width:0;box-sizing:border-box

@@ -1,0 +1,91 @@
+/* Hobidaş Pusula V10.1 · Ana sayfa "Bugün" kartı ve sade yem önerisi */
+.hp-today{background:var(--hp54-panel,#202c2e);border:1px solid var(--hp54-line,#ffffff16);border-left:3px solid var(--hp54-gold,#c6a36d);border-radius:10px;padding:14px;margin:12px 0;display:grid;gap:8px}
+.hp-today h2{font-family:Georgia,serif;font-size:20px;font-weight:500;line-height:1.2;margin:0}
+.hp-today-k{font-size:10px;letter-spacing:1.2px;color:var(--hp54-gold,#c6a36d)}
+.hp-today-meta,.hp-today-how,.hp-today-wait{margin:0;color:var(--hp54-muted,#a3b2aa);font-size:13px}
+.hp-today-fish{display:flex;align-items:center;gap:10px}
+.hp-today-fish svg{width:64px;height:auto;flex:none}
+.hp-today-fish b{display:block;font-size:16px}
+.hp-today-fish small{color:var(--hp54-green,#9ab5a2);font-size:12px}
+.hp-today-lure{margin:0;font-size:14px;line-height:1.45}
+.hp-today-lure span{color:var(--hp54-muted,#a3b2aa);font-size:13px}
+.hp-today-bag{justify-self:start;font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--hp54-line,#ffffff26);color:var(--hp54-muted,#a3b2aa)}
+.hp-today-bag.on{border-color:var(--hp54-green,#9ab5a2);color:var(--hp54-green,#9ab5a2)}
+.hp-today-warn{margin:0;font-size:12px;color:#e0b26b}
+.hp-today-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hp-today-actions button{flex:1;min-height:40px;border-radius:8px;border:1px solid var(--hp54-line,#ffffff26);background:transparent;color:inherit;font-weight:600}
+.hp-today-actions button:first-child{background:#144d37;color:#fff;border-color:transparent}
+.hp-today-actions button{border-radius:13px;min-height:44px}
+.hp-today-alt{background:none;border:0;padding:4px 0;text-align:left;color:var(--hp54-green,#9ab5a2);font-size:13px}
+.hp-today-note{font-size:10px;color:var(--hp54-muted,#a3b2aa);opacity:.8}
+.hp-today-wx{margin:0;font-size:12px;color:var(--hp54-muted,#a3b2aa)}
+.hp-today-more{justify-self:start;background:none;border:0;padding:2px 0;color:var(--hp54-green,#9ab5a2);font-size:13px;font-weight:600}
+
+/* V10.1 · Sade ana sayfa: öneri ilk ekranda, tekrar eden bölümler gizli.
+   Sıra CSS ile verilir; diğer betikler bölüm eklese de düzen bozulmaz. */
+#hp53home:not([hidden]){display:flex;flex-direction:column}
+#hp53home>*{order:50}
+#hp53home>.hp54-intro{order:1;margin-bottom:8px!important}
+#hp53home>.hp-home-water{order:2}
+#hp53home>#hpToday{order:3}
+#hp53home>.hp55-nearest{order:4}
+#hp53home>#quick98{order:5}
+#hp53home>.hp8-plan{order:6}
+#hp53home>.hp54-sea{order:7}
+#hp53home>#hp55daily{order:8}
+#hp53home>.kit16{order:9}
+#hp53home>.hp54-share{order:10}
+#hp53home>.hp-home-feed{order:11}
+/* Aynı işi yapan düğmeler: "Bugün nerede avlanayım?" kartın içindeki "Diğer meralar" bağlantısına,
+   ikinci "Av planla" düğmesi "Başka bir güne av planla" bölümüne taşındı. */
+#hp53home>.launch99,#hp53home>.hp62-quick{display:none!important}
+/* Öneri hazırken en yakın mera ve hava kartı tekrar olur; bilgileri kartın içinde. */
+#hp53home.hp-today-ready>.hp55-nearest,#hp53home.hp-today-ready>.hp54-sea{display:none!important}
+/* Daha kısa üst görsel */
+body #hp53home .coast95{min-height:84px!important}
+body #hp53home .coast95 h1{font-size:clamp(21px,5.6vw,28px)!important;line-height:1.15!important}
+
+/* V10.1.2 · İnce konum satırı: durum yazısı solda, iki küçük düğme sağda */
+body #hp53home .hp54-intro .hp54-location{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;margin:8px 0 0!important;padding:0!important}
+body #hp53home .hp54-location #hp53gps{grid-column:auto!important;font-size:12px;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body #hp53home .hp54-location button{min-height:34px!important;padding:0 11px!important;font-size:12px!important;width:auto!important;margin:0!important;white-space:nowrap}
+body #hp53home>.hp-home-water{margin:6px 0 4px!important}
+body #hp53home>.hp-home-water button{min-height:34px!important;font-size:13px}
+
+/* V10.1.2 · Ana sayfanın alt kısmı */
+#hp53home .kit16>details:nth-of-type(2){display:none} /* Görünüm ve bildirimler: Ayarlar'da zaten var */
+#hp53home #hp55daily svg{display:none} /* Günün bilgisi: büyük çizim yerine kısa ipucu */
+#hp53home>.hp-home-feed.hp-feed-guest{display:none} /* Girişsiz kullanıcıya boş arkadaş akışı gösterme */
+
+/* V10.1.2 · Av sonucu sorusu */
+.hp-today-ask{display:grid;gap:8px;padding:10px;border-radius:10px;background:var(--well10,#e8efec)}
+.hp-today-ask p{margin:0;font-size:14px;font-weight:600}
+.hp-today-ask small{color:var(--hp54-muted,#a3b2aa);font-size:12px}
+.hp-today-ask div{display:flex;gap:6px}
+.hp-today-ask button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line10,#d9e4df);background:var(--surface10,#fff);color:inherit;font-weight:600}
+.hp-today-ask button[data-result="1"]{background:#144d37;color:#fff;border-color:transparent}
+
+/* V10.1.3 · Topluluk: "Bu hafta bölgende" ve girişsiz tanıtım (community-week.js) */
+.hp-week{display:grid;gap:6px;margin:12px 0;padding:14px;border-radius:14px;border:1px solid var(--line10,#d9e4df);border-left:3px solid #144d37;background:var(--surface10,#fff)}
+.hp-week p{margin:0;font-size:14px;line-height:1.45}
+.hp-week-k{font-size:10px;letter-spacing:1.2px;color:#144d37;font-weight:700}
+html.night999 .hp-week-k{color:#9fd8bd}
+.hp-week-note{font-size:11px;color:var(--soft10,#6c7f78)}
+.hp-comm-intro{margin:4px 0 12px}
+.hp-comm-lead{margin:0 0 10px;font-size:16px;font-weight:600}
+.hp-comm-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hp-comm-list li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--well10,#e8efec)}
+.hp-comm-list b{font-size:14px}
+.hp-comm-list span{font-size:13px;color:var(--soft10,#6c7f78)}
+
+.hp-legal-note{font-size:12px;margin:2px 0 8px;color:var(--soft10,#6c7f78)}
+.hp-legal-note a{font-weight:600;text-decoration:underline}
+
+.hp-lure-guide{display:grid;gap:6px}
+.hp-lure-guide p{margin:0}
+.hp-lure-guide ul{margin:4px 0 0;padding-left:18px;color:var(--hp54-muted,#a3b2aa);font-size:13px}
+.day101,body[data-hp54page] #v4module .hp69-gear-nav.hp91-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--well10);border-radius:14px}
+body[data-hp54page] #v4module .hp69-gear-nav.hp91-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.day101 button,body[data-hp54page] #v4module .hp69-gear-nav.hp91-nav>button{min-width:0!important;width:100%;min-height:44px;padding:6px 2px!important;border:0;border-radius:11px;background:transparent;color:var(--ink10);font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+.day101 [aria-pressed=true],body[data-hp54page] #v4module .hp69-gear-nav.hp91-nav>button[aria-pressed=true]{background:var(--accent10)!important;color:var(--on10)!important}
+.hp-today-note summary{cursor:pointer;min-height:38px;display:flex;align-items:center;color:var(--accent10)}

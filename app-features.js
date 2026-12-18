@@ -104,7 +104,9 @@ function privacyCard() {
             <p style="line-height:1.6;margin:0 0 12px">${body}</p></details>`
     ).join('');
     return card('Gizlilik ve Güvenlik', `<p class="v4muted">Hangi verilerin kullanıldığını ve izinleri nasıl kapatacağını öğren.</p>
-        ${sections}<p class="v4muted">İzinleri kapatmak daha önce gönderdiğin verileri silmez.</p>`);
+        ${sections}<p class="v4muted">İzinleri kapatmak daha önce gönderdiğin verileri silmez.</p>
+        <p><a href="gizlilik.html" style="font-weight:600">KVKK aydınlatma metni ve haklarım ›</a></p>
+        <p><a href="gizlilik.html#kunye" style="font-weight:600">Künye ve iletişim ›</a></p>`);
 }
 
 const settingsSections=new Map();

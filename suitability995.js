@@ -55,8 +55,12 @@ function fit(s,id,x,coast,ctx=meta(s)){
  const all=hist.filter(r=>r.species===id),recent=all.filter(r=>Date.now()-r.at<=90*864e5);
  const context=!tags.length&&!String(note.bottom||'').trim()?shore15(s):null;
  const prior=s.speciesBonus?.[id]>0;
- if(!context&&!all.length&&!prior&&(!tags.length||tags.every(t=>t==='lake'||t==='river')))return none('Yalnız su tipi biliniyor · zemin veya yerel av kaydı gerekli');
+ // V10.1: bölge-sezon takvimi (season-seed.js). Kayıt yoksa da makul bir başlangıç sağlar.
+ const season=g.HPSeason&&num(month)?g.HPSeason.month(s,id,month):null;
+ if(!context&&!all.length&&!prior&&!(season>0)&&(!tags.length||tags.every(t=>t==='lake'||t==='river')))return none('Yalnız su tipi biliniyor · zemin veya yerel av kaydı gerekli');
  let score=.36*coast+12,why=[],gaps=[];
+ if(season!=null){score+=[-10,0,5,9][season];why.push('Sezon · '+g.HPSeason.LEVEL[season])}
+ const gbif=g.HPSeason?.evidence?.(s,id);if(gbif>0)why.push('GBIF · bölgede '+gbif+' kayıt');
  if(context){
  if(rule[0].split(' ').includes(context.tag))score+=7;
  why.push(context.name+' · bölgesel ipucu');gaps.push('yerinde zemin doğrulaması')
@@ -93,7 +97,7 @@ function fit(s,id,x,coast,ctx=meta(s)){
  if(!s.fresh&&!num(x.current))gaps.push('akıntı');
  if(!num(compass(note.bearing)))gaps.push('kıyı yönü');
  if(gaps.length)why.push('Eksik · '+gaps.join(', '));
- const trust=context&&recent.length<3?'Düşük':recent.length>=10&&gaps.length<=1&&match?'Yüksek':(match||recent.length>=3)&&gaps.length<=5?'Orta':'Düşük';
+ const trust=(context||g.HPSeason&&String(s.bottom||'').startsWith('Tahmini'))&&recent.length<3?'Düşük':recent.length>=10&&gaps.length<=1&&match?'Yüksek':(match||recent.length>=3)&&gaps.length<=5?'Orta':'Düşük';
  const adj=g.HPV10?.adjust(id,month)||0;
  if(adj){score+=adj;why.push('Topluluk · mevsim '+(adj>0?'+':'')+adj)}
  return {n:Math.min(100,Math.max(0,Math.round(score))),trust,why}
