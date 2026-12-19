@@ -145,7 +145,7 @@ async function observations(p,s){
     add(d,'p','Copernicus Marine · Météo-France / Open-Meteo · '+row.time.replace('T',' ')+tr11(' TSİ',' UTC+3'));
     add(d,'p',tr11('Yüzey ','Surface ')+fmt(row.sea,' °C')+tr11(' · Akıntı ',' · Current ')+fmt(row.current,tr11(' km/sa',' km/h'))+tr11(' · Yön ',' · Direction ')+fmt(row.currentDir,'°')+tr11(' · Dalga ',' · Waves ')+fmt(row.wave,' m'))
    }
-   if(sea)add(d,'p',tr11('Copernicus Marine · Günlük açık deniz modeli · ','Copernicus Marine · Daily offshore model · ')+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+tr11(' PSU · Akıntı ',' PSU · Current ')+sea.speed+' m/s');
+   if(sea)add(d,'p',tr11('Copernicus Marine · Günlük açık deniz modeli · ','Copernicus Marine · Daily offshore model · ')+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+tr11(' PSU · Akıntı ',' PSU · Current ')+sea.speed+' m/s'+(Number.isFinite(sea.direction)&&sea.direction>=0&&sea.direction<360?' · '+sea.direction+'°':''));
    if(!sea&&!b?.m?.copernicus)add(d,'p',tr11('Güncel Copernicus modeli yok.','No current Copernicus model.'))
   }
   }finally{delete d.dataset.loading}

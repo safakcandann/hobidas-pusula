@@ -70,7 +70,7 @@ function paint15(node,s,f,x){
 }
 function update995(){
  const panel=$('shore97'),s=spot();if(!panel||!s)return;
- const same=data?.spotKey===s.lat+','+s.lon+','+!!s.fresh+','+(s.id==='hp6_sakaryanehri');
+ const same=data?.spotKey===s.lat+','+s.lon+','+!!s.fresh+','+(['hp6_sakaryanehri','tr99_8'].includes(s.id));
  const x=same?hourData(data,activeIndex()):null,c=HPForecast.conditions(x,s);
  let box=$('fit995');
  if(!box){box=document.createElement('section');box.id='fit995';box.style.cssText='grid-column:1/-1;min-width:0;overflow-wrap:anywhere;border-top:1px solid #ccd5c8;padding-top:10px';panel.append(box)}

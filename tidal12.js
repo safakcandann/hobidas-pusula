@@ -115,6 +115,7 @@ function knots(){
  }
 }
 function area12(root,s){
+ window.hpCopernicus12?.(root,s);
  const d=el(root,'details',null,'fold11 area12');el(d,'summary',t('Kıyı ve çevre','Shore and facilities'));
  const grid=el(d,'div',null,'cols12');
  const field=(title,value)=>{const cell=el(grid,'div');el(cell,'small',title);return el(cell,'b',value||'—')};

@@ -36,7 +36,7 @@ with sync_playwright() as p:
  print('Standalone GPS OK')
  assert t.evaluate('''()=>SPOTS_DB.every(s=>{
   const root=document.createElement('div');hpArea12(root,s);
-  return root.querySelectorAll('.area12').length===2
+  return root.querySelectorAll('.area12').length===3 && root.querySelectorAll('.cop12').length===1
  })''')
  print('810 spot cards OK')
  hub=t.locator('.hub12 button')
@@ -58,8 +58,21 @@ with sync_playwright() as p:
   t.locator('.hp55-dialog [data-act=close]').click()
  print('Knot screens OK')
  t.evaluate("hpOpen17('PUSULA');selectSpotById('kumburgaz')")
- t.locator('.area12 summary').first.click()
- t.wait_for_function("()=>document.querySelector('.area12').textContent.includes('Bu ayın türleri') || document.querySelector('.area12').textContent.includes('Henüz ölçüm yok')")
+ for site,water in [('kumburgaz','MFWAM'),('tr99_8','GloFAS'),('hp6_sapanca','iç su')]:
+  t.evaluate('id=>selectSpotById(id)',site)
+  t.wait_for_function('id=>document.querySelector("#placeV10").dataset.spot===id',arg=site)
+  t.locator('.cop12 summary').click()
+  t.wait_for_function('word=>document.querySelector(".cop12").textContent.includes(word)',arg=water)
+  assert t.locator('.cop12 .cpBars12').last.locator('button').count()==7
+  t.locator('.cop12 .cpBars12').last.locator('button').first.click()
+  assert t.locator('.cop12 select').last.evaluate('s=>s.selectedIndex')==0
+  assert t.evaluate('document.body.scrollWidth')<=390
+  t.locator('.cop12 summary').click()
+ print('Copernicus panel OK')
+ t.evaluate("selectSpotById('kumburgaz')")
+ t.wait_for_function('()=>document.querySelector("#placeV10").dataset.spot==="kumburgaz"')
+ t.locator('.area12 summary').nth(1).click()
+ t.wait_for_function("()=>document.querySelectorAll('.area12')[1].textContent.includes('Bu ayın türleri') || document.querySelectorAll('.area12')[1].textContent.includes('Henüz ölçüm yok')")
  t.locator('.area12 summary').last.click()
  t.locator('.area12 textarea').fill('Temiz')
  t.locator('.area12 .go12').click()

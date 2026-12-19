@@ -22,9 +22,9 @@ const weatherCache=new Map(), pending=new Map();
 const endpoint=(s)=>`latitude=${s.lat}&longitude=${s.lon}&timezone=Europe%2FIstanbul&forecast_days=7`;
 const timed=async(url)=>{try{return await getJson(url)}catch{return null}};
 const validHourly=x=>x&&Array.isArray(x.hourly?.time)&&x.hourly.time.length>0?x:null;
-const river=s=>s.id==='hp6_sakaryanehri';
+const river=s=>['hp6_sakaryanehri','tr99_8'].includes(s.id);
 // Copernicus Marine through Open-Meteo. Keep the prior model as a fallback.
-function marineFields(payload){
+function marineFields(payload,allowPartial=false){
  const h=payload?.hourly;
  if(!h?.time?.length)return null;
  const clean={time:h.time},units={time:payload.hourly_units?.time};
@@ -34,19 +34,27 @@ function marineFields(payload){
   if(!Array.isArray(values)||values.length!==h.time.length)return null;
   clean[key]=values;units[key]=payload.hourly_units?.[field]
  }
- if(!clean.wave_height.some(Number.isFinite)||!clean.ocean_current_velocity.some(Number.isFinite))return null;
+ for(const key of ['wind_wave_height','wind_wave_period','wind_wave_direction','swell_wave_height','swell_wave_period','swell_wave_direction','sea_level_height_msl']){
+  const field=key+(key==='sea_level_height_msl'?'_meteofrance_currents':'_meteofrance_wave');
+  if(Array.isArray(h[field])&&h[field].length===h.time.length){clean[key]=h[field];units[key]=payload.hourly_units?.[field]}
+ }
+ if((!allowPartial&&!clean.wave_height.some(Number.isFinite))||!clean.ocean_current_velocity.some(Number.isFinite))return null;
  return {...payload,hourly:clean,hourly_units:units,copernicus:true}
 }
 async function marineBundle(base){
  const url='https://marine-api.open-meteo.com/v1/marine?'+base+'&past_days=1&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
- const primary=marineFields(await timed(url+'&models=meteofrance_wave,meteofrance_currents'));
- return primary||timed(url)
+ const extra=',wind_wave_height,wind_wave_period,wind_wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_level_height_msl';
+ const raw=await timed(url+extra+'&models=meteofrance_wave,meteofrance_currents');
+ const primary=marineFields(raw);
+ if(primary)return primary;
+ const partial=marineFields(raw,true),fallback=await timed(url);
+ return partial&&fallback?{...fallback,partialMarine:partial}:fallback||partial
 }
 async function fetchBundle(s){const key=`${s.lat},${s.lon},${!!s.fresh},${river(s)}`;const hit=weatherCache.get(key);if(hit&&hit.day===dateStr()&&Date.now()-hit.at<(hit.w&& (s.fresh||hit.m)?600000:60000))return hit;if(pending.has(key))return pending.get(key);
  const request=(async()=>{const base=endpoint(s);const [w,m,f]=await Promise.all([
  timed('https://api.open-meteo.com/v1/forecast?'+base+'&past_days=1&current=temperature_2m,apparent_temperature,precipitation,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,visibility,weather_code,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset'),
  s.fresh?null:marineBundle(base),
- river(s)?timed('https://flood-api.open-meteo.com/v1/flood?latitude='+s.lat+'&longitude='+s.lon+'&daily=river_discharge&forecast_days=7'):null]);
+ river(s)?timed('https://flood-api.open-meteo.com/v1/flood?latitude='+s.lat+'&longitude='+s.lon+'&daily=river_discharge,river_discharge_mean,river_discharge_min,river_discharge_max,river_discharge_median,river_discharge_p25,river_discharge_p75&forecast_days=7'):null]);
  if(w?.hourly?.time&&w.current?.time){
   const today=w.current.time.slice(0,10),offset=w.hourly.time.findIndex(t=>t.startsWith(today));
   if(offset>0){

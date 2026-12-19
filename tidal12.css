@@ -35,3 +35,13 @@ body .panel12 .sea12{height:clamp(180px,32dvh,320px)!important;min-height:0!impo
 body .panel12 header{background:none!important;padding:0!important;position:static!important}
 .own12{display:grid;gap:6px;padding-block:8px}
 .own12 input{max-width:100%;width:100%;font-size:13px}
+.cop12 section{padding:12px 0;border-top:1px solid var(--line10);margin-top:12px}
+.cop12 section h4{margin:2px 0 10px}
+.cop12 .cols12>div{background:var(--well10);border-radius:12px;padding:8px 10px;overflow-wrap:anywhere}
+.cop12 .cols12 small{margin:0 0 4px;font-size:12px}
+.cop12 strong{font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink10)}
+.cpBars12,.cpEnds12{display:flex;gap:3px;justify-content:space-between}
+body .cop12 .cpBars12 button{height:64px!important;min-width:0!important;flex:1;display:flex!important;align-items:end;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.cpBars12 i{display:block;width:100%;background:#61afa8;border-radius:5px 5px 2px 2px}
+.cpBars12 button[aria-pressed=true] i{background:var(--accent10)}
+.cpEnds12 small{font-size:11px!important}

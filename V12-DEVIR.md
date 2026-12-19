@@ -33,3 +33,13 @@ Eksik ürünü seçerek cihaza özel fotoğraf ekleyebilir veya silebilirsin. In
 ## Kontroller
 
 Node ile tests/release.test.cjs, tests/v10-data.cjs, tests/tidal12.cjs, tests/push12.cjs, tests/continue11.cjs, tests/services-v10.cjs ve tests/feeds10.mjs çalıştırılır. Python ile tests/refresh11.py, tests/mobile12.py ve tests/mobile-v10.py çalıştırılır. Mobil testler TEST_CHROME ve TEST_ASSETS kullanır. İkincisinde leaflet.js, leaflet.css ve supa.js bulunmalıdır. Chromium testi 390 × 844 sanal ekranda dış servisler engellenerek yapılır. Sistem bildirimi, gerçek cihaz ve canlı harita döşemeleri bu kapsamda değildir.
+
+## Copernicus kapsamı · 19 Aralık 2026
+
+- Seçili mera ve harita üstte kalır. Copernicus paneli açılınca paket verisini gösterir. Güncel seri gelirse grafiği yeniler. Kişisel konumlar bu panele gönderilmez.
+- 810 koordinat için [DEM GLO-90](https://open-meteo.com/en/docs/elevation-api) yüzey yüksekliği ve 6–12 Aralık [ERA5](https://open-meteo.com/en/docs/historical-weather-api) geçmişi kaydedildi. 5.670 günlük satırda en düşük ve yüksek hava sıcaklığı, yağış, en yüksek rüzgâr hızı, hâkim yön ve güneş enerjisi var. Panel yedi gün gecikmeli haftayı sorgular.
+- 19 Aralık 04.00 TSİ [deniz modeli](https://open-meteo.com/en/docs/marine-weather-api) arşivinde 101 meranın 97'sinde 13 alan dolu. Karamürsel ve İğneada'da yüzey sıcaklığı, akıntı hızı, yönü ve seviye var. Değirmendere ile İzmit Körfezi için değer gelmedi. Model noktası uzaklığı kıyı hassasiyetini sınırlar.
+- Sakarya ve Dicle için 19–25 Aralık [GloFAS](https://open-meteo.com/en/docs/flood-api) debi tahminleri eklendi. 700 baraj ve 7 göle deniz verisi atanmadı. Su sıcaklığı, doluluk ve derinlik için ayrıca yerel kaynak gerekir.
+- Kaynak ve sütun bilgileri copernicus12.json içinde. Arşiv verileri tarihli gösterilir. Rakım su derinliğini göstermez. Model değerleri saha ölçümü yerine kullanılamaz.
+- GitHub depo sırları boştu. Doğrudan Marine için yukarıdaki iki sır ve ana dalda çalışan iş akışı gerekir. Akıntı yönü hesabı eklendi. Hesapla indirme ve zamanlı çalışma doğrulanmadı. Open-Meteo bağlantısı ayrı çalışır.
+- Veri eşleşmesi, eksik alanlar, tahmin, önbellek ve çevrimdışı mobil Chromium kontrolleri geçti. Fiziksel cihaz testi yapılmadı.

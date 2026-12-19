@@ -51,7 +51,8 @@ def marine():
         if -5<t<45 and 0<=s<50 and math.hypot(u,v)<8:
             rows.append(dict(at=valid, lat=round(float(item.latitude),5),
                              lon=round(float(item.longitude),5), temp=round(t,2),
-                             salt=round(s,2), speed=round(math.hypot(u,v),3)))
+                             salt=round(s,2), speed=round(math.hypot(u,v),3),
+                             direction=round(math.degrees(math.atan2(u,v)))%360 if math.hypot(u,v)>=0.001 else None))
     return rows
 
 def main():

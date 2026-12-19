@@ -25,3 +25,27 @@ for(const [,url] of pics){
  const host=new URL(url).hostname;
  assert(['www.alkocav.com','www.avfoni.com','www.oltamuhendisi.com','www.balikmarketim.com','upload.wikimedia.org'].includes(host),host)
 }
+
+const cp=require('../copernicus12.js'),atlas=require('../copernicus12.json');
+for(const key of ['weather','sea','discharge'])assert.deepEqual(atlas.columns[key],cp[key]);
+assert.equal(Object.keys(atlas.points).length,spots.length);
+let full=0,partial=0,rivers=0;
+for(const s of spots){
+ const p=cp.match(atlas,s);
+ assert(p&&Number.isFinite(p.elevation),s.id);
+ assert.equal(p.kind==='sea',!s.fresh,s.id);
+ assert.equal(p.era.length,7);
+ assert(p.era.every(row=>row.length===7&&row.slice(1).every(Number.isFinite)));
+ if(p.kind==='river'){
+  rivers++;
+  assert.equal(p.water.series.length,7);
+  assert(p.water.series.every(row=>row.length===8&&row.slice(1).every(Number.isFinite)));
+ }else if(!s.fresh){
+  const values=p.water?.series?.[0]?.slice(1)||[];
+  if(values.length===13&&values.every(Number.isFinite))full++;
+  else if(values.some(Number.isFinite))partial++;
+ }else assert(!p.water);
+}
+assert.deepEqual([full,partial,rivers],[97,2,2]);
+assert.equal(cp.match(atlas,{...spots[0],lat:0}),null);
+console.log('Copernicus',spots.length,full,partial,rivers);
