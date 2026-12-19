@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {activity,kits}=require('../tidal12.js');
+const {combine12}=require('../services10.js');
+const engine=require('../forecast-engine.js');
+const {validResult}=require('../mera-forecast.js');
+const now=Date.now(),s={id:'kumburgaz',fresh:false},r={id:'a',at:now-3600000,minutes:60,count:2,spotId:s.id,species:'istavrit'};
+const rows=[r,r,{...r,id:'b',at:now-31*86400000,count:3},{...r,id:'c',at:now+1},{...r,id:'d',species:'levrek'}];
+assert.deepEqual(activity(rows,[s],30,'istavrit',now,validResult),[{s,count:2,trips:1,before:3,previous:1}]);
+const items=[{type:'rod',min:2,max:12,name:'2–12'},{type:'component',category:'silicone',name:'Worm',max:1.2},{category:'jighead',max:2.5,name:'2.5'},{category:'jighead',max:11,name:'11'}];
+const x={wind:4,wave:.2,rain:0,gust:6,current:.7};
+const match=kits(items,'istavrit',x,s,engine);
+assert.equal(match.length,1);assert.equal(match[0].l.max,3.7);
+assert.equal(kits(items,'istavrit',{...x,wave:9},s,engine).length,0);
+assert.equal(kits(items,'istavrit',null,s,engine).length,0);
+const obs={id:'LTFM',lat:41,lon:29,at:now,wind:8,temp:5};
+const sea={...obs,salt:22,speed:1};
+assert.deepEqual(combine12([{stations:[{...obs,at:now-60000},{...obs,id:'LTFJ',at:now-7200001}],marine:[{...sea,salt:null}]},{stations:[obs],marine:[sea]}],now),{stations:[obs],marine:[sea]});
+console.log('Catch periods, duplicate reports, rig weights, hazards, station and marine freshness OK');

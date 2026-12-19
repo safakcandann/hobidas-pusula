@@ -20,8 +20,8 @@ assert(pics.every(x=>x[1].startsWith('https://')));
 
 assert.equal(spots.length,810);
 assert.equal(ctx.items.length,1778);
-assert(pics.length>=1409);
+assert(pics.length>=1411);
 for(const [,url] of pics){
  const host=new URL(url).hostname;
- assert(['www.alkocav.com','www.avfoni.com','www.oltamuhendisi.com','www.balikmarketim.com'].includes(host),host)
+ assert(['www.alkocav.com','www.avfoni.com','www.oltamuhendisi.com','www.balikmarketim.com','upload.wikimedia.org'].includes(host),host)
 }

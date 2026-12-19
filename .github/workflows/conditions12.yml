@@ -1,0 +1,81 @@
+name: Coastal observations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: conditions-v12
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore previous snapshot
+        run: |
+          mkdir -p snapshot
+          if git ls-remote --exit-code --heads origin conditions-v12; then
+            git fetch --depth=1 origin refs/heads/conditions-v12
+            git show FETCH_HEAD:conditions10.json > snapshot/conditions10.json
+          fi
+      - name: Collect NOAA METAR and optional Copernicus data
+        env:
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
+          HP_CONDITIONS_TARGET: snapshot/conditions10.json
+        run: |
+          if [ -n "$COPERNICUSMARINE_SERVICE_USERNAME" ] && [ -n "$COPERNICUSMARINE_SERVICE_PASSWORD" ]; then
+            python -m pip install 'copernicusmarine>=2,<3' numpy xarray || echo "::warning::Marine dependencies unavailable"
+          else
+            unset COPERNICUSMARINE_SERVICE_USERNAME COPERNICUSMARINE_SERVICE_PASSWORD
+            echo "::notice::METAR only"
+          fi
+          python backend/conditions.py
+        id: collect
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('snapshot/conditions10.json') != ''
+        with:
+          name: observations
+          path: snapshot/conditions10.json
+          retention-days: 1
+      - if: steps.collect.outcome == 'failure'
+        run: exit 1
+  save:
+    needs: refresh
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && needs.refresh.result != 'skipped'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: observations
+          path: snapshot
+      - name: Update only the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m json.tool snapshot/conditions10.json >/dev/null
+          git init --initial-branch=conditions-v12 output
+          cd output
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads origin conditions-v12; then
+            git fetch --depth=1 origin refs/heads/conditions-v12
+            git reset --hard FETCH_HEAD
+          fi
+          cp ../snapshot/conditions10.json .
+          git add conditions10.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update coastal observations'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/conditions-v12

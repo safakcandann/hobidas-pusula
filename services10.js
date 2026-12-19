@@ -22,7 +22,21 @@ function nearest(rows,s,limit,ttl,now=Date.now()){
  }
  return best
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={summarize,nearest,season};return}
+function combine12(feeds,now=Date.now()){
+ const stations=new Map();
+ let marine=[],latest=0;
+ for(const f of feeds){
+  for(const r of Array.isArray(f?.stations)?f.stations:[]){
+   if(!r||typeof r.id!=='string'||!/^[A-Z0-9]{4}$/.test(r.id)||![r.lat,r.lon,r.at,r.temp,r.wind].every(Number.isFinite))continue;
+   if(r.at>now||now-r.at>7200000||r.wind<0||r.wind>371||r.temp< -60||r.temp>60||r.lat<35||r.lat>43||r.lon<25||r.lon>45)continue;
+   if((stations.get(r.id)?.at||0)<r.at)stations.set(r.id,r)
+  }
+  const good=(Array.isArray(f?.marine)?f.marine:[]).filter(r=>r&&[r.lat,r.lon,r.at,r.temp,r.salt,r.speed].every(Number.isFinite)&&r.at<=now&&now-r.at<=129600000&&r.temp> -5&&r.temp<45&&r.salt>=0&&r.salt<50&&r.speed>=0&&r.speed<8);
+  if(good.length&&good[0].at>latest){marine=good;latest=good[0].at}
+ }
+ return {stations:[...stations.values()],marine}
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={combine12,summarize,nearest,season};return}
 const tr11=(a,b)=>document.documentElement.lang==='en'?b:a;
 const db=window.hpPushClient;
 const add=(p,tag,t)=>{const el=document.createElement(tag);if(t!=null)el.textContent=t;p.append(el);return el};
@@ -65,7 +79,10 @@ function feeds(){
   const live=window.HP_CLOUD?fetch(window.HP_CLOUD.url+'/functions/v1/hp-stations10',{
    credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:window.HP_CLOUD.key},signal:AbortSignal.timeout(10000)
   }).then(r=>r.ok?r.json():null).catch(()=>null):null;
-  cache=Promise.all([saved,live]).then(([local,remote])=>({stations:remote?.stations?.length?remote.stations:local?.stations,marine:local?.marine}))
+  const snapshot=fetch('https://raw.githubusercontent.com/safakcandann/hobidas-pusula/conditions-v12/conditions10.json',{
+   cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(11000)
+  }).then(r=>r.ok?r.json():null).catch(()=>null);
+  cache=Promise.all([saved,live,snapshot]).then(values=>combine12(values))
  }
  return cache
 }
@@ -112,7 +129,10 @@ async function observations(p,s){
  const d=fold(p,tr11('İstasyon ve deniz modeli','Weather station and marine model'));
  d.ontoggle=async()=>{
   if(!d.open)return;
-  d.ontoggle=null;
+  if(d.dataset.loading)return;
+  d.dataset.loading='1';
+  while(d.children.length>1)d.lastElementChild.remove();
+  try{
   const text=add(d,'p',tr11('Veriler kontrol ediliyor…','Checking data…')),data=await feeds();
   const obs=nearest(data?.stations,s,60,7200000),sea=s.fresh?null:nearest(data?.marine,s,10,129600000);
   const stamp=r=>r.km.toFixed(1)+' km · '+new Date(r.at).toLocaleString(tr11('tr-TR','en-GB'),{dateStyle:'short',timeStyle:'short'});
@@ -128,6 +148,7 @@ async function observations(p,s){
    if(sea)add(d,'p',tr11('Copernicus Marine · Günlük açık deniz modeli · ','Copernicus Marine · Daily offshore model · ')+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+tr11(' PSU · Akıntı ',' PSU · Current ')+sea.speed+' m/s');
    if(!sea&&!b?.m?.copernicus)add(d,'p',tr11('Güncel Copernicus modeli yok.','No current Copernicus model.'))
   }
+  }finally{delete d.dataset.loading}
  }
 }
 function review(root){

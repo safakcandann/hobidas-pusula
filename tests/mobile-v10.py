@@ -34,7 +34,7 @@ with sync_playwright() as p:
    assert t.locator('#hpGearEditor').count()==1
    assert t.locator('.hp69-gear-nav button').count()==4
   if x=='COMMUNITY':assert t.locator('#hpPubCommunity').count()==1
-  if x=='GUIDE':assert t.locator('a[href*="marinespecies.org"]').count()==34
+  if x=='GUIDE':t.wait_for_function('''()=>document.querySelectorAll('a[href*="marinespecies.org"]').length===34''',timeout=8000)
   if x=='SETTINGS':
    t.evaluate('document.querySelector("[data-mode=dark]").click()')
    assert t.evaluate('document.documentElement.classList.contains("night999")')
@@ -45,7 +45,7 @@ with sync_playwright() as p:
    for key,selector in [('forecast','#insightV10'),('info','#placeV10'),('map','#meraMap')]:
     t.locator('.switch10 [data-key='+key+']').click(timeout=3000)
     t.wait_for_function('s=>Math.abs(document.querySelector(s).getBoundingClientRect().top)<170',arg=selector,timeout=3000)
-   assert t.locator('#placeV10 .fold11').count()==2
+   assert t.locator('#placeV10 .fold11').count()>=4
   if x=='PUSULA' and os.environ.get('TEST_GALLERY'):
    t.evaluate('selectSpotById("kuleli")')
    t.wait_for_timeout(350)

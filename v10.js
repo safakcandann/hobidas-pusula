@@ -62,7 +62,7 @@ function paintPlace(){
  const keep=place.dataset.spot===String(s.id)?[...place.querySelectorAll(':scope>.fold11')]:[];
  place.dataset.spot=s.id;
  place.replaceChildren(h,items);
- if(keep.length)place.append(...keep);else window.HPCoast?.place(place,s);
+ if(keep.length)place.append(...keep);else {window.HPCoast?.place(place,s);window.hpArea12?.(place,s)}
  if(s.desc)place.append(make('p','coast-note',s.desc));
  if(s.discovery)place.append(make('p','coast-note','Bu işaret bir referans noktasıdır. Kıyı erişimi ve av izni doğrulanmadı.'));
  const links=make('div','coast-actions');

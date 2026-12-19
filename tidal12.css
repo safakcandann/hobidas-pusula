@@ -1,0 +1,37 @@
+/* Kıyı defteri · V12 */
+:root{--accent10:#006b5f;--paper10:#edf3f0;--ink10:#122f32;--line10:#dae6e0}
+body #hp53home .hub12{display:grid;grid-template-columns:repeat(3,1fr);isolation:isolate;background:linear-gradient(125deg,#0c343b,#075e5a 68%,#15796e);border-radius:21px;padding:13px 4px;margin:14px 0 19px;box-shadow:0 9px 20px -13px #062e34a8;position:relative;overflow:hidden}
+.hub12:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 95% 165%,transparent 0 17px,#8ff0db1c 18px 19px,transparent 20px 26px)}
+body #hp53home .hub12 button{display:grid;justify-items:center;align-content:center;gap:8px;font:600 12px/1.25 system-ui;background:none!important;box-shadow:none;border:0;color:white!important;padding:4px 1px;min-width:0;min-height:60px;border-radius:0;cursor:pointer}
+body #hp53home .hub12 button+button{border-left:1px solid #ffffff35}
+.hub12 svg{color:#aff4dc}.hub12 button:nth-child(2) svg{color:#ffd18b}
+body .panel12{margin:auto;inset:0;padding:20px;border:1px solid var(--line10);width:min(460px,calc(100vw - 22px));max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:26px;background:var(--surface10);color:var(--ink10);box-shadow:0 24px 64px #071f3352;box-sizing:border-box;line-height:1.5}
+.panel12::backdrop{background:#071d25aa;backdrop-filter:blur(5px)}
+.panel12 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel12 header small{color:var(--accent10);font-weight:700;letter-spacing:.06em}
+body .panel12 h2{font:750 26px/1.15 system-ui;letter-spacing:-.04em;color:inherit;margin:2px 0 18px}
+body :is(.panel12,.area12) :is(p,small){display:block;color:var(--soft10);font-size:13px;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+body :is(.panel12,.area12) label{display:block;min-width:0;color:var(--soft10);font-size:13px;font-weight:600}
+body :is(.panel12,.area12) :is(select,textarea,button:not(.leaflet-control-zoom-in,.leaflet-control-zoom-out),a.row12){display:block;text-align:left;min-height:46px;margin:6px 0 12px;background:var(--well10);color:var(--ink10);width:100%;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--line10);border-radius:14px;padding:11px 13px;font:600 15px/1.4 system-ui;overflow-wrap:anywhere;cursor:pointer}
+body :is(.panel12,.area12) :is(select,textarea){font-size:16px;font-weight:400}
+body :is(.panel12,.area12) .go12{background:var(--accent10)!important;color:var(--on10)!important;text-align:center!important}
+body .panel12 header button{border-radius:50%!important;min-height:40px!important;width:40px!important;flex:none;text-align:center!important;padding:0!important;font-size:24px!important}
+.cols12{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cols12 b{display:block;font-size:14px;overflow-wrap:anywhere}
+.panel12 .result12{padding:15px;border:1px solid var(--line10);border-radius:16px;margin:12px 0}
+.result12 strong,.result12 meter{display:block;width:100%;color:var(--accent10);margin:6px 0}
+.sea12{height:clamp(180px,32dvh,320px);border-radius:16px;background:var(--well10)}
+body .panel12 .sea12 button.leaflet-popup-close-button{width:24px;min-height:24px;margin:0;padding:0}
+@keyframes thread12{from{stroke-dashoffset:850}to{stroke-dashoffset:0}}
+@keyframes coil12{from{opacity:0;stroke-dashoffset:120}to{opacity:1;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.hp53-still) .tie12 svg path[stroke-linecap=round]{stroke-dasharray:850;animation:thread12 2.8s ease-out both}
+ html:not(.hp53-still) .tie12 svg ellipse[transform]{stroke-dasharray:120;animation:coil12 .48s ease-out both;animation-delay:var(--delay12,.7s)}
+ .hub12 button:active{transform:scale(.95)}
+}
+#hp53home>.hub12{order:3}
+#hp53home>#pushAsk12{order:2;margin:8px 0}
+body .panel12 .sea12{height:clamp(180px,32dvh,320px)!important;min-height:0!important;overflow:hidden;position:relative;background:#b2d4d9!important}
+body .panel12 header{background:none!important;padding:0!important;position:static!important}
+.own12{display:grid;gap:6px;padding-block:8px}
+.own12 input{max-width:100%;width:100%;font-size:13px}
