@@ -18,7 +18,7 @@ for(const [id,city,zone,lat,lon,r,lang='en'] of coast){
 }
 by('regionFilter')?.add(new Option('Yeni kıyı referansları','C999'));
 const bearing=s=>HP995.bearing(s),nfmt=v=>num(v)?v.toLocaleString('tr',{maximumFractionDigits:1}):'—';
-const model=s=>data?.spotKey===s.lat+','+s.lon+','+!!s.fresh+','+(s.id==='hp6_sakaryanehri')?data:null;
+const model=s=>data?.spotKey===s.lat+','+s.lon+','+!!s.fresh+','+(['hp6_sakaryanehri','tr99_8'].includes(s.id))?data:null;
 function color(s){
  const c=String(read('shore_'+s.id,{})?.clarity||'').toLocaleLowerCase('tr');
  return /bulanık|çamur|düşük/.test(c)&&!/değil/.test(c)?'Bulanık su notuna göre kontrastlı turuncu veya fosforlu sarı dene.':/berrak|temiz|şeffaf/.test(c)?'Berrak su notuna göre doğal gümüş veya şeffaf yem dene.':'Yem rengi için kıyı bilgilerine berraklık gözlemi ekle.'

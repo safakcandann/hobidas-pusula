@@ -20,6 +20,10 @@ for(const key of ['sea_surface_temperature','ocean_current_velocity','ocean_curr
 assert.equal(marine({hourly}).hourly.wave_height[0],0);
 assert.equal(marine({hourly}).hourly.ocean_current_velocity[0],1);
 if(process.env.MARINE_FILE)assert.ok(marine(JSON.parse(readFileSync(process.env.MARINE_FILE))).copernicus);
+hourly.wave_height_meteofrance_wave=[null];
+assert.equal(marine({hourly}),null);
+assert.equal(marine({hourly},true).hourly.ocean_current_velocity[0],1);
+hourly.wave_height_meteofrance_wave=[0];
 hourly.ocean_current_velocity_meteofrance_currents=[null];assert.equal(marine({hourly}),null);
 console.log('METAR freshness, coalescing, marine model fields and missing values OK')
 assert.equal((await serve(new Request(request,{method:'OPTIONS'}))).status,204);

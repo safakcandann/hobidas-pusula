@@ -110,15 +110,16 @@ function gps(manual=false){
  function accept(pos,final){
  if(!current())return false;
  const c=pos?.coords,age=Date.now()-pos?.timestamp;
- if(!c||![c.latitude,c.longitude].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||age>100000)return false;
+ if(!c||![c.latitude,c.longitude].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||!Number.isFinite(age)||age< -5000||age>90000||!Number.isFinite(c.accuracy)||c.accuracy<0)return false;
  const acc=Number.isFinite(c.accuracy)?Math.ceil(c.accuracy):Infinity;
  if(seen&&acc>=precision&&!(age<=15000&&fixInfo.startsWith('Son konum')))return false;
  seen=true;precision=acc;
- const accurate=acc<=100&&age<=15000;
+ const accurate=acc<=30&&age<=12000;
+ state.gpsAccuracy12=acc;state.gpsTime12=pos.timestamp;
  if(final||accurate)stopGps();
- fixInfo=(age>15000?'Son konum':acc>500?'Yaklaşık konum':'GPS')+' · '+c.latitude.toFixed(4)+', '+c.longitude.toFixed(4)+(Number.isFinite(acc)?' · ±'+acc+' m':'')+' · '+new Date(pos.timestamp||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ fixInfo=(age>15000?'Son konum':acc>100?'Yaklaşık konum':'GPS')+' · '+c.latitude.toFixed(4)+', '+c.longitude.toFixed(4)+(Number.isFinite(acc)?' · ±'+acc+' m':'')+' · '+new Date(pos.timestamp||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
  gpsStatus=fixInfo;
- const pick=(initial===state.selectedSpot?.id||(!initial&&!state.mapSpotChosen24))&&state.mapMode!=='PICK_USER';
+ const pick=!state.mapSpotChosen24&&acc<=150&&age<=30000&&(initial===state.selectedSpot?.id||(!initial&&!state.mapSpotChosen24))&&state.mapMode!=='PICK_USER';
  try{updateUserCoordinates(c.latitude,c.longitude,'GPS Canlı Konumunuz',pick);if(pick)initial=state.selectedSpot?.id}
  finally{gpsLabel(fixInfo);el('hp9origin').textContent=fixInfo+' · kuş uçuşu mesafeler';window.dispatchEvent(new Event('hp-home-water-change'))}
  return true
@@ -161,6 +162,7 @@ function gps(manual=false){
    clearTimeout(watchdog);
    function error(e){
     if(!active())return;
+    if(seen&&e?.code!==1){stopGps();gpsLabel(fixInfo);return}
     clearTimeout(watchdog);
     if(e?.code===1)return fail(1);
     if(!exact)return fail(e?.code===3?3:2);
@@ -173,7 +175,8 @@ function gps(manual=false){
    watchdog=setTimeout(()=>error({code:3}),exact?12000:10000);
    function success(pos){
     if(!active())return;
-    try{if(!accept(pos,true))error({code:2})}
+    try{const continuous=exact&&!!geo.watchPosition;
+     if(!accept(pos,!continuous)&&!continuous)error({code:2})}
     catch{if(active())fail(2);else gpsLabel('Konum alındı ama ekran güncellenemedi.')}
    }
    try{
