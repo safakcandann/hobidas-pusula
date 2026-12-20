@@ -45,3 +45,42 @@ body .cop12 .cpBars12 button{height:64px!important;min-width:0!important;flex:1;
 .cpBars12 i{display:block;width:100%;background:#61afa8;border-radius:5px 5px 2px 2px}
 .cpBars12 button[aria-pressed=true] i{background:var(--accent10)}
 .cpEnds12 small{font-size:11px!important}
+
+/* V13 */
+body[data-hp54page] #hp53home .coast95{position:relative;min-height:103px!important;padding:19px 16px!important;box-shadow:0 10px 25px -18px #06353499}
+.act13{min-height:42px;border-radius:14px;padding:9px 13px;background:var(--well10);color:var(--ink10);font:600 13px/1.35 system-ui;margin:4px 3px 4px 0;border:1px solid var(--line10)}
+body #hp53home .coast95 button.act13{position:absolute;right:10px;top:9px;z-index:3;border:1px solid #ffffff59!important;color:white!important;background:#052526c9!important;min-width:56px;min-height:38px;border-radius:30px;font-size:12px}
+html.dim13 body::after,html.dim13 dialog[open]::after{content:'';position:fixed;inset:0;pointer-events:none;background:#260f063b;z-index:2147483646}
+html.dim13{--surface10:#172c30!important;--ink10:#eee7d3!important;--accent10:#78c9ac!important;--well10:#223b3e!important;--line10:#375252!important;--soft10:#d1cbb8!important;--paper10:#0e2024!important}
+html.dim13 body #hp53home #hp53gpsbtn{color:#0e2024!important}
+body[data-hp54page] #hp53home .hp54-row.hp54-location{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 8px!important}
+body[data-hp54page] #hp53home .hp54-location #hp53gps{grid-column:1/-1!important;white-space:normal!important;overflow:visible!important;text-overflow:initial!important;max-width:none!important;line-clamp:unset!important;display:block!important;width:100%!important;text-align:center!important}
+body #hp53home #hpToday .score11{grid-template-columns:minmax(0,1fr) 88px}
+body #hp53home #hpToday .score11 strong{height:88px;width:88px;font:700 27px system-ui;font-variant-numeric:tabular-nums}
+body #hp53home #hpToday .hp-today-meta{font-size:15px!important;font-weight:650;color:var(--accent10)!important}
+body #hp53home #hpToday .hp-today-wx{border-block:1px solid var(--line10);padding-block:9px;line-height:1.7}
+.section13{background:var(--well10);color:var(--ink10);border-radius:15px;padding:12px;margin:9px 0;overflow-wrap:anywhere}
+.section13 summary{font:650 14px/1.5 system-ui;cursor:pointer}
+.section13 p,.section13 small,.shared13 small{display:block;line-height:1.5;margin:7px 0;font-size:13px}
+.grid13,.vector13{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.grid13 label{font:600 12px/1.65 system-ui}
+.grid13 label:first-child{grid-column:1/-1}
+.grid13 input{width:100%;min-width:0;box-sizing:border-box;font:16px system-ui;padding:9px;border-radius:10px;background:var(--surface10);border:1px solid var(--line10);color:var(--ink10)}
+.flow13{display:grid;place-items:center;border-radius:50%;width:52px;height:52px;background:#003a40e0;color:#ffdf96;box-shadow:0 0 0 2px white}
+.flow13 b{font:700 32px/1 system-ui}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.hp53-still) .flow13 b{animation:drift13 1.6s ease-in-out infinite alternate}
+ html:not(.hp53-still) .panel12[open]{animation:lift13 .22s ease-out}
+ @keyframes drift13{from{transform:translateY(4px)}to{transform:translateY(-4px)}}
+ @keyframes lift13{from{opacity:.5;transform:translateY(10px)}}
+}
+body .hp91-product img.product10{object-fit:contain;background:#fff;border-radius:13px;padding:4px}
+.knot13{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.knot13 input{flex:1;min-width:100px;accent-color:var(--accent10)}
+.hp55-stage.tie12{overflow:hidden;touch-action:pan-y}
+html.dim13{--on10:#102f30!important}
+html.dim13 body #hp53home .hp-today-k{color:#fcd498!important}
+html.dim13 body #hp54menu :is(h1,h2,h3,b,strong,span),html.dim13 body #hp53home .hp54-near :is(h2,h3,b,strong){color:var(--ink10)!important}
+html.dim13 body[data-hp54page] #hp53home :is(.day101,.hp-home-water) button[aria-pressed=true],html.dim13 body[data-hp54page] #hp53home .hp-home-water button.active{background:#93dabc!important;color:#102f30!important}
+html.dim13 body[data-hp54page] .hp53-nav button[data-hpnav]:not(.active){color:#f0e4d1!important;background:#172c30!important}
+html.dim13 body[data-hp54page] #hp53home .hub12 button{background:transparent!important;color:#fff9e4!important}

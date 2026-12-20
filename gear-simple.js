@@ -191,7 +191,7 @@
   const title=node('h3','hp91-sectiontitle'),sub=node('select');sub.setAttribute('aria-label','Katalog alt kategorisi');const filters=node('div','hp91-controls');brand.setAttribute('aria-label','Marka filtresi');
   filters.append(field('Alt kategori',sub),field('Marka',brand),field('Marka, model veya özellik',search,'hp91-full'));
   const chips=node('div','hp91-choices');const toggles={};
-  for(const [k,t] of [['all','Tüm ürünler'],['favorites','Favoriler'],['recent','Son seçilenler'],['photos','Fotoğraflı']]){const b=button(t,()=>{mode=k;limit=24;refresh()},'');toggles[k]=b;chips.append(b)}
+  for(const [k,t] of [['all','Tüm ürünler'],['favorites','Favoriler'],['recent','Son seçilenler'],['photos','Fotoğraflı'],['missing',document.documentElement.lang==='en'?'No catalogue photo':'Katalog fotoğrafı eksik']]){const b=button(t,()=>{mode=k;limit=24;refresh()},'');toggles[k]=b;chips.append(b)}
   const rangePanel=node('details','hp69-disclosure'),rangeWrap=node('div','hp91-filter'),lo=node('input'),hi=node('input');for(const el of [lo,hi]){el.type='number';el.min='0';el.step='any';el.inputMode='decimal'}lo.placeholder='En az';hi.placeholder='En çok';lo.setAttribute('aria-label','En az gram');hi.setAttribute('aria-label','En çok gram');rangeWrap.append(field('En az (g)',lo),field('En çok (g)',hi),node('p','hp91-muted hp91-full','Kamış atar aralığı çakışır; ağırlığı belirsiz yemler filtrelenmez, sonuçtan çıkarılır.'));rangePanel.append(node('summary','','Gram / atar filtresi'),rangeWrap);
   const reset=button('Filtreleri temizle',()=>{search.value='';hp56brand='';lo.value=hi.value='';mode='all';limit=24;refresh()});
   const more=button('Daha fazla göster',()=>{limit+=24;refresh()});results.className='hp91-results';count.setAttribute('aria-live','polite');count.classList.add('hp91-muted');
@@ -210,10 +210,10 @@
    const brandKey=norm(hp56brand);const chosen=brands.has(brandKey)?brandKey:'';hp56brand=chosen?(brands.get(chosen)||''):'';
    brand.replaceChildren(makeOption('','Tüm markalar'),...[...brands].sort((a,b)=>a[1].localeCompare(b[1],'tr')).map(([k,v])=>makeOption(k,v)));brand.value=chosen;
    Object.entries(toggles).forEach(([k,b])=>pressed(b,k===mode));const q=norm(search.value).replace(/\b(ryiju|ryuji|ryujı|ryuiji)\b/g,'ryuji').split(' ').filter(Boolean),low=num(lo.value),high=num(hi.value);const range=low!=null||high!=null,invalid=low!=null&&high!=null&&low>high;
-   let matches=base.filter(x=>(mode!=="photos"||photoUrl10(x.p))&&(!chosen||x.brand===chosen)&&q.every(w=>x.text.includes(w))&&(mode!=='favorites'||fav(x.key))&&(mode!=='recent'||pref.recent.includes(x.key)));
+   let matches=base.filter(x=>(mode!=="photos"||photoUrl10(x.p))&&(mode!=="missing"||!photoUrl10(x.p))&&(!chosen||x.brand===chosen)&&q.every(w=>x.text.includes(w))&&(mode!=='favorites'||fav(x.key))&&(mode!=='recent'||pref.recent.includes(x.key)));
    let unknown=0;if(range)matches=matches.filter(x=>{const r=productRange(x.p);if(!r){unknown++;return false}return !invalid&&(low==null||r[1]>=low)&&(high==null||r[0]<=high)});
    if(mode==='recent')matches.sort((a,b)=>pref.recent.indexOf(a.key)-pref.recent.indexOf(b.key));else matches.sort((a,b)=>Number(fav(b.key))-Number(fav(a.key))||productTitle(a.p).localeCompare(productTitle(b.p),'tr'));
-   count.textContent=invalid?'Alt sınır üst sınırdan büyük olamaz.':`${matches.length} sonuç${matches.length>limit?' · '+Math.min(limit,matches.length)+' gösteriliyor':''}${unknown?' · '+unknown+' gramajı belirsiz':''}`;
+   count.textContent=invalid?'Alt sınır üst sınırdan büyük olamaz.':`${matches.length} sonuç · ${matches.filter(x=>photoUrl10(x.p)).length} fotoğraflı${matches.length>limit?' · '+Math.min(limit,matches.length)+' gösteriliyor':''}${unknown?' · '+unknown+' gramajı belirsiz':''}`;
    results.replaceChildren();for(const x of matches.slice(0,limit))results.append(renderCard(x));more.hidden=matches.length<=limit;
    if(!matches.length)results.append(node('div','hp91-empty',invalid?'Gram aralığını düzelt.':mode==='favorites'?'Bu kategoride favori ürün yok. Yıldızla ürün ekleyebilirsin.':mode==='recent'?'Bu kategoriden henüz ürün kaydetmedin.':'Aramana uygun kayıt bulunamadı. Filtreleri temizle veya manuel ekle.'));
   }

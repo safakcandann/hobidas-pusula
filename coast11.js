@@ -64,7 +64,8 @@ function recommend(box,ranked,day){
  const ring=el('strong',head,String(w.value));ring.style.setProperty('--score',w.value*3.6+'deg');
  ring.setAttribute('aria-label',tr('Koşul puanı ','Conditions score ')+w.value+'/100');el('small',ring,'/100');
  const k=box.querySelector('.hp-today-k');k.textContent=(day?tr('YARIN','TOMORROW'):tr('BUGÜN','TODAY'))+' · '+tr('KOŞUL PUANI','CONDITIONS SCORE');
- const panel=el('div',null,null,'kit11'),pair=HPForecast.pairs(gear,p.id,w.first,s)[0];
+ const panel=el('div',null,null,'kit11'),pair=(window.hpKits13||HPForecast.pairs)(gear,p.id,w.first,s,HPForecast)[0];
+ window.Shore13?.plan(box,ranked[0],pair);
  if(pair){el('small',panel,tr('ÇANTANDAN','FROM YOUR BAG'));el('b',panel,pair.r.name+' · '+pair.l.name);el('span',panel,tr('Toplam ağırlığı kamış atarıyla karşılaştır.','Check total weight against rod rating.'))}
  if(!s.fresh&&rules[p.id])el('span',panel,tr('Asgari boy · ','Minimum size · ')+rules[p.id]+' cm');
  if(panel.childElementCount)box.querySelector('.hp-today-actions').before(panel);
