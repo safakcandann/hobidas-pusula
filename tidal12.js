@@ -81,9 +81,16 @@ function smart(s=spot()){
  }
  fish.onchange=paint;paint()
 }
+window.hpKits13=kits;
 function movement(){
- const d=sheet(mapTitle,t('KİŞİSEL AV HARİTASI','PERSONAL CATCH MAP'));
- const rows=read('v94_av_results',[]).filter(HP94.validResult);
+ const d=sheet(mapTitle,t('AV KAYITLARI','TRIP REPORTS'));
+ const mine=read('v94_av_results',[]).filter(HP94.validResult);
+ let rows=mine;
+ const source=select(d,t('Kayıtlar','Reports'),[['mine',t('Benim avlarım','My trips')],['shared',t('Paylaşılan avlar','Shared trips')]]);
+ const feedback=el(d,'small');feedback.setAttribute('role','status');
+ const clear=()=>d.close();
+ window.addEventListener('hp-session13',clear);
+ d.addEventListener('close',()=>window.removeEventListener('hp-session13',clear));
  const controls=el(d,'div',null,'cols12');
  const days=select(controls,t('Son dönem','Period'),[7,30,90,365].map(n=>[n,n+t(' gün',' days')]),30);
  const fish=select(controls,t('Tür','Species'),[['',t('Tüm türler','All species')],...[...new Set(rows.map(r=>r.species))].map(id=>[id,name(id)])]);
@@ -93,29 +100,46 @@ function movement(){
  const layer=map&&L.layerGroup().addTo(map);
  d.addEventListener('close',()=>map?.remove());
  function paint(){
-  const groups=activity(rows,SPOTS_DB,+days.value,fish.value,Date.now(),HP94.validResult);
+  const now=Date.now(),groups=activity(rows,SPOTS_DB,+days.value,fish.value,now,HP94.validResult);
   list.replaceChildren();layer?.clearLayers();
   note.textContent=t('Daire büyüklüğü yakalanan balık sayısını gösterir. Yalnızca kendi mera sonuçların kullanılır. Canlı sürü takibi değildir.','Circle size shows catch count from your spot reports only. No live fish tracking.');
+  if(source.value==='shared')note.textContent=t('Erişebildiğin son 200 etiketli gönderi · Kullanıcı beyanları · Canlı sürü takibi değildir.','Latest 200 visible tagged posts · Self-reported, not live tracking.');
   if(!groups.length){map?.setView([39,35],5);el(list,'strong',t('Bu aralıkta av sonucu yok.','No reports for this period.'));btn(list,t('Meralara git','Explore spots'),()=>{d.close();window.hpOpen17('PUSULA')},'go12');return}
   for(const {s,count,trips,before,previous} of groups){
    const label=count+t(' balık · ',' fish · ')+trips+t(' av',' trips');
+   const effort=rows.filter(r=>r.spotId===s.id&&r.method!=='Bugün kartı'&&(!fish.value||fish.value===r.species)&&r.at<=now&&now-r.at<+days.value*86400000);
+   const stats=Shore13.history(effort,s.id,fish.value,now,HP94.validResult,+days.value);
    const row=btn(list,s.name,()=>{d.close();window.hpOpen17('PUSULA');selectSpotById(s.id)},'row12');
    el(row,'small',label+' · '+t('Önceki dönem ','Previous period ')+(previous?before+' / '+previous:'—'));
+   if(stats.n)el(row,'small',stats.rate.toFixed(2)+t(' balık/saat · ',' fish/hour · ')+stats.minutes+' min');
    if(map){const pin=L.circleMarker([s.lat,s.lon],{radius:Math.min(30,6+Math.sqrt(count)*3),color:'#fff',weight:2,fillColor:!count?'#64748b':previous&&count>before?'#d96b24':'#006c63',fillOpacity:.83}).addTo(layer);
     const tip=el(null,'span',s.name+' · '+label);pin.bindPopup(tip)}
   }
   map?.fitBounds(groups.map(g=>[g.s.lat,g.s.lon]),{padding:[32,32],maxZoom:12})
  }
+ source.onchange=async()=>{
+  source.disabled=true;feedback.textContent='…';rows=[];paint();
+  try{
+   rows=source.value==='mine'?mine:(await window.hpReadReports13()).rows;
+   feedback.textContent='';
+  }catch{feedback.textContent=t('Paylaşımlar alınamadı. Giriş ve bağlantıyı kontrol et.','Check sign-in and connection.')}
+  finally{
+   source.disabled=false;fish.length=1;
+   for(const id of new Set(rows.map(r=>r.species)))fish.add(new Option(name(id),id));
+   fish.selectedIndex=0;paint()
+  }
+ };
  days.onchange=fish.onchange=paint;paint()
 }
 function knots(){
  const d=sheet(knotsTitle,t('HAREKETLİ ATÖLYE','ANIMATED WORKSHOP'));
  for(const [id,title,use] of [['palomar','Palomar','Klips'],['clinch','Improved Clinch','Halka'],['uni','Uni','İğne'],['doubleuni','Double Uni','Lider'],['alberto','Alberto','Lider'],['fg','FG','Örgü + lider']]){
-  const b=btn(d,title,()=>{d.close();window.hpKnot12(id)},'row12');el(b,'small',use+' · 4 '+t('adım','steps')+' ↗')
+  const b=btn(d,title,()=>{d.close();window.hpKnot12(id)},'row12');el(b,'small',(en?({'Klips':'Snap','Halka':'Eye','İğne':'Hook','Lider':'Leader','Örgü + lider':'Braid + leader'})[use]:use)+' · 4 '+t('adım','steps')+' ↗')
  }
 }
 function area12(root,s){
  window.hpCopernicus12?.(root,s);
+ if(root.id==='placeV10')Shore13.shore(root,s);
  const d=el(root,'details',null,'fold11 area12');el(d,'summary',t('Kıyı ve çevre','Shore and facilities'));
  const grid=el(d,'div',null,'cols12');
  const field=(title,value)=>{const cell=el(grid,'div');el(cell,'small',title);return el(cell,'b',value||'—')};
@@ -175,9 +199,35 @@ function area12(root,s){
  btn(box,t('Değerlendirmeyi kaydet','Save rating'),()=>{
   if(write(k,{score:+rating.value,text:comment.value.trim(),at:Date.now()})){head.textContent=title+' · '+rating.value+'/5';status.textContent=t('Cihazda kaydedildi','Saved locally')}
  },'go12');
- if(!s.personal&&!s.custom&&window.hpReviewDraft12)btn(box,t('Topluluk taslağı oluştur','Create a community draft'),()=>window.hpReviewDraft12(s.name,title+' · '+rating.value+'/5\n'+comment.value.trim()));
+ if(!s.personal&&!s.custom&&window.hpReviewDraft12)btn(box,t('Topluluk taslağı oluştur','Create a community draft'),()=>window.hpReviewDraft12(s.name,'#PusulaPuan|'+s.id+'|'+rating.value+'\n'+title+' · '+rating.value+'/5\n'+comment.value.trim()));
+ if(!s.personal&&!s.custom&&root.id==='placeV10'){
+  const shared=el(box,'p');shared.setAttribute('role','status');
+  const reset=()=>shared.replaceChildren();
+  const reload=btn(box,t('Paylaşılan puanları ve avları getir','Load shared trips and ratings'),async()=>{
+   reload.disabled=true;shared.textContent='…';
+   try{
+    const {rows,ratings}=await window.hpReadReports13(s.name);
+    const reviews=ratings.filter(r=>r.id===s.id),trips=rows.filter(r=>r.spotId===s.id);
+    shared.textContent=(reviews.length?(reviews.reduce((n,r)=>n+r.value,0)/reviews.length).toFixed(1)+'/5 · '+reviews.length+t(' kişi',' members'):t('Henüz puan yok','No ratings'))+' · '+trips.length+t(' av',' trips');
+    for(const r of trips.slice(0,5))el(shared,'small',Shore13.date(r.at)+' · '+name(r.species)+' × '+r.count);
+    el(shared,'small',t('Görünür son 200 etiketli gönderi · Kişi başı son puan','Latest 200 visible tagged posts · Latest rating per member'))
+   }catch{shared.textContent=t('Paylaşımlar alınamadı. Giriş ve bağlantıyı kontrol et.','Check login and connection.')}
+   finally{reload.disabled=false}
+  });
+  shared.className='shared13';
+  box.addEventListener('toggle',()=>{if(!box.open)reset()});
+  const trips=read('v94_av_results',[]).filter(r=>HP94.validResult(r)&&r.spotId===s.id&&r.at<=Date.now()&&r.method!=='Bugün kartı').sort((a,b)=>b.at-a.at);
+  if(trips.length){
+   const choice=select(box,t('Paylaşılacak av','Trip to share'),trips.map((r,i)=>[i,Shore13.date(r.at)+' · '+name(r.species)+' × '+r.count]));
+   btn(box,t('Av paylaşım taslağı oluştur','Draft catch report'),()=>{
+    const r=trips[+choice.value];
+    window.hpReviewDraft12(s.name,['#PusulaAv',s.id,r.species,Shore13.date(r.at),r.minutes,r.count].join('|')+'\n'+name(r.species)+' × '+r.count+' · '+r.minutes+' min')
+   })
+  }
+ }
  btn(box,t('Yerel puanı sil','Remove local rating'),()=>{if(write(k,null)){head.textContent=title;rating.value=3;comment.value='';status.textContent=t('Silindi','Removed')}})
 }
+window.addEventListener('hp-session13',()=>document.querySelectorAll('.shared13').forEach(n=>n.replaceChildren()));
 window.hpArea12=area12;
 const place=document.getElementById('placeV10');
 if(place&&!place.hidden&&state.selectedSpot&&place.dataset.spot===String(spot().id))area12(place,spot());

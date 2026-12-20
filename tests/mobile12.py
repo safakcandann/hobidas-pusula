@@ -42,6 +42,16 @@ with sync_playwright() as p:
  hub=t.locator('.hub12 button')
  assert hub.count()==3
  t.screenshot(path='/tmp/hp12home.png')
+ t.locator('.coast95 .act13').click()
+ assert t.locator('html.dim13').count()==1
+ t.screenshot(path='/tmp/night13.png')
+ t.locator('.coast95 .act13').click()
+ assert t.locator('.vector13 button').count()==4
+ assert t.evaluate('''()=>{
+  const b=document.createElement('div');b.innerHTML='<h2>Kumburgaz</h2><small class="hp-today-k"></small><div class="hp-today-actions"></div>';
+  HPCoast.recommend(b,[{s:spot(),p:{id:'istavrit'},w:{start:'2026-12-20T09:00',end:'2026-12-20T11:00',value:72,first:{wind:3,rain:0,wave:.2,gust:6}}}],0);
+  return b.querySelector('.section13 summary').textContent.includes('09:00')
+ }''')
  hub.nth(0).click()
  assert t.locator('dialog.panel12').is_visible()
  t.keyboard.press('Escape')
@@ -54,11 +64,18 @@ with sync_playwright() as p:
   hub.nth(2).click()
   t.locator('dialog.panel12 .row12').nth(idx).click()
   assert t.locator('.tie12 svg').count()==1
+  if idx==1:
+   t.locator('.knot13 button').click()
+   assert t.locator('.knot13 button').inner_text()=='0.5×'
+   t.locator('.knot13+details summary').click()
+   t.locator('.knot13+details input').press('ArrowRight')
+   assert t.locator('.knot13+details canvas').is_visible()
+  if os.environ.get('EN'): assert t.locator('.hp55-step').inner_text()
   for _ in range(3):t.locator('.hp55-dialog [data-act=next]').click()
   t.locator('.hp55-dialog [data-act=close]').click()
  print('Knot screens OK')
  t.evaluate("hpOpen17('PUSULA');selectSpotById('kumburgaz')")
- for site,water in [('kumburgaz','MFWAM'),('tr99_8','GloFAS'),('hp6_sapanca','iç su')]:
+ for site,water in [('kumburgaz','MFWAM'),('tr99_8','GloFAS'),('hp6_sapanca','inland waters' if os.environ.get('EN') else 'iç su')]:
   t.evaluate('id=>selectSpotById(id)',site)
   t.wait_for_function('id=>document.querySelector("#placeV10").dataset.spot===id',arg=site)
   t.locator('.cop12 summary').click()
@@ -71,8 +88,14 @@ with sync_playwright() as p:
  print('Copernicus panel OK')
  t.evaluate("selectSpotById('kumburgaz')")
  t.wait_for_function('()=>document.querySelector("#placeV10").dataset.spot==="kumburgaz"')
+ t.locator('#placeV10 .section13 summary').click()
+ t.locator('.grid13 input').first.fill('90')
+ t.locator('.grid13 input').nth(1).fill('2.7')
+ t.locator('#placeV10 .section13 .act13').first.click()
+ assert t.evaluate("read('profile13_kumburgaz',{})[10]")==2.7
+ t.locator('#placeV10 .section13 summary').click()
  t.locator('.area12 summary').nth(1).click()
- t.wait_for_function("()=>document.querySelectorAll('.area12')[1].textContent.includes('Bu ayın türleri') || document.querySelectorAll('.area12')[1].textContent.includes('Henüz ölçüm yok')")
+ if not os.environ.get('EN'): t.wait_for_function("()=>document.querySelectorAll('.area12')[1].textContent.includes('Bu ayın türleri') || document.querySelectorAll('.area12')[1].textContent.includes('Henüz ölçüm yok')")
  t.locator('.area12 summary').last.click()
  t.locator('.area12 textarea').fill('Temiz')
  t.locator('.area12 .go12').click()
