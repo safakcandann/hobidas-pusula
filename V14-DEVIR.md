@@ -27,3 +27,11 @@ backend/photo-review14.jsonl içinde 357 kaynak bağlantılı, 8 kaynaksız eksi
 - NOAA METAR ve fiziksel Marine akışı korunur. İsteğe bağlı GLOBAL_ANALYSISFORECAST_BGC_001_028 yüzey katmanları klorofil, oksijen ve ışık zayıflaması getirir. En fazla 20 km, 36 saat ve 0,25° model çözünürlüğü geçerlidir. İç sularda kullanılmaz. Modelden yerel görüş mesafesi çıkarılmaz.
 - Yenileme hata senaryoları yerel testlerle kontrol edildi. Yeni biyokimya katmanı gerçek servisle denenmedi. Ana dal iş akışında ilk geçerli örnek ve birimler doğrulanmalı.
 - Kaynak bekleyenler arasında yerel dip yapısı, baraj seviyeleri, gerçek göç ve yeni ürün görselleri var. Barkod eşleştirmesi, tüm ekranlarda İngilizce, düğümlerin tam geometrisi, hesaplar arası saha denemesi, fiziksel GPS, bildirim ve pil testi açık. Hukuki inceleme ve mağaza işlemleri yapılmadı.
+
+## 14.0.1 · Kişisel meralar
+
+- Meralar → Meralarım üzerinden yeni nokta oluştur, kaydı ara veya düzenle. Haritaya dokunarak işaret bırak ve sürükleyerek düzelt.
+- GPS hassasiyeti metre cinsinden gösterilir. 50 metreyi aşarsa uyarı çıkar. 90 saniyeyi aşan konumlar kabul edilmez.
+- Koordinat girişinde nokta ve virgül desteklenir. Aynı su türünde 5 metreden yakın ikinci kayıt engellenir.
+- Düzenleme kayıt kimliğini korur. Eski avlar ve saha notları aynı kimliğe bağlı kalır. Farklı bir av yeri için yeni kayıt oluştur.
+- Kişisel meralar cihazda tutulur ve mevcut yedeklemeye dahildir. Harita ve tahmin servisleri konum verisi kullanır.

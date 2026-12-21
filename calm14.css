@@ -47,3 +47,28 @@ body #v4module .hp91-product .hp91-select{grid-template-columns:74px minmax(0,1f
 body #pusulaView .shore-heading>div:first-child::before{display:none!important}
 .batch14 .own12{display:block;margin-block:12px}
 .batch14 small{display:block}
+#mine14{width:min(94vw,460px);max-height:89dvh;overflow:auto;overscroll-behavior:contain;background:var(--surface10,#fff);color:var(--ink10,#153e38);border:0;border-radius:24px;padding:18px;box-shadow:0 18px 60px #00261e40}
+#mine14::backdrop{background:#09282388}
+#mine14 [hidden]{display:none!important}
+#mine14 :is(header,footer,article,.mineActions14){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#mine14 h2{font:600 23px Georgia,serif;margin:0}
+#mine14 :is(form,form label){display:grid;gap:7px;min-width:0}
+#mine14 label{font:600 13px system-ui}
+#mine14 :is(input,select,button){margin:0;min-width:0;min-height:44px;box-sizing:border-box;font:600 14px system-ui;border:0;border-radius:12px;padding:8px;background:var(--well10,#edf4ef);color:inherit}
+#mine14 :is(input,select){font-size:16px;width:100%}
+#mine14 :is(header,footer){margin-block:4px 10px}
+#mine14 .mineActions14>*,#mine14 .primary,#mine14 article button:first-child{flex:1}
+#mine14 button.primary{background:#066257;color:white}
+#mine14 #mineNew14{width:100%;margin-bottom:10px}
+#mine14 article{border-bottom:1px solid #809c9333;padding-block:10px}
+#mine14 article button:first-child{text-align:left;overflow-wrap:anywhere;background:transparent}
+#mine14 article button:last-child{color:#b74c36}
+#mine14 small{display:block;font:400 12px/1.5 system-ui;margin-top:6px;opacity:.86}
+#mine14 summary{font:600 14px system-ui;cursor:pointer;padding:9px 0}
+#mine14 #hpMineStatus{margin:0;font:600 13px/1.35 system-ui;overflow-wrap:anywhere}
+#mineMap14{height:clamp(160px,24dvh,250px);border-radius:16px;isolation:isolate;background:#dee9e6}
+#mineMap14 .pinMine14{border-radius:50%;border:3px solid white;background:#d37219;box-shadow:0 0 0 6px #e28b3838,0 2px 7px #00393170}
+body #pusulaView .keys14 #mineOpen14{order:-1}
+@media(max-width:370px){body #pusulaView .keys14 button{font-size:12px;gap:2px;padding:0!important}}
+body #mine14 #mineMap14:not([hidden]){display:block!important;position:relative!important;width:100%!important;height:clamp(160px,24dvh,250px)!important;min-height:160px!important;visibility:visible!important}
+body #mine14 :is(header,footer){position:static!important;background:transparent!important}
