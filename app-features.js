@@ -42,7 +42,7 @@ function marineFields(payload,allowPartial=false){
  return {...payload,hourly:clean,hourly_units:units,copernicus:true}
 }
 async function marineBundle(base){
- const url='https://marine-api.open-meteo.com/v1/marine?'+base+'&past_days=1&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
+ const url='https://marine-api.open-meteo.com/v1/marine?'+base+'&past_days=3&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
  const extra=',wind_wave_height,wind_wave_period,wind_wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_level_height_msl';
  const raw=await timed(url+extra+'&models=meteofrance_wave,meteofrance_currents');
  const primary=marineFields(raw);

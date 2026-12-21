@@ -87,6 +87,7 @@ function movement(){
  const mine=read('v94_av_results',[]).filter(HP94.validResult);
  let rows=mine;
  const source=select(d,t('Kayıtlar','Reports'),[['mine',t('Benim avlarım','My trips')],['shared',t('Paylaşılan avlar','Shared trips')]]);
+ const metric=select(d,t('Haritada göster','Map metric'),[['total',t('Balık sayısı','Catch count')],['rate',t('Saatlik verim','Fish per hour')]]);
  const feedback=el(d,'small');feedback.setAttribute('role','status');
  const clear=()=>d.close();
  window.addEventListener('hp-session13',clear);
@@ -104,6 +105,8 @@ function movement(){
   list.replaceChildren();layer?.clearLayers();
   note.textContent=t('Daire büyüklüğü yakalanan balık sayısını gösterir. Yalnızca kendi mera sonuçların kullanılır. Canlı sürü takibi değildir.','Circle size shows catch count from your spot reports only. No live fish tracking.');
   if(source.value==='shared')note.textContent=t('Erişebildiğin son 200 etiketli gönderi · Kullanıcı beyanları · Canlı sürü takibi değildir.','Latest 200 visible tagged posts · Self-reported, not live tracking.');
+  const rate=metric.value==='rate';
+  if(rate)note.textContent=t('Daireler süreli kayıtlardaki saatlik verimi gösterir. Gri noktaların süresi eksik. Canlı takip değildir.','Circles show fish per hour on timed trips. Grey indicates missing duration. No live tracking.');
   if(!groups.length){map?.setView([39,35],5);el(list,'strong',t('Bu aralıkta av sonucu yok.','No reports for this period.'));btn(list,t('Meralara git','Explore spots'),()=>{d.close();window.hpOpen17('PUSULA')},'go12');return}
   for(const {s,count,trips,before,previous} of groups){
    const label=count+t(' balık · ',' fish · ')+trips+t(' av',' trips');
@@ -112,8 +115,9 @@ function movement(){
    const row=btn(list,s.name,()=>{d.close();window.hpOpen17('PUSULA');selectSpotById(s.id)},'row12');
    el(row,'small',label+' · '+t('Önceki dönem ','Previous period ')+(previous?before+' / '+previous:'—'));
    if(stats.n)el(row,'small',stats.rate.toFixed(2)+t(' balık/saat · ',' fish/hour · ')+stats.minutes+' min');
-   if(map){const pin=L.circleMarker([s.lat,s.lon],{radius:Math.min(30,6+Math.sqrt(count)*3),color:'#fff',weight:2,fillColor:!count?'#64748b':previous&&count>before?'#d96b24':'#006c63',fillOpacity:.83}).addTo(layer);
-    const tip=el(null,'span',s.name+' · '+label);pin.bindPopup(tip)}
+   const value=rate?stats.rate:count;
+   if(map){const pin=L.circleMarker([s.lat,s.lon],{radius:Math.min(30,6+Math.sqrt(value??0)*3),color:'#fff',weight:2,fillColor:rate?(value==null?'#64748b':'#006c63'):!count?'#64748b':previous&&count>before?'#d96b24':'#006c63',fillOpacity:.83}).addTo(layer);
+    const tip=el(null,'span',s.name+' · '+(rate?(value==null?'—':value.toFixed(2)+t(' balık/saat',' fish/hour')):label));pin.bindPopup(tip)}
   }
   map?.fitBounds(groups.map(g=>[g.s.lat,g.s.lon]),{padding:[32,32],maxZoom:12})
  }
@@ -129,7 +133,7 @@ function movement(){
    fish.selectedIndex=0;paint()
   }
  };
- days.onchange=fish.onchange=paint;paint()
+ metric.onchange=days.onchange=fish.onchange=paint;paint()
 }
 function knots(){
  const d=sheet(knotsTitle,t('HAREKETLİ ATÖLYE','ANIMATED WORKSHOP'));

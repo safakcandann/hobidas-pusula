@@ -31,10 +31,11 @@ function shoreSummary(s,fish){
  const choices=local.length?local:likely.length?likely:fish.filter(r=>r.regional);
  const names=choices.slice(0,3).map(r=>r.name).join(' · ');
  const label=local.length?'Kayıtlarında çıkan türler':likely.length?'Zemin ve mera bilgisine göre adaylar':'Bölge kayıtları · yerel veri yok';
- panel.innerHTML='<div><small>Zemin</small><b>'+E(note(s).bottom||s.bottom||'Veri yok')+'</b></div>'+
+ const opened=panel.querySelector('.habitat14')?.open;
+ panel.innerHTML='<details class="habitat14" '+(opened?'open':'')+'><summary>'+(document.documentElement.lang==='en'?'Species and habitat':'Türler ve zemin')+'</summary><div><small>Zemin</small><b>'+E(note(s).bottom||s.bottom||'Veri yok')+'</b></div>'+
  '<div><small>Akıntı notu</small><b>'+E(s.current||'Ölçüm yok')+'</b></div>'+
  '<div class="species97"><small>'+label+'</small><b>'+E(names||'Yeterli veri yok')+'</b></div>'+
- '<div class="foot97"><small>'+ (saved.length?saved.length+' kişisel av kaydı':'Bu merada kişisel av kaydın yok')+'</small><button type="button">Tür rehberi ↓</button></div>';
+ '<div class="foot97"><small>'+ (saved.length?saved.length+' kişisel av kaydı':'Bu merada kişisel av kaydın yok')+'</small><button type="button">Tür rehberi ↓</button></div></details>';
  panel.querySelector('button').onclick=()=>{
    window.hpPanel10?.('info');   const guide=$('hp94MeraGuide');
    for(let node=guide;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
@@ -78,7 +79,7 @@ function update995(){
  const chosen=fish.some(f=>f[0]===box.dataset.key)?box.dataset.key:fish.some(f=>f[0]===target)?target:fish[0]?.[0];
  if(c?.hazard){box.textContent='Riskli koşullar · Avı ertele. Tür önerisi kapalı.';return}
  if(!Number.isFinite(c?.n)){
- box.innerHTML='<p>Kıyı puanı için hava verisi eksik.</p><label class="pick15">Hedef balık<select aria-label="Uygunluk için hedef tür">'+fish.map(f=>option(f[0],f[1])).join('')+'</select></label><details class="baitBox15"><summary>Hangi yem ve renk?</summary><div class="pickerWater15"></div></details>';
+ box.innerHTML='<p class="quiet14">'+(document.documentElement.lang==='en'?'Weather unavailable. No score.':'Hava verisi eksik. Puan hesaplanamadı.')+'</p><label class="pick15">Hedef balık<select aria-label="Uygunluk için hedef tür">'+fish.map(f=>option(f[0],f[1])).join('')+'</select></label><details class="baitBox15"><summary>Hangi yem ve renk?</summary><div class="pickerWater15"></div></details>';
  const pick=box.querySelector('select');pick.value=chosen;
  pick.onchange=()=>{box.dataset.key=target=pick.value;update995();window.hp999?.attach()};
  const f=fish.find(f=>f[0]===chosen);if(f)paint15(box.querySelector('.pickerWater15'),s,f,x||{});
@@ -87,7 +88,7 @@ function update995(){
 
  const now=Date.now(),hours=data.w.hourly.time.map((t,i)=>A.parseTime(t)>=now&&A.parseTime(t)<now+86400000?hourData(data,i):null).filter(Boolean);
  const win=A.bestWindow(hours,s,chosen,HPForecast.conditions);
- const combo=typeof gear!=='undefined'?HPForecast.pairs(gear,chosen,win?.first||x,s)?.[0]:null;
+ const combo=typeof gear!=='undefined'?(window.hpKits13||HPForecast.pairs)(gear,chosen,win?.first||x,s,HPForecast)?.[0]:null;
  const fmt=(v,u)=>Number.isFinite(v)?v.toLocaleString('tr',{maximumFractionDigits:1})+' '+u:'—';
  const line=(k,v)=>'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:4px 0"><span>'+E(k)+'</span><b>'+E(v)+'</b></div>';
  const fit=HP995.fit(s,chosen,x,c.n),hint=HP995.shore15(s);
@@ -96,24 +97,25 @@ function update995(){
  const headline=score>=75?'Elverişli':score>=50?'Orta':'Zorlayıcı';
  const main=c.why?.find(v=>/atışı|ip kontrolünü|dalga kıyıda|Yağış olasılığı|Görüş kısıtlı|hızlı değişiyor/i.test(v))||'Rüzgâr ve dalgayı kıyıda tekrar kontrol et.';
  const explain=fit.n==null?'Bu tür için zemin veya av kaydı eksik.':fit.why.includes('Habitat uyumu')?'Kıyı yapısı bu türe uygun.':fit.why.includes('Saat uyumu')?'Saat uygun, yerel kayıtlar sınırlı.':fit.why.includes('Habitat eşleşmesi yok')?'Bilinen zemin bu türle eşleşmiyor.':hint?hint.name+'. Atış noktasının dibi bilinmiyor.':'Yerel veriler sınırlı.';
- const when=win&&win.fit?.n!=null?win.start.slice(11,16)+'–'+win.end.slice(11,16):'';
- const day=when?new Date(win.start+':00+03:00').toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short'}):'';
+ const when=win?win.start.slice(11,16)+'–'+win.end.slice(11,16):'';
+ const day=when?new Date(win.start+':00+03:00').toLocaleDateString(document.documentElement.lang==='en'?'en-GB':'tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short'}):'';
  const wasOpen=box.querySelector('.more15')?.open,hadBait=box.querySelector('.baitBox15')?.open;
  const trend=v=>Number.isFinite(v)?(v>0?'+':'')+fmt(v,'hPa'):'—';
- box.innerHTML='<div class="head15"><div class="ring15" style="--arc:'+score*3.6+'deg;--ink:'+(score>=75?'#19664b':score>=50?'#886123':'#a14a29')+'"><strong>%'+score+'</strong></div><div><small>Kıyı koşulları · '+E(x.time.slice(11,16))+'</small><h3>'+headline+'</h3><p>'+E(main)+'</p></div></div>'+
+ box.innerHTML='<div class="head15"><div class="ring15" style="--arc:'+score*3.6+'deg;--ink:'+(score>=75?'#19664b':score>=50?'#886123':'#a14a29')+'"><strong>'+score+'<small>/100</small></strong></div><div><small>'+(document.documentElement.lang==='en'?'Coastal conditions':'Kıyı koşulları')+' · '+E(x.time.slice(11,16))+'</small><h3>'+headline+'</h3><p>'+E(main)+'</p></div></div>'+
  '<label class="pick15">Hedef balık<select aria-label="Uygunluk için hedef tür">'+fish.map(f=>option(f[0],f[1])).join('')+'</select></label>'+
- '<div class="fish15">'+(fit.n==null?'Tür puanı yok':'Tür uyumu '+fit.n+'/100 · '+E(fit.trust.toLocaleLowerCase('tr'))+' güven')+'</div><p class="hint15">'+E(explain)+'</p>'+
- (when?'<p class="when15">Önerilen saat · '+E(day)+' '+E(when)+'</p>':'')+
+
+ (when?'<p class="when15">'+(document.documentElement.lang==='en'?'Suggested time':'Önerilen saat')+' · '+E(day)+' '+E(when)+'</p>':'')+
  '<details class="baitBox15" '+(hadBait?'open':'')+'><summary>Hangi yem ve renk?</summary><div class="pickerWater15"></div></details>'+
  '<details class="more15" '+(wasOpen?'open':'')+'><summary>Hava, takım ve puan hesabı</summary><small>'+E(x.time.replace('T',' '))+' · Model tahmini</small>'+
+ '<div class="fish15">'+(fit.n==null?'Tür puanı yok':'Tür uyumu '+fit.n+'/100 · '+E(fit.trust.toLocaleLowerCase('tr'))+' güven')+'</div><p class="hint15">'+E(explain)+'</p>'+
  '<div class="summary10">'+line('Rüzgâr',fmt(x.wind,'km/sa'))+line('Ani rüzgâr',fmt(x.gust,'km/sa'))+line('Basınç',fmt(x.p,'hPa'))+line('Yağış ihtimali',fmt(x.rain,'%'))+line('3 saatlik fark',trend(x.trend))+line('6 saatlik fark',trend(x.trend6))+(s.fresh?'':line('Dalga',fmt(x.wave,'m'))+line('Dalga aralığı',fmt(x.period,'sn'))+line('Su sıcaklığı',fmt(x.sea,'°C'))+line('Akıntı',fmt(x.current,'km/sa')))+'</div>'+
  (combo?'<p><b>Takım</b> '+E(combo.r.name)+' + '+E(combo.l.name)+'</p>':'')+
  '<p>'+E(fit.why.join(' · '))+'</p>'+
  (hint?'<p>'+E(hint.name)+' · Bölge bilgisi. '+(hint.source?.startsWith('https://')?'<a target="_blank" rel="noopener noreferrer" href="'+E(hint.source)+'">Kaynak ↗</a>':'')+'</p>':'')+
  '<small>Benzer avlarda rüzgâr ve basınç değişimi, denizde dalga ve su sıcaklığı, tatlı suda hava sıcaklığı karşılaştırılır. En az 3 kayıt gerekir.</small></details>'+
- '<small class="note15">Yüzde kıyı koşullarını gösterir, yakalama ihtimalini göstermez.</small>';
+ '<small class="note15">Puan kıyı koşullarını gösterir. Balık garantisi vermez.</small>';
  const chosenFish=fish.find(f=>f[0]===chosen);if(chosenFish)paint15(box.querySelector('.pickerWater15'),s,chosenFish,x);
- const buttons=document.createElement('div');buttons.className='actions16';buttons.innerHTML='<button type="button">İki mera karşılaştır</button><button type="button">Av bildirimi</button>';box.append(buttons);
+ window.Calm14?.recentLure(box.querySelector('.more15'),s,chosen);const buttons=document.createElement('div');buttons.className='actions16';buttons.innerHTML='<button type="button">İki mera karşılaştır</button><button type="button">Av bildirimi</button>';box.querySelector('.more15').append(buttons);
  buttons.firstChild.onclick=()=>{document.querySelector('.launch99')?.click();const d=$('plan99');if(!d?.open)return;d.querySelector('details').open=true;$('fish99').value=chosen;const list=d.querySelectorAll('.row99 select');if(list[2])list[2].value='';list[1]?.focus()};
  buttons.lastChild.onclick=()=>{window.hpPanel10('map');const p=$('watch994');if(!p)return;for(let a=p;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true;p.scrollIntoView({block:'center'})};
  const select=box.querySelector('select');select.value=chosen;select.onchange=()=>{box.dataset.key=select.value;target=select.value;update995();window.hp999?.attach()};

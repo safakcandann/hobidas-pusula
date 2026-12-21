@@ -95,7 +95,7 @@ function shore(root,s){
   if(s.fresh){notes.textContent=t('İç su · Deniz verisi uygulanmaz.','Inland water · Marine data excluded.');return}
   notes.textContent='…';
   const b=await fetchBundle(s).catch(()=>null),m=b?.m?.partialMarine||b?.m,h=m?.hourly,time=localNow().slice(0,13)+':00',i=h?.time?.indexOf(time);
-  const diff=delta(h,time);
+  const diff=delta(h,time);window.Calm14?.trends(d,h,time);
   notes.textContent='Open-Meteo · '+time.replace('T',' ')+' TSİ · '+t('Su yüzeyi ','Surface ')+fmt(h?.sea_surface_temperature?.[i],' °C')+' · Δ24 h '+(diff>0?'+':'')+fmt(diff,' °C')
  }
 }

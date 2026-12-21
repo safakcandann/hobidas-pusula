@@ -24,17 +24,19 @@ function nearest(rows,s,limit,ttl,now=Date.now()){
 }
 function combine12(feeds,now=Date.now()){
  const stations=new Map();
- let marine=[],latest=0;
+ let marine=[],biology=[],latest=0;
  for(const f of feeds){
   for(const r of Array.isArray(f?.stations)?f.stations:[]){
    if(!r||typeof r.id!=='string'||!/^[A-Z0-9]{4}$/.test(r.id)||![r.lat,r.lon,r.at,r.temp,r.wind].every(Number.isFinite))continue;
    if(r.at>now||now-r.at>7200000||r.wind<0||r.wind>371||r.temp< -60||r.temp>60||r.lat<35||r.lat>43||r.lon<25||r.lon>45)continue;
    if((stations.get(r.id)?.at||0)<r.at)stations.set(r.id,r)
   }
+  const bio=(Array.isArray(f?.biology)?f.biology:[]).filter(r=>r&&[r.lat,r.lon,r.at,r.chl,r.o2,r.kd].every(Number.isFinite)&&r.at<=now&&now-r.at<129600000&&r.chl>=0&&r.chl<500&&r.o2>=0&&r.o2<1000&&r.kd>=0&&r.kd<100);
+  if(bio.length&&bio[0].at>(biology[0]?.at||0))biology=bio;
   const good=(Array.isArray(f?.marine)?f.marine:[]).filter(r=>r&&[r.lat,r.lon,r.at,r.temp,r.salt,r.speed].every(Number.isFinite)&&r.at<=now&&now-r.at<=129600000&&r.temp> -5&&r.temp<45&&r.salt>=0&&r.salt<50&&r.speed>=0&&r.speed<8);
   if(good.length&&good[0].at>latest){marine=good;latest=good[0].at}
  }
- return {stations:[...stations.values()],marine}
+ return {stations:[...stations.values()],marine,...(biology.length?{biology}:{})}
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={combine12,summarize,nearest,season};return}
 const tr11=(a,b)=>document.documentElement.lang==='en'?b:a;
@@ -138,6 +140,12 @@ async function observations(p,s){
   const stamp=r=>r.km.toFixed(1)+' km · '+new Date(r.at).toLocaleString(tr11('tr-TR','en-GB'),{dateStyle:'short',timeStyle:'short'});
   text.textContent=obs?'NOAA METAR · '+obs.id+' · '+stamp(obs)+' · '+obs.temp+' °C · '+obs.wind+tr11(' km/sa',' km/h'):tr11('60 km içinde son 2 saate ait istasyon verisi yok.','No observations within 60 km in the last 2 hours.');
   if(!s.fresh){
+   const bio=nearest(data?.biology,s,20,129600000);
+   if(bio){
+    add(d,'p',tr11('Copernicus Marine · Bölgesel model (0,25°) · ','Copernicus Marine · Regional model (0.25°) · ')+stamp(bio));
+    add(d,'p',tr11('Klorofil a ','Chlorophyll a ')+bio.chl+' mg/m³ · '+tr11('Oksijen ','Oxygen ')+bio.o2+' mmol/m³ · '+tr11('Işık zayıflaması ','Light attenuation ')+bio.kd+' m⁻¹');
+    add(d,'small',tr11('Kıyı ölçümü değildir.','Not a shoreline measurement.'))
+   }
    let b,row;
    try{b=await fetchBundle(s);row=hourData(b,currentIndex(b))}catch{/* Offline snapshot remains usable. */}
    if(b?.m?.copernicus&&row){

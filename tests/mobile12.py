@@ -58,6 +58,8 @@ with sync_playwright() as p:
  t.evaluate("""write('v94_av_results',[{id:'demo',spotId:spot().id,species:'istavrit',minutes:25,count:3,at:Date.now()-3600000}])""")
  hub.nth(1).click()
  assert t.locator('dialog.panel12 .row12').count()==1
+ t.locator('dialog.panel12 select').nth(1).select_option('rate')
+ assert '7.20' in t.locator('dialog.panel12 .row12').inner_text()
  t.screenshot(path='/tmp/hp12map.png')
  t.keyboard.press('Escape')
  for idx in range(6):
@@ -78,6 +80,8 @@ with sync_playwright() as p:
  for site,water in [('kumburgaz','MFWAM'),('tr99_8','GloFAS'),('hp6_sapanca','inland waters' if os.environ.get('EN') else 'iç su')]:
   t.evaluate('id=>selectSpotById(id)',site)
   t.wait_for_function('id=>document.querySelector("#placeV10").dataset.spot===id',arg=site)
+  assert not t.locator('.cop12').is_visible()
+  t.locator('.science14 > summary').click()
   t.locator('.cop12 summary').click()
   t.wait_for_function('word=>document.querySelector(".cop12").textContent.includes(word)',arg=water)
   assert t.locator('.cop12 .cpBars12').last.locator('button').count()==7
@@ -88,26 +92,52 @@ with sync_playwright() as p:
  print('Copernicus panel OK')
  t.evaluate("selectSpotById('kumburgaz')")
  t.wait_for_function('()=>document.querySelector("#placeV10").dataset.spot==="kumburgaz"')
+ t.locator('.science14 > summary').click()
  t.locator('#placeV10 .section13 summary').click()
  t.locator('.grid13 input').first.fill('90')
  t.locator('.grid13 input').nth(1).fill('2.7')
  t.locator('#placeV10 .section13 .act13').first.click()
  assert t.evaluate("read('profile13_kumburgaz',{})[10]")==2.7
  t.locator('#placeV10 .section13 summary').click()
- t.locator('.area12 summary').nth(1).click()
- if not os.environ.get('EN'): t.wait_for_function("()=>document.querySelectorAll('.area12')[1].textContent.includes('Bu ayın türleri') || document.querySelectorAll('.area12')[1].textContent.includes('Henüz ölçüm yok')")
- t.locator('.area12 summary').last.click()
+ t.locator('.science14 .area12:not(.cop12)>summary').click()
+ if not os.environ.get('EN'): t.wait_for_function("()=>document.querySelector('.science14 .area12:not(.cop12)').textContent.includes('Bu ayın türleri') || document.querySelector('.science14 .area12:not(.cop12)').textContent.includes('Henüz ölçüm yok')")
+ t.locator('.area12:has(textarea)>summary').click()
  t.locator('.area12 textarea').fill('Temiz')
- t.locator('.area12 .go12').click()
+ t.locator('.area12:has(textarea) .go12').click()
  assert t.evaluate("read('review12_kumburgaz',{}).text")== 'Temiz'
  assert t.evaluate('document.body.scrollWidth')<=390
  print('Reviews OK')
+ t.evaluate("""()=>{
+  const s=spot(),time=[localNow().slice(0,13)+':00'];
+  data={spotKey:s.lat+','+s.lon+',false,false',w:{hourly:{time,wind_speed_10m:[10],wind_gusts_10m:[15],precipitation_probability:[5],temperature_2m:[16],surface_pressure:[1010]}},m:{hourly:{time,wave_height:[0.3]}}};
+  state.timeMode='LIVE';hpUpdate995()
+ }""")
+ assert t.locator('#fit995 .ring15').is_visible()
+ assert not t.locator('#fit995 .summary10').is_visible()
+ t.evaluate('data.w.hourly.wind_gusts_10m=[140];hpUpdate995()')
+ assert t.locator('#fit995 .ring15').count()==0
+ assert t.locator('#fit995').is_visible()
+ t.evaluate('data=null;hpUpdate995()')
+ print('Score and hazard OK')
  t.evaluate("hpOpen17('GEAR')")
  t.locator('.hp69-gear-nav [data-pane=add]').click()
+ import csv
+ t.locator('.batch14 summary').click()
+ with t.expect_download() as download:
+  t.locator('.batch14 button').click()
+ with open(download.value.path(),encoding='utf-8-sig') as file:
+  rows=list(csv.DictReader(file,delimiter=';'))
+ assert len(rows)==len({r['ID'] for r in rows})==365
+ batch=t.locator('.batch14 input')
+ payload={'name':rows[0]['ID']+'.png','mimeType':'image/png','buffer':open('/tmp/hp12home.png','rb').read()}
+ batch.set_input_files([payload,payload])
+ t.wait_for_function("()=>document.querySelector('.batch14 small[role=status]').textContent.endsWith(': 1')")
+ assert ': 1 ·' in t.locator('.batch14 small[role=status]').inner_text()
+ print('Batch import OK')
  t.locator('.hp91-categories button').nth(1).click()
  t.locator('#hpGearQuery').fill('Ceymar FD CXT-10')
  t.locator('.hp91-select').first.click()
- t.locator('.own12 input').set_input_files('/tmp/hp12home.png')
+ t.locator('.own12 input:not([multiple])').set_input_files('/tmp/hp12home.png')
  t.wait_for_function('()=>document.querySelector(".hp91-selected img")?.src.startsWith("blob:")')
  assert not errors,errors
  print('Device-only photo OK')
