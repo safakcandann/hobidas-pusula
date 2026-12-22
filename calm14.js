@@ -76,7 +76,7 @@ function stock(host,items){
 function cost(extra,g){
  const label=el('label','cost14',tr('Birim fiyat · TL','Unit price · TRY')),field=el('input'),key=priceKey(g);
  field.type='number';field.min='0';field.step='0.01';field.max='99999999';field.value=read(key,null)??'';
- field.onchange=()=>{if(!field.reportValidity())return;if(write(key,field.value===''?null:+field.value))document.querySelector('.stock14')?.dispatchEvent(new Event('cost14'))};
+ field.onchange=()=>{if(!field.reportValidity())return;if(write(key,field.value===''?null:+field.value)){if(field.value!=='')window.HP16?.price(g,+field.value);document.querySelector('.stock14')?.dispatchEvent(new Event('cost14'))}};
  label.append(field);extra.append(label)
 }
 window.Calm14={trends,stock,cost,recentLure};

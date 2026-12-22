@@ -73,9 +73,9 @@
   const label=node('label','own12',en?'Choose photos':'Fotoğrafları seç'),input=node('input'),note=node('small');
   input.type='file';input.accept='image/jpeg,image/webp,image/png';input.multiple=true;label.append(input);note.setAttribute('role','status');
   const download=button(en?'Download list':'Listeyi indir',()=>{
-   const rows=[['ID','Model','Spec','Source'],...list.map(p=>[fileCode14(p),productTitle(p),p.spec,p.source])];
+   const rows=[['ID','Brand','Model','Spec','Source','Photo URL','Author','Licence','Permission URL'],...list.map(p=>[fileCode14(p),p.brand,productTitle(p),p.spec,p.source,'','','',''])];
    const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n');
-   const a=node('a');a.download='hobidas-14.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   const a=node('a');a.download='hobidas-16.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   });
   input.onchange=async()=>{
    const files=[...input.files];input.disabled=true;
@@ -223,7 +223,7 @@
   const sections=invSort==='recent'?[{name:'Son eklenenler',items:[...records].reverse()}]:groups.map(g=>({name:g.name,items:records.filter(r=>g.keys.includes(r.c))})).filter(s=>s.items.length);
   for(const section of sections){const h=node('div','hp91-group-title');h.append(node('span','',section.name),node('small','hp91-muted',`${section.items.length} kayıt`));host.append(h);
    for(const {g,i,c} of section.items){const item=node('article','hp91-inv-card'),main=node('div','hp91-inv-main'),copy=node('div');copy.append(node('b','',g.name),node('small','',brief(g)));main.append(product10({...g,category:c,listedName:g.name}),copy,node('span','hp91-qty',`${g.qty??1} adet`));item.append(main);
-    const extra=node('details','hp69-disclosure');extra.append(node('summary','','Ekipman ayrıntıları'));const lines=[g.specs,g.color?`Renk: ${g.color}`:'',...Object.entries(g.details||{}).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`${(hp56schema[c]||[]).find(a=>a[0]===k)?.[1]||k}: ${v}`),g.note?`Not: ${g.note}`:''].filter(Boolean);for(const line of lines)extra.append(node('p','hp91-muted',line));if(g.source)extra.append(sourceLink(g));window.Calm14?.cost(extra,g,i);window.HP15?.quantity(extra,g,i,inventory);item.append(extra);
+    const extra=node('details','hp69-disclosure');extra.append(node('summary','','Ekipman ayrıntıları'));const lines=[g.specs,g.color?`Renk: ${g.color}`:'',...Object.entries(g.details||{}).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`${(hp56schema[c]||[]).find(a=>a[0]===k)?.[1]||k}: ${v}`),g.note?`Not: ${g.note}`:''].filter(Boolean);for(const line of lines)extra.append(node('p','hp91-muted',line));if(g.source)extra.append(sourceLink(g));window.Calm14?.cost(extra,g,i);window.HP15?.quantity(extra,g,i,inventory);window.HP16?.itemTools(extra,g);item.append(extra);
     const acts=node('div','hp91-actions');acts.append(button('Düzenle',()=>hp56editItem(i)),button('Sil',()=>{if(confirm('Bu ekipman silinsin mi?'))deleteGear(i)}));item.append(acts);host.append(item);
    }
   }
@@ -245,7 +245,7 @@
   controls.append(field('Ara',q,'hp91-full'),more);old.after(controls);
   q.oninput=()=>{invQuery=q.value;inventory()};select.onchange=()=>{invGroup=select.value;invSubtype='all';updateSub();inventory()};sub.onchange=()=>{invSubtype=sub.value;inventory()};sort.onchange=()=>{invSort=sort.value;inventory()};inventory();
  }
- function hero(){const h=mod.querySelector('.hp-bag-title');if(!h)return;const row=node('section','hp91-hero'),copy=node('div');copy.append(node('small','','HOBİDAŞ / ÇANTAM'),node('h2','','Takım çantam'),node('p','',`${gear.length} kayıt · ${gear.reduce((n,g)=>n+(Number(g.qty)||1),0)} parça`));row.append(copy,picture('accessory'),button('+ Ekipman ekle',()=>{mod.querySelector('[data-pane="add"]')?.click();const e=$('hpGearEditor');if(e)e.open=true;current?.show(1);if(e&&!e.hidden)e.scrollIntoView({block:'start',behavior:'smooth'})}));h.replaceWith(row);const prep=mod.querySelector(':scope > .kit16');if(prep)row.after(prep)}
+ function hero(){const h=mod.querySelector('.hp-bag-title');if(!h)return;const row=node('section','hp91-hero'),copy=node('div');copy.append(node('small','','HOBİDAŞ / ÇANTAM'),node('h2','','Takım çantam'),node('p','',`${gear.length} kayıt · ${gear.reduce((n,g)=>n+(Number(g.qty)||1),0)} parça`));row.append(copy,picture('accessory'),button('+ Ekipman ekle',()=>{mod.querySelector('[data-pane="add"]')?.click();const e=$('hpGearEditor');if(e)e.open=true;current?.show(1);if(e&&!e.hidden)e.scrollIntoView({block:'start',behavior:'smooth'})}));h.replaceWith(row);window.HP16?.bag(row);const prep=mod.querySelector(':scope > .kit16');if(prep)row.after(prep)}
  function makeStepper(){const box=node('div','hp91-step');for(const s of ['1 Kategori','2 Ürün','3 Kaydet'])box.append(node('span','',s));return box}
  function fillProduct(x,form){const c=x.category;$('gType').value=c;hp56form(c);hp56selected=x;$('gName').value=productTitle(x);$('gSpecs').value=x.spec||'';$('gNote').value='';
   if($('gMin'))$('gMin').value=num(x.min)??'';if($('gMax'))$('gMax').value=num(x.max)??'';
