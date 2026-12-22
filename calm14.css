@@ -1,0 +1,74 @@
+/* The selected name and interactive map always lead. */
+body[data-hp54page] #pusulaView[data-panel=flow]{gap:12px!important}
+body[data-hp54page] #pusulaView[data-panel=flow]>.shore-heading{padding:6px 4px!important;background:none!important;border:0!important;box-shadow:none!important}
+body #pusulaView .shore-heading :is(img,svg,.glyph11){display:none!important}
+body #pusulaView .shore-heading small{font:650 11px/1.4 system-ui!important;letter-spacing:.08em;color:var(--accent10)!important}
+body #pusulaView .shore-heading #shoreHeadingName{font:600 clamp(21px,5.7vw,30px)/1.12 Georgia,serif!important;letter-spacing:-.04em}
+body[data-hp54page] #pusulaView .map11 #meraMap{height:clamp(248px,37dvh,480px)!important}
+body #pusulaView .keys14{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding-inline:4px;gap:8px}
+body #pusulaView .keys14 button{display:flex;align-items:center;gap:8px;min-height:40px;font:650 14px system-ui;background:transparent!important;color:var(--accent10)!important;padding:0 6px!important;border:0!important}
+.keys14 button:after,.science14>summary:after,.deep14>summary:after,.habitat14>summary:after{content:'+';font:400 20px system-ui;color:var(--accent10)}
+.keys14 button[aria-expanded=true]:after,.science14[open]>summary:after,.deep14[open]>summary:after,.habitat14[open]>summary:after{content:'−'}
+body #pusulaView[data-panel=flow]>aside{display:block!important;order:0!important;min-width:0;margin:0!important}
+#pusulaView aside:not(:has(.find14[open],.mapTools14[open])){height:0!important}
+#pusulaView :is(.find14,.mapTools14){scroll-margin-top:80px}
+#pusulaView :is(.find14,.mapTools14):not([open]){display:none}
+#pusulaView :is(.find14,.mapTools14)>summary{font-size:13px;padding:10px;color:var(--soft10);cursor:pointer}
+body #pusulaView #insightV10{padding:16px!important;border-radius:22px!important;background:var(--surface10)!important;color:var(--ink10);border:1px solid var(--line10)!important;box-shadow:0 8px 24px -18px #083d4240}
+body #pusulaView #shore97{display:flex!important;flex-direction:column;gap:6px!important}
+body #pusulaView #fit995{margin:0!important;min-width:0}
+body #pusulaView #fit995 .head15{background:linear-gradient(110deg,#073b38,#126358)!important;color:white!important;padding:16px!important;border-radius:17px;gap:15px!important}
+body #pusulaView #fit995 .head15 :is(h3,p,small){color:#f5fff9!important}
+body #pusulaView #fit995 .head15 h3{font:600 22px/1.3 Georgia,serif!important}
+body #pusulaView #fit995 .head15 p{font:400 13px/1.45 system-ui!important}
+body #pusulaView #fit995 .ring15 strong{color:#103c37!important;background:#fff!important;border-radius:50%;display:flex;align-items:baseline;justify-content:center;font:700 25px/1 system-ui!important}
+body #pusulaView #fit995 .ring15 strong small{font-size:10px!important;color:#345a54!important}
+body #pusulaView #fit995 .when15{font-weight:650;color:var(--accent10)!important}
+body #pusulaView #fit995 .note15{font-size:12px;line-height:1.4}
+body #pusulaView .quiet14{margin:0 0 9px;font-size:14px;color:var(--soft10)!important}
+body #pusulaView :is(.habitat14,.deep14,.science14)>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px;font:650 14px system-ui;color:var(--ink10)}
+#pusulaView :is(.habitat14,.deep14,.science14)>summary::-webkit-details-marker{display:none}
+body #pusulaView .habitat14>div{display:grid;gap:3px;padding:7px 0;font-size:14px}
+body #pusulaView :is(.deep14,.science14){border-radius:16px;padding:0 12px;background:var(--well10);color:var(--ink10);min-width:0;overflow-wrap:anywhere;margin-block:8px}
+body #pusulaView .deep14[open]{display:grid;gap:10px;padding-bottom:12px}
+body #pusulaView .science14[open]{padding-bottom:12px}
+body #pusulaView #placeV10 .quick14{display:flex;gap:12px;font-size:13px;color:var(--soft10);margin:8px 0}
+body #pusulaView #placeV10>.fold11{border:0!important;border-radius:0!important;border-top:1px solid var(--line10)!important;padding:0!important;margin:0!important}
+body #pusulaView #placeV10>details>summary{font-size:14px!important;cursor:pointer}
+body #pusulaView #placeV10>.settingsV10,body #pusulaView #placeV10>.coast-shops{padding:10px 0}
+body #pusulaView .history14 .line14{display:grid;gap:4px;padding:12px 0;font-size:14px;border-top:1px solid var(--line10)}
+.line14 svg{width:100%;height:58px;color:var(--accent10)}
+body #v4module .stock14{margin-block:12px;padding:14px;background:var(--well10)!important;color:var(--ink10);border-radius:14px}
+.stock14 small,.cost14{display:block;margin-top:8px}
+.stock14 summary{font-weight:650;cursor:pointer}
+.cost14 input{width:100%;padding:9px;color:var(--ink10);background:var(--surface10);border:1px solid var(--line10);border-radius:12px}
+body #v4module .hp91-product .product10{width:74px!important;height:74px!important;padding:5px;object-fit:contain;max-width:100%}
+body #v4module .hp91-product .hp91-select{grid-template-columns:74px minmax(0,1fr)!important}
+body #pusulaView .shore-heading>div:first-child::before{display:none!important}
+.batch14 .own12{display:block;margin-block:12px}
+.batch14 small{display:block}
+#mine14{width:min(94vw,460px);max-height:89dvh;overflow:auto;overscroll-behavior:contain;background:var(--surface10,#fff);color:var(--ink10,#153e38);border:0;border-radius:24px;padding:18px;box-shadow:0 18px 60px #00261e40}
+#mine14::backdrop{background:#09282388}
+#mine14 [hidden]{display:none!important}
+#mine14 :is(header,footer,article,.mineActions14){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#mine14 h2{font:600 23px Georgia,serif;margin:0}
+#mine14 :is(form,form label){display:grid;gap:7px;min-width:0}
+#mine14 label{font:600 13px system-ui}
+#mine14 :is(input,select,button){margin:0;min-width:0;min-height:44px;box-sizing:border-box;font:600 14px system-ui;border:0;border-radius:12px;padding:8px;background:var(--well10,#edf4ef);color:inherit}
+#mine14 :is(input,select){font-size:16px;width:100%}
+#mine14 :is(header,footer){margin-block:4px 10px}
+#mine14 .mineActions14>*,#mine14 .primary,#mine14 article button:first-child{flex:1}
+#mine14 button.primary{background:#066257;color:white}
+#mine14 #mineNew14{width:100%;margin-bottom:10px}
+#mine14 article{border-bottom:1px solid #809c9333;padding-block:10px}
+#mine14 article button:first-child{text-align:left;overflow-wrap:anywhere;background:transparent}
+#mine14 article button:last-child{color:#b74c36}
+#mine14 small{display:block;font:400 12px/1.5 system-ui;margin-top:6px;opacity:.86}
+#mine14 summary{font:600 14px system-ui;cursor:pointer;padding:9px 0}
+#mine14 #hpMineStatus{margin:0;font:600 13px/1.35 system-ui;overflow-wrap:anywhere}
+#mineMap14{height:clamp(160px,24dvh,250px);border-radius:16px;isolation:isolate;background:#dee9e6}
+#mineMap14 .pinMine14{border-radius:50%;border:3px solid white;background:#d37219;box-shadow:0 0 0 6px #e28b3838,0 2px 7px #00393170}
+body #pusulaView .keys14 #mineOpen14{order:-1}
+@media(max-width:370px){body #pusulaView .keys14 button{font-size:12px;gap:2px;padding:0!important}}
+body #mine14 #mineMap14:not([hidden]){display:block!important;position:relative!important;width:100%!important;height:clamp(160px,24dvh,250px)!important;min-height:160px!important;visibility:visible!important}
+body #mine14 :is(header,footer){position:static!important;background:transparent!important}

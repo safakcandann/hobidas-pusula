@@ -37,3 +37,7 @@
 - Linux deneme sunucusu için [cron örneği](backend/refresh11.cron) her saat 07 ve 37. dakikada çalışır. Kurulmadı. V10.md bağımlılıkları ve sunucuda korunan /etc/hobidas/feeds.env gerekli. COPERNICUSMARINE_SERVICE_USERNAME, COPERNICUSMARINE_SERVICE_PASSWORD, HP_PYTHON (sanal ortam Python yolu), HP_CONDITIONS_TARGET (uygulama dışında mevcut deneme dizininde mutlak conditions10.json yolu) tanımla. Gizli bilgileri repoya koyma. İlk kontrol için aynı ortamda sh backend/refresh11.sh çalıştır. Güncel UTC günü varsa model indirilmez. Başarısız kaynakta geçerli önceki veri korunur, kısmi güncelleme hata kodu döndürür. Otomatik yayın yok.
 - METAR için sh backend/prepare-metar11.sh /tmp/hp11-stage yeni hp-stations10 klasörü hazırlar. Deneme projesinde kimlik doğrulama ayarı ve tarayıcı apikey isteği birlikte kontrol edilmeli. GET, OPTIONS, 503 ve veri tazeliğini doğrula. Henüz dağıtılmadı. SQL çalıştırma.
 - Yerel kontroller geçti. node tests/continue11.cjs, node tests/feeds10.mjs ve python tests/refresh11.py. Boş model yanıtı testi beklenen ValueError kaydını üretir. Gerçek hesap, cihaz, dış servis, hukuki inceleme ve mağaza işleri bekliyor.
+
+## 21 Aralık 2026 · Sürüm devamı
+
+V11 tarihsel kayıttır. V13 sonrası çalışma ve güncel fotoğraf listesi için [V14 devir notuna](V14-DEVIR.md) bak.

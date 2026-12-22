@@ -15,6 +15,15 @@ const spot=()=>state.selectedSpot||SPOTS_DB[0];
 const localNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(' ','T');
 const dateStr=()=>localNow().slice(0,10);
 async function getJson(url){const c=new AbortController();const t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.error)throw Error(j.reason);return j}finally{clearTimeout(t)}}
+function fieldNote15(id){
+ const old=read('shore_'+id,{})||{},short=read('notes11_'+id,{})||{};
+ const combined={...old};
+ for(const [k,values] of Object.entries({bottom:['Kum','Taş','Kaya','Yosun','Karışık'],light:['Yok','Kısmi','İyi'],access:['Yaya','Toplu taşıma','Araç','Engelsiz erişim'],parking:['Var','Yok','Ücretli']})){
+  if(!combined[k]&&typeof values[Number(short[k])-1]==='string')combined[k]=values[Number(short[k])-1]
+ }
+ if(!combined.depth995&&Number(short.depth)>0&&Number(short.depth)<=3000)combined.depth995=Number(short.depth);
+ return combined
+}
 const {fetchBundle,hourData,clearWeatherCache}=(()=>{
 const finite=Number.isFinite;
 // Every coordinate uses identical weather retrieval; sea data is never requested for lakes/rivers.
@@ -42,7 +51,7 @@ function marineFields(payload,allowPartial=false){
  return {...payload,hourly:clean,hourly_units:units,copernicus:true}
 }
 async function marineBundle(base){
- const url='https://marine-api.open-meteo.com/v1/marine?'+base+'&past_days=1&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
+ const url='https://marine-api.open-meteo.com/v1/marine?'+base+'&past_days=3&cell_selection=sea&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
  const extra=',wind_wave_height,wind_wave_period,wind_wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_level_height_msl';
  const raw=await timed(url+extra+'&models=meteofrance_wave,meteofrance_currents');
  const primary=marineFields(raw);
@@ -65,7 +74,7 @@ async function fetchBundle(s){const key=`${s.lat},${s.lon},${!!s.fresh},${river(
  }
  const b={w:validHourly(w),m:validHourly(m),f:f?.daily?.time?f:null,at:Date.now(),day:dateStr(),spotKey:key};if(weatherCache.size>=36)weatherCache.delete(weatherCache.keys().next().value);if(b.w&&state.selectedSpot?.id===s.id&&s.id&&!s.personal&&!s.custom&&SPOTS_DB.some(p=>p.id===s.id&&p.lat===s.lat&&p.lon===s.lon&&!p.personal&&!p.custom)){
  try{localStorage.setItem('hp16last',JSON.stringify({name:s.name,at:b.at,rows:b.w.hourly.time.map((t,i)=>[t,b.w.hourly.surface_pressure?.[i],b.w.hourly.wind_speed_10m?.[i]])}))}catch{}
-}weatherCache.set(key,b);return b})();pending.set(key,request);try{return await request}finally{pending.delete(key)}};
+}weatherCache.set(key,b);if(b.w&&s.id===state.selectedSpot?.id)window.HP15?.remember(s,b);return b})();pending.set(key,request);try{return await request}finally{pending.delete(key)}};
 function weatherHour(b,i){const h=b?.w?.hourly;if(!h||i<0||i>=h.time.length)return null;const t=h.time[i],m=b.m?.hourly,j=m?.time?.indexOf(t)??-1;const v=(o,k,n)=>finite(o?.[k]?.[n])?o[k][n]:null;const p=v(h,'surface_pressure',i),prior=i<3?b.w.previous99:h,pi=i<3?i:i-3,old=v(prior,'surface_pressure',pi);const q=i>=6?h:b.w.history995,z=i>=6?i-6:(q?.time?.length||0)+i-6,p6=v(q,'surface_pressure',z);return {time:t,code:v(h,'weather_code',i),visibility:v(h,'visibility',i),trend6:p!==null&&p6!==null&&Date.parse(t+'+03:00')-Date.parse(q.time[z]+'+03:00')===21600000?p-p6:null,temp:v(h,'temperature_2m',i),wind:v(h,'wind_speed_10m',i),dir:v(h,'wind_direction_10m',i),gust:v(h,'wind_gusts_10m',i),p,msl:v(h,'pressure_msl',i),trend:p!==null&&old!==null&&Date.parse(t+'+03:00')-Date.parse(prior.time[pi]+'+03:00')===10800000?p-old:null,rain:v(h,'precipitation_probability',i),humidity:v(h,'relative_humidity_2m',i),wave:v(m,'wave_height',j),period:v(m,'wave_period',j),sea:v(m,'sea_surface_temperature',j),current:v(m,'ocean_current_velocity',j),currentDir:v(m,'ocean_current_direction',j),waveDir:v(m,'wave_direction',j)}};
 
 function hourData(b,i){const x=weatherHour(b,i);if(!x)return x;const d=b?.w?.daily,day=x.time.slice(0,10),j=d?.sunrise?.findIndex(t=>t.slice(0,10)===day)??-1;return {...x,sunrise:d?.sunrise?.[j]||null,sunset:d?.sunset?.[j]||null};};
@@ -125,7 +134,7 @@ function addGear(e){e.preventDefault();const type=$('gType').value,min=$('gMin')
 function deleteGear(i){const a=gear.filter((_,j)=>i!==j);if(write('gear',a)){gear=a;renderGear()}}
 function sampleGear(){const a=[{type:'rod',name:'Fujin Sniper',min:2,max:30},{type:'reel',name:'Daiwa 1000'},{type:'lure',name:'Glow micro jig',max:5},{type:'lure',name:'Baby Worm + jighead',max:2.5,note:'Jighead ağırlığı; silikonla toplam ağırlığı güncelle'},{type:'lure',name:'3,4 g maket',max:3.4}];if(write('gear',[...gear,...a])){gear.push(...a);renderGear()}}
 function base_renderGuide(){mod.innerHTML=hero('REHBER','Hedefini tanı','Türlere göre yaşam alanı, takım ve av tekniği. Yasal limitleri resmi kaynaktan doğrula.')+`<div class="v4grid">${Object.entries(species).map(([k,v])=>card(v[0],`<div class="v4badge">${v[1]}</div><p style="margin:12px 0">${v[2]}</p><p class="v4muted">${k==='iskorpit'?'Zehirli dikenlere dikkat.':'Tür ve sezon kısıtlarını avdan önce kontrol et.'}</p><button class="v4btn" onclick="target='${k}';showPage('FORECAST')">Tür tahminini aç</button>`)).join('')}</div>`+card('Yasal ve güvenli av',`<a class="v4link" href="https://www.tarimorman.gov.tr/BSGM" target="_blank" rel="noopener">Balıkçılık ve Su Ürünleri Genel Müdürlüğü</a><p class="v4muted">Güncel boy, adet, tür, dönem ve bölge yasakları için resmi tebliği kontrol et. Uygulama otomatik mevzuat doğrulaması yapmaz.</p>`)}
-function base_extraStats(){let e=$('v4stats');if(!e){e=document.createElement('div');e.id='v4stats';$('journalView').prepend(e)}const a=state.journalEntries,n=a.length,success=a.filter(x=>Number(x.count)>0).length,withHours=a.filter(x=>Number(x.duration)>0),hours=withHours.reduce((s,x)=>s+Number(x.duration),0),fish=withHours.reduce((s,x)=>s+Number(x.count||0),0);e.innerHTML=`<div class="v4grid">${metric('Başarılı av oranı',n?Math.round(success/n*100)+'%':'—')}${metric('Saat başına balık',hours?fmt(fish/hours):'—')}${metric('Sıfır av',n-success)}</div><p class="v4muted">Yalnızca kaydedilen avlar; süre girilen kayıtlar saat başına balık hesabına katılır.</p>`}
+function base_extraStats(){let e=$('v4stats');if(!e){e=document.createElement('div');e.id='v4stats';$('journalView').prepend(e)}window.HP15?.journal();const a=state.journalEntries,n=a.length,success=a.filter(x=>Number(x.count)>0).length,withHours=a.filter(x=>Number(x.duration)>0),hours=withHours.reduce((s,x)=>s+Number(x.duration),0),fish=withHours.reduce((s,x)=>s+Number(x.count||0),0);e.innerHTML=`<div class="v4grid">${metric('Başarılı av oranı',n?Math.round(success/n*100)+'%':'—')}${metric('Saat başına balık',hours?fmt(fish/hours):'—')}${metric('Sıfır av',n-success)}</div><p class="v4muted">Yalnızca kaydedilen avlar; süre girilen kayıtlar saat başına balık hesabına katılır.</p>`}
 const oldStats=renderJournalStats;renderJournalStats=function(){oldStats();extraStats()};
 const form=$('journalForm');form.insertAdjacentHTML('beforeend','<div class="v4card"><label>Av süresi (saat, isteğe bağlı)</label><input id="entryDuration" type="number" min="0" step="0.25" placeholder="Örn. 2,5"><label>Koşulları kaydet</label><input id="entrySnapshot" type="checkbox" style="width:auto"> <small>Seçili mera ile güncel model verisini kayda ekle (yalnızca bu avla eşleşiyorsa)</small></div>');
 const oldEdit=editJournalEntry;editJournalEntry=function(id){oldEdit(id);$('entryDuration').value=state.journalEntries.find(x=>x.id===id)?.duration??''};

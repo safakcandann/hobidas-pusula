@@ -14,7 +14,7 @@ const coast=by('pusulaView'),heading=by('shoreHeadingName');
 const insights=make('div','coast-grid'),place=make('article','coast-card');
 insights.id='insightV10';place.id='placeV10';
 const aside=coast.querySelector(':scope>aside');
-aside.after(insights);
+aside.before(insights);
 const analysis=coast.querySelector(':scope>section:not(.shore-heading)');
 if(analysis)analysis.prepend(place);else insights.after(place);
 const mapCard=by('meraMap')?.parentElement;
@@ -59,8 +59,11 @@ function paintPlace(){
   const cell=make('div','');cell.append(make('dt','',key),make('dd','',value||'Veri yok'));items.append(cell)
  }
  const h=make('h3','',s.discovery?'Keşif noktası':'Mera bilgisi');
- const keep=place.dataset.spot===String(s.id)?[...place.querySelectorAll(':scope>.fold11')]:[];
- place.dataset.spot=s.id;
+ const same14=place.dataset.spot===String(s.id);
+ const old=place.querySelector('.science14');
+ const keep=same14&&!place.dataset.refresh15?[...place.querySelectorAll('.fold11')].filter(n=>!n.parentElement.closest('.fold11')):[];
+ const expanded=!!(same14&&old?.open);
+ delete place.dataset.refresh15;place.dataset.spot=s.id;
  place.replaceChildren(h,items);
  if(keep.length)place.append(...keep);else {window.HPCoast?.place(place,s);window.hpArea12?.(place,s)}
  if(s.desc)place.append(make('p','coast-note',s.desc));
@@ -71,7 +74,25 @@ function paintPlace(){
   links.append(link('https://services8.arcgis.com/oTalEaSXAuyNT7xf/arcgis/rest/services/GDW_v1_epsilon_gdb/FeatureServer/0/query?where=GDW_ID%3D'+s.gdw+'&outFields=GDW_ID%2CDAM_NAME&outSR=4326&f=pjson','GDW #'+s.gdw+' ↗'))
  }else if(/^https:\/\//.test(s.source95||''))links.append(link(s.source95,'Kaynak ↗'));
  place.append(links);
- window.HPV10?.observations(place,s);
+ const science=make('details','science14');
+ science.append(make('summary','',document.documentElement.lang==='en'?'Weather and water details':'Hava ve su ayrıntıları'));
+ const review=place.querySelector('.area12 textarea')?.closest('details');
+ const notes=place.querySelector('form')?.closest('details');
+ const calendar=place.querySelector('.fold11');
+ for(const n of [...place.children]){
+  if([h,items,links,review,notes,calendar].includes(n)||s.discovery&&n===links.previousElementSibling)continue;
+  science.append(n)
+ }
+ window.HPV10?.observations(science,s);window.HP15?.offline(science,s);
+ const gallery=science.querySelector('.gallery10')?.closest('details');
+ if(gallery)place.append(gallery);
+ place.append(science);science.open=expanded;
+ const brief=make('div','quick14');
+ for(const row of [...items.children].slice(0,2))brief.append(make('span','',row.lastElementChild.textContent));
+ h.after(brief);science.children[0].after(items);
+ const source=links.children[1];if(source)science.append(source);
+
+
  const near=(window.hpShopsV10||[]).map(([name,addr,lat,lon,url])=>({name,addr,url,d:haversineKm(s.lat,s.lon,lat,lon)})).filter(x=>x.d<=40).sort((a,b)=>a.d-b.d).slice(0,3);
  if(near.length){
   const group=make('details','coast-shops');group.append(make('summary','','Yakındaki mağazalar · '+near.length));
@@ -84,6 +105,15 @@ new MutationObserver(paintPlace).observe(heading,{childList:true,subtree:true});
 window.addEventListener('hp-position',paintPlace);
 window.addEventListener('load',paintPlace);
 paintPlace();
+const deep=make('details','deep14');
+ deep.append(make('summary','',document.documentElement.lang==='en'?'Charts and equipment':'Grafikler ve takım analizi'));
+ if(analysis){
+  for(const node of [...analysis.children])if(node!==place)deep.append(node);
+  analysis.append(deep);
+  new MutationObserver(()=>{
+   for(const node of [...analysis.children])if(node!==place&&node!==deep)deep.append(node)
+  }).observe(analysis,{childList:true})
+ }
 const sections=[coast.querySelector('.shore-heading'),insights,place];
 let frame;
 function track(){
@@ -114,7 +144,8 @@ settingsSections.set('appearance',()=>{
    theme.replaceWith(modes);refresh();
   }
   const data=make('details','settingsV10');
-  data.append(make('summary','','Yedekleme ve eşitleme'));
+  data.id='backup15';data.append(make('summary','','Yedekleme ve eşitleme'));
+  window.HP15?.backup(data);
   const sync=by('get999')?.closest('details');
   if(sync)data.append(sync);
   if(by('copy999'))data.append(by('copy999'));
@@ -126,7 +157,9 @@ settingsSections.set('appearance',()=>{
   const fold=make('details','settingsV10');
   const caption=title.textContent.trim();
   fold.append(make('summary','',caption==='Telefon bildirimleri'?'Bildirimler':caption));
-  title.remove();card.before(fold);fold.append(card);
+  title.remove();
+  if(caption==='Yedekleme'&&by('backup15')){by('backup15').append(card);continue}
+  card.before(fold);fold.append(card);
   if(caption==='Sürüm ve güncelleme')fold.firstChild.textContent='Uygulama hakkında · '+(window.hpRelease?.version||'10')
  }
 });
@@ -136,6 +169,13 @@ settingsSections.set('appearance',()=>{
 'use strict';
 const en=localStorage.getItem('hp10_locale')==='en';
 const dictionary={
+ 'Hedef balık':'Target fish','Uygunluk için hedef tür':'Target species','Hangi yem ve renk?':'Lure and colour',
+ 'Hava, takım ve puan hesabı':'Weather, tackle and score','İki mera karşılaştır':'Compare two spots','Av bildirimi':'Fishing alert',
+ 'Riskli koşullar · Avı ertele. Tür önerisi kapalı.':'Unsafe conditions. Postpone your trip. Species advice is off.',
+ 'Elverişli':'Favourable','Zorlayıcı':'Challenging','Orta':'Moderate','Puan kıyı koşullarını gösterir. Balık garantisi vermez.':'The score reflects conditions. It does not guarantee a catch.',
+ 'Rüzgâr ve dalgayı kıyıda tekrar kontrol et.':'Check wind and waves again at the shore.',
+ 'Ekipman ayrıntıları':'Item details','Katalog fotoğrafı eksik':'No catalogue photo','Hava ve su ayrıntıları':'Weather and water details',
+ 'Bu işaret bir referans noktasıdır. Kıyı erişimi ve av izni doğrulanmadı.':'Reference point only. Shore access and fishing permission are unverified.',
  'Topluluk menüsü':'Community menu','Gönderi paylaş':'Share post','Akış':'Feed','Hikâye ekle':'Add story','Yalnızca arkadaşlarım':'Friends only','Tüm üyeler':'All members','Yeni gönderi':'New post','Gönderi':'Post','Görünürlük':'Visibility','Av arkadaşı':'Fishing buddy','Paylaş':'Share','Arkadaşlar':'Friends','Mesajlar':'Messages','Giriş yap':'Sign in','Üye ol':'Sign up',
  'Yalnızca kaydedilen avlar; süre girilen kayıtlar saat başına balık hesabına katılır.':'Only timed trips count towards fish per hour.','Başarılı av oranı':'Trip success rate','Saat başına balık':'Fish per hour','Sıfır av':'Trips without catches','Konumumu Bul':'Find me','GPS Konumumu Bul':'Find my GPS position','Harita katmanları ve saha işaretleri':'Layers and field markers','Derinlik katmanı':'Depth layer','Rüzgâr haritası ↗':'Wind map ↗','HOBİDAŞ PUSULA / BALIK REHBERİ':'HOBİDAŞ PUSULA / FISH GUIDE','Tüm ürünler':'All products','Son seçilenler':'Recent picks','Favoriler':'Favourites','Fotoğraflı':'With photos','Tüm markalar':'All brands','Öneri nasıl hesaplanıyor?':'How is this calculated?','Çantanda yok':'Not in your bag','Yakındaki meralar değerlendiriliyor…':'Checking nearby spots…',
 
@@ -157,7 +197,7 @@ function translate(el){
   const k=el.getAttribute(attr);if(Object.hasOwn(dictionary,k))el.setAttribute(attr,dictionary[k])
  }
 }
-const selector='#gpsBtn span,#v4stats .v4muted,.v4hero small,.v4hero .v4muted,#hp62MapTools :is(summary,button),.pub-title h2,.pub-head h2,.pub-btn,.pub-dialog form :is(label,option,button),#hpGearEditor :is(button,option),#v4module .v4card small,#v4module .v4card b,#hp55academy .hp55-kicker,[data-hpnav],[data-hpnav] span,#hp54menu,#hp54menu span,.hp54-sheet :is(h2,h3,button,small,b,.guide10,.hp61-consent,input,video),#hp53home :is(h1,h2,button,small,summary,.hp-today-how,.hp-today-bag,.hp54-share b),.switch10 button,#placeV10 :is(h3,dt,a,summary),.shore-heading small,.settingsV10 :is(summary,label,button,h3),.modesV10 button,.tools999 h3,.tools999 summary,.v4hero h2,.hp91-nav button,.hp91-hero :is(h2,button),.hp6-guide-card button';
+const selector='#fit995 :is(label,select,summary,h3,p,button),#placeV10 :is(.coast-note,.quick14 span),#hp56inventory summary,#gpsBtn span,#v4stats .v4muted,.v4hero small,.v4hero .v4muted,#hp62MapTools :is(summary,button),.pub-title h2,.pub-head h2,.pub-btn,.pub-dialog form :is(label,option,button),#hpGearEditor :is(button,option),#v4module .v4card small,#v4module .v4card b,#hp55academy .hp55-kicker,[data-hpnav],[data-hpnav] span,#hp54menu,#hp54menu span,.hp54-sheet :is(h2,h3,button,small,b,.guide10,.hp61-consent,input,video),#hp53home :is(h1,h2,button,small,summary,.hp-today-how,.hp-today-bag,.hp54-share b),.switch10 button,#placeV10 :is(h3,dt,a,summary),.shore-heading small,.settingsV10 :is(summary,label,button,h3),.modesV10 button,.tools999 h3,.tools999 summary,.v4hero h2,.hp91-nav button,.hp91-hero :is(h2,button),.hp6-guide-card button';
 function labels(){
  for(const [id,label] of Object.entries({spotSearchInput:'Mera ara',regionFilter:'Bölge seç',journalSearchInput:'Av günlüğünde ara',hp6fishquery:'Balık ara',hp6fishtype:'Su türü',hp53gps:'Konum durumu'})){
   const el=document.getElementById(id);if(el&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',dictionary[label]&&en?dictionary[label]:label)

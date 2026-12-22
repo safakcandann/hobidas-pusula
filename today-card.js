@@ -121,6 +121,7 @@ function saveResult(v){
 function render(box,r){
  // Öneri hazırken ana sayfadaki "en yakın mera" ve hava kartı gizlenir (today.css).
  home()?.classList.toggle('hp-today-ready',!!r.main);
+ home()?.classList.toggle('waiting15',!!r.prompt);
  draw(box,r);
  if(!r.prompt&&!r.empty){
   const k=box.querySelector('.hp-today-k');if(k)k.textContent=day?'YARIN İÇİN ÖNERİ':'BUGÜN İÇİN ÖNERİ';
@@ -144,13 +145,13 @@ function draw(box,r){
  box.dataset.spot=s.id;box.dataset.fish=p.id;box.dataset.alt=r.alt?.s.id||'';box.dataset.altFish=r.alt?.p.id||'';
  box.innerHTML='<small class="hp-today-k">BUGÜN İÇİN ÖNERİ</small>'+
   '<h2>'+E(s.name)+'</h2>'+
-  '<p class="hp-today-meta">'+(Number.isFinite(s.distanceKm)?E(s.distanceKm.toFixed(1).replace('.',','))+' km · ':'')+E(hhmm(w.start))+'–'+E(hhmm(w.end))+' · '+cond+'</p>'+weatherLine(w.first,s)+
+  '<p class="hp-today-meta">'+(Number.isFinite(s.distanceKm)?E(s.distanceKm.toFixed(1).replace('.',','))+' km · ':'')+E(hhmm(w.start))+'–'+E(hhmm(w.end))+' · '+cond+'</p>'+
   '<div class="hp-today-fish">'+art(p.id)+'<div><b>'+E(name(p.id))+'</b><small>'+E(window.HPSeason.LEVEL[p.season])+'</small></div></div>'+
   (main?'<p class="hp-today-lure"><b>'+E(window.HPLure.line(main))+'</b>'+(lure.color?'<br><span>Renk: '+E(lure.color)+'</span>':'')+'</p><p class="hp-today-how">'+E(main.how)+'</p>'+bag:'')+
   caution+
   '<div class="hp-today-actions"><button type="button" data-today="open">Merayı aç</button><button type="button" data-today="advice">Tüm öneriler</button></div>'+alt+
   '<button type="button" class="hp-today-more" data-today="more">Diğer meraları karşılaştır ›</button>'+
-  '<details class="hp-today-note"><summary>Öneri nasıl hesaplanıyor?</summary><p>35 km içindeki en yakın 6 noktada hava, sezon, kıyı ve mesafeyi karşılaştırıyoruz. Çantandaki ekipman seçimi değiştirmez. Keşif noktalarında erişimi ve av kurallarını kontrol et.</p></details>';
+  '<details class="hp-today-note"><summary>'+(document.documentElement.lang==='en'?'Weather and scoring':'Hava ve puan ayrıntıları')+'</summary>'+weatherLine(w.first,s)+'<p>35 km içindeki en yakın 6 noktada hava, sezon, kıyı ve mesafeyi karşılaştırıyoruz. Çantandaki ekipman seçimi değiştirmez. Keşif noktalarında erişimi ve av kurallarını kontrol et.</p></details>';
 }
 function useSpot(id,fish){
  if(fish&&typeof target!=='undefined'){try{target=fish}catch{}}

@@ -55,6 +55,47 @@ def marine():
                              direction=round(math.degrees(math.atan2(u,v)))%360 if math.hypot(u,v)>=0.001 else None))
     return rows
 
+def biology():
+    """Regional offshore surface model, separate from shoreline observations."""
+    import copernicusmarine as cm
+    import numpy as np
+    import xarray as xr
+    day = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    layers = []
+    for part, name, unit in [('pft','chl','mgm-3'),('bio','o2','mmolm-3'),('optics','kd','m-1')]:
+        ds = cm.open_dataset(
+            dataset_id=f'cmems_mod_glo_bgc-{part}_anfc_0.25deg_P1D-m',
+            minimum_longitude=25, maximum_longitude=45,
+            minimum_latitude=35, maximum_latitude=43,
+            start_datetime=day+'T00:00:00', end_datetime=day+'T23:59:59')
+        try:
+            matches = [k for k in ds.data_vars if k == name or
+                       (name == 'kd' and 'attenuation' in str(ds[k].attrs.get('long_name','')).lower())]
+            if len(matches) != 1:
+                raise ValueError('Unexpected variables')
+            a = ds[matches[0]]
+            units = a.attrs.get('units','').lower().replace(' ','').replace('^','').replace('**','')
+            if units != unit:
+                raise ValueError('Unexpected units')
+            if 'depth' in a.dims:
+                if not 0 <= float(a.depth[0]) <= 2:
+                    raise ValueError('Missing surface')
+                a = a.isel(depth=0,drop=True)
+            layers.append(a.rename(name).transpose('time','latitude','longitude').load())
+        finally:
+            ds.close()
+    ds = xr.merge(layers,join='exact').isel(time=0)
+    at = int(ds.time.values.astype('datetime64[s]').astype(int))*1000
+    if not 0 <= time.time()*1000-at < 129600000:
+        raise ValueError('Invalid model date')
+    rows = []
+    for i,j in zip(*np.where(np.isfinite(ds.chl.values))):
+        chl,o2,kd = (float(ds[k].values[i,j]) for k in ('chl','o2','kd'))
+        if 0 <= chl < 500 and 0 <= o2 < 1000 and 0 <= kd < 100:
+            rows.append(dict(at=at,lat=round(float(ds.latitude[i]),5),lon=round(float(ds.longitude[j]),5),
+                             chl=round(chl,3),o2=round(o2,2),kd=round(kd,4)))
+    return rows
+
 def main():
     data=json.loads(TARGET.read_text()) if TARGET.exists() else {}
     updated=False
@@ -64,9 +105,9 @@ def main():
     required=os.getenv('HP_REQUIRE_MARINE')=='1'
     if (required or user or password) and not (user and password):
         raise SystemExit('Incomplete Copernicus credentials')
-    for key,fn,ttl in [('stations',stations,7200),('marine',marine,129600)]:
+    for key,fn,ttl in [('stations',stations,7200),('marine',marine,129600),('biology',biology,129600)]:
         data[key]=[r for r in data.get(key,[]) if 0<=time.time()-r['at']/1000<ttl]
-        if key=='marine' and (not user or
+        if key!='stations' and (not user or
             (data[key] and datetime.fromtimestamp(data[key][0]['at']/1000,timezone.utc).date()==datetime.now(timezone.utc).date())):
             continue
         try:
@@ -78,7 +119,10 @@ def main():
             data[key]=rows
             updated=True
         except Exception as exc:
-            failed.append(key)
+            if key!='biology':
+                failed.append(key)
+            else:
+                print('::warning::Regional biology unavailable')
             print(key,type(exc).__name__,file=sys.stderr)
     if not updated:
         raise SystemExit('No fresh data received')
