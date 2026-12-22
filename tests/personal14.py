@@ -36,7 +36,7 @@ with sync_playwright() as p:
  assert t.locator('#mineMap14').is_visible()
 
  assert t.evaluate('mine14.scrollWidth<=mine14.clientWidth')
- t.locator('#hpMineName').fill('Kumburgaz kayalıkları')
+ t.locator('#hpMineName').fill("Şafak'ın kayalıkları")
  t.locator('#mineMap14').click(position={'x':180,'y':82})
  click('#mineSave14')
  a=rows()[0]
@@ -45,7 +45,7 @@ with sync_playwright() as p:
  click('#mineOpen14')
  click('#hpMineList article button:nth-child(2)')
  t.locator('#hpMineName').fill('Yeni nokta')
- click('#mine14 summary')
+ click('#mine14 details:has(#mineLat14) summary')
  t.locator('#mineLat14').fill('92')
  click('#mineSave14')
  assert rows()==[a]

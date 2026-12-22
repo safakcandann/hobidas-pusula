@@ -42,8 +42,15 @@ function place(root,s){
   }
  }
  const key='notes11_'+s.id,d=fold(root,tr('Saha notlarım','Field notes')),saved=read(key,{})||{};
- el('p',d,tr('Yalnızca bu cihazda saklanır.','Stored only on this device.'));
+ el('p',d,tr('Bu cihazda saklanır. İndirilen yedeğe dahil.','Saved on your device and included in downloaded backups.'));
  const form=el('form',d);
+ window.hpFields15(form,saved);
+ if(s.personal)window.HP15?.album(d,s.id);
+ el('button',form,tr('Kaydet','Save')).type='submit';
+ const status=el('p',d);status.setAttribute('role','status');
+ form.onsubmit=e=>{e.preventDefault();if(write(key,Object.fromEntries(new FormData(form))))status.textContent=tr('Kaydedildi','Saved')};
+}
+window.hpFields15=(form,saved)=>{
  for(const [k,t,list] of [
  ['bottom',tr('Zemin','Bottom'),tr('Kum,Taş,Kaya,Yosun,Karışık','Sand,Stones,Rock,Weeds,Mixed')],
  ['parking',tr('Otopark','Parking'),tr('Var,Yok,Ücretli','Available,None,Paid')],
@@ -54,10 +61,7 @@ function place(root,s){
  }
  const depth=el('input',el('label',form,tr('Ölçtüğüm derinlik (m)','Measured depth (m)')));Object.assign(depth,{name:'depth',type:'number',min:'0',max:'3000',step:'.1',value:saved.depth||''});
  const notes=el('textarea',el('label',form,tr('Kıyı notum','Shore notes')));notes.name='notes';notes.maxLength=500;notes.value=saved.notes||'';
- el('button',form,tr('Kaydet','Save')).type='submit';
- const status=el('p',d);status.setAttribute('role','status');
- form.onsubmit=e=>{e.preventDefault();if(write(key,Object.fromEntries(new FormData(form))))status.textContent=tr('Kaydedildi','Saved')};
-}
+};
 function recommend(box,ranked,day){
  const {s,p,w}=ranked[0],h=box.querySelector('h2');
  const head=el('div',null,null,'score11');h.before(head);head.append(h);
@@ -68,7 +72,10 @@ function recommend(box,ranked,day){
  window.Shore13?.plan(box,ranked[0],pair);
  if(pair){el('small',panel,tr('ÇANTANDAN','FROM YOUR BAG'));el('b',panel,pair.r.name+' · '+pair.l.name);el('span',panel,tr('Toplam ağırlığı kamış atarıyla karşılaştır.','Check total weight against rod rating.'))}
  if(!s.fresh&&rules[p.id])el('span',panel,tr('Asgari boy · ','Minimum size · ')+rules[p.id]+' cm');
- if(panel.childElementCount)box.querySelector('.hp-today-actions').before(panel);
+ if(panel.childElementCount){
+  const plan=box.querySelector('.section13');
+  if(plan)plan.append(panel);else box.querySelector('.hp-today-actions').before(panel)
+ }
  if(ranked.length>1){
   box.querySelector('.hp-today-alt')?.remove();
   const d=fold(box,tr('Yakındaki av rotaları','Nearby spots')+' · '+ranked.length);

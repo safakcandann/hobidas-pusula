@@ -3,7 +3,7 @@
 const E=escapeHtml,$=id=>document.getElementById(id),A=window.HP94,KEY='v94_av_results';
 HPForecast.bestWindow=(rows,s,k)=>A.bestWindow(rows,s,k,HPForecast.conditions);
 const results=()=>{const r=read(KEY,[]);return Array.isArray(r)?r.filter(A.validResult):[]};
-const note=s=>read('shore_'+s.id,{})||{};
+const note=s=>fieldNote15(s.id);
 const ownRows=s=>results().filter(r=>r.spotId===s.id);
 const dt=t=>new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'}).format(t);
 const option=(k,n)=>`<option value="${E(k)}">${E(n)}</option>`;

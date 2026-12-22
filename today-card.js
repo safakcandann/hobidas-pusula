@@ -121,6 +121,7 @@ function saveResult(v){
 function render(box,r){
  // Öneri hazırken ana sayfadaki "en yakın mera" ve hava kartı gizlenir (today.css).
  home()?.classList.toggle('hp-today-ready',!!r.main);
+ home()?.classList.toggle('waiting15',!!r.prompt);
  draw(box,r);
  if(!r.prompt&&!r.empty){
   const k=box.querySelector('.hp-today-k');if(k)k.textContent=day?'YARIN İÇİN ÖNERİ':'BUGÜN İÇİN ÖNERİ';

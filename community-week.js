@@ -99,6 +99,9 @@ async function ensure(){
  const guest=!box.querySelector('.nav10');
  if(guest&&!box.querySelector('.hp-comm-intro')){
   const intro=document.createElement('div');intro.className='hp-comm-intro';intro.innerHTML=INTRO;
+  const more=document.createElement('details'),heading=document.createElement('summary');
+  heading.textContent=document.documentElement.lang==='en'?'Explore the community':'Toplulukta neler var?';
+  more.append(heading,intro.querySelector('ul'));intro.append(more);
   (box.querySelector('.pub-title')||box.firstChild)?.after(intro);
  }
  let week=box.querySelector('.hp-week');

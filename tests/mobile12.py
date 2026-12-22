@@ -67,8 +67,8 @@ with sync_playwright() as p:
   t.locator('dialog.panel12 .row12').nth(idx).click()
   assert t.locator('.tie12 svg').count()==1
   if idx==1:
-   t.locator('.knot13 button').click()
-   assert t.locator('.knot13 button').inner_text()=='0.5×'
+   t.locator('.knot13 [data-act=slow]').click()
+   assert t.locator('.knot13 [data-act=slow]').inner_text()=='0.5×'
    t.locator('.knot13+details summary').click()
    t.locator('.knot13+details input').press('ArrowRight')
    assert t.locator('.knot13+details canvas').is_visible()
