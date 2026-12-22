@@ -375,6 +375,22 @@ function composer12(form,id,s,sync,box){
  opts.append(button(document.documentElement.lang==='en'?'Shared fishing history':'Ortak av geçmişi',()=>{
   opts.hidden=true;if(active96(s))history11(form,auth(),id)
  }));
+ const myPlaces=SPOTS_DB.filter(p=>p.personal);
+ if(myPlaces.length)opts.append(button(document.documentElement.lang==='en'?'My private spots':'Kişisel meralarım',()=>{
+  if(!active96(s)||mode!=='idle')return;
+  const picker=el96('dialog','panel16',form.parentElement);
+  const en=document.documentElement.lang==='en';
+  line(picker,memberName(id),'h2');
+  line(picker,en?'Exact coordinates will be added to the draft. The recipient can forward them.':'Tam koordinatlar taslağa eklenir. Alıcı bilgileri başkasına iletebilir.');
+  picker.append(button(en?'Cancel':'Vazgeç',()=>picker.close()));
+  for(const p of myPlaces)picker.append(button(p.name,()=>{
+   if(!active96(s)||mode!=='idle')return;
+   const draft=[input.value,tag14(p)].filter(Boolean).join('\n');
+   if(draft.length>input.maxLength)return alert(en?'Shorten your message.':'Mesajı kısalt.');
+   input.value=draft;picker.close();opts.hidden=true;paint();input.focus()
+  }));
+  picker.onclose=()=>picker.remove();picker.showModal()
+ }));
  opts.append(button('Ava davet et',()=>{opts.hidden=true;choose14(p=>{if(!active96(s)||mode!=='idle')return;
  window.hpInvite17(p,when=>{
  if(!active96(s)||mode!=='idle')return;
@@ -451,6 +467,7 @@ function composer12(form,id,s,sync,box){
    box.scrollTop=box.scrollHeight
   }catch(e){if(t===token&&active96(s)){clear();error(e)}}
  }
+ form.albumPick16=()=>{if(active96(s)&&mode==='idle')file.click()};
  input.oninput=()=>{paint();form.typing16?.(!!input.value.trim())};paint();
  form.onsubmit=async e=>{
   e.preventDefault();const media=mode==='ready',text=input.value.trim();
@@ -602,6 +619,16 @@ function paint98(){
  const next=$('next98');
  if(next){
    next.hidden=!rows.length;
+   const nearby16=document.getElementById('nearby16');
+   if(nearby16)nearby16.remove();
+   if(state.locationSource!=='demo'&&rows.length){
+    const areas=new Map(getSpotsSortedByDistance().filter(p=>!p.personal).map(p=>[p.name,p.distanceKm]));
+    const local=rows.filter(r=>areas.get(r.payload.area)<=50);
+    if(local.length){
+     const b=button((document.documentElement.lang==='en'?'Nearby events':'Yakın etkinlikler')+' · '+local.length,()=>{window.hpNear16=true;events98()},'next98');
+     b.id='nearby16';next.after(b)
+    }
+   }
    next.textContent=rows.length?'Sıradaki · '+window.hp98Events.eventDate(rows[0])+' · '+rows[0].payload.area:'';
  }
 }
@@ -677,6 +704,17 @@ if(rows.length){
  const searchBox=document.createElement('input');searchBox.type='search';searchBox.placeholder=k==='posts'?'Akışta kişi, balık veya mera ara':'İlanlarda ara';searchBox.setAttribute('aria-label',searchBox.placeholder);
  const hint=document.createElement('small');hint.textContent='Yüklenen içeriklerde ara';fragment.append(searchBox,hint);
  const normalize=t=>String(t).toLocaleLowerCase('tr').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/ı/g,'i');
+ if(k==='posts'&&window.Shore13){
+  const now=Date.now(),since=Date.parse(Shore13.date(now)+'T00:00:00+03:00')-6*86400000;
+  const best=Shore13.aggregate(rows,SPOTS_DB,HP94.RULES,now).rows.filter(r=>r.at>=since&&r.count>0).sort((a,b)=>b.count-a.count||b.at-a.at)[0];
+  if(best){
+   const focus=button((document.documentElement.lang==='en'?'Catch of the week':'Haftanın avı')+' · '+best.count+' · '+(HP6_FISH.find(f=>f[0]===best.species)?.[1]||best.species),()=>{
+    searchBox.value='';searchBox.oninput();cards[rows.findIndex(r=>String(r.id)===best.id)]?.[0].scrollIntoView({block:'center'})
+   },'primary16');
+   focus.title='Son 7 gün · Yüklenen etiketli kullanıcı beyanlarında en yüksek adet';fragment.append(focus);
+   line(fragment,document.documentElement.lang==='en'?'Highest count in loaded tagged reports over 7 days.':'Son 7 gün · Yüklenen etiketli beyanlarda en yüksek adet.','small')
+  }
+ }
  const cards=rows.map(x=>{const elem=card(x,k);fragment.append(elem);return [elem,normalize([memberName(x.owner),x.body,x.area,x.title,x.description].join(' '))]});
  searchBox.oninput=()=>{let count=0;const q=normalize(searchBox.value.trim());for(const [elem,t] of cards){const show=t.includes(q);elem.style.setProperty('display',show?'':'none','important');if(show)count++}hint.textContent=count+' / '+rows.length+' içerik'};
 }
@@ -819,6 +857,28 @@ function history11(form,uid,peer){
    line(item,new Date(trip.start).toLocaleString(t('tr-TR','en-GB'),{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'})+' UTC+3');
    const label=el96('label','',item),input=el96('input','',label);
    input.type='checkbox';input.style.width='auto';
+   const photos=el96('details','fold15',item);line(photos,t('Ortak av albümü','Shared trip album'),'summary');
+   line(photos,t('Bu davete yanıt olarak gönderilmiş, yüklenen sohbet fotoğrafları.','Loaded chat photos sent as replies to this invitation.'),'small');
+   const grid=el96('div','album15',photos);
+   const attach=button(t('Daveti yanıtla ve fotoğraf seç','Reply with a photo'),()=>{
+    const m=form.invitation16?.(trip);if(!m||uid!==auth())return;
+    panel.close();form.reply(m);form.albumPick16?.()
+   });
+   photos.append(attach);
+   photos.ontoggle=async()=>{
+    grid.replaceChildren();if(!photos.open)return;
+    const ids=form.album16?.(trip).filter(m=>m.body==='Fotoğraf').slice(0,24).map(m=>m.id)||[];
+    if(!ids.length)return line(grid,t('Henüz fotoğraf yok.','No photos yet.'),'small');
+    try{
+     for(let i=0;i<ids.length&&photos.open&&grid.isConnected;i+=4){
+      const items=await query(table('dm').select('id,attachment').in('id',ids.slice(i,i+4)).eq('reply13',trip.id).eq('removed16',false));
+      if(!grid.isConnected||!photos.open||uid!==auth())return;
+      for(const m of items)if(photoOk(m.attachment)&&form.album16(trip).some(x=>x.id===m.id)){
+       const img=el96('img','',grid);img.alt=t('Av fotoğrafı','Trip photo');img.src=m.attachment;expand14(img)
+      }
+     }
+    }catch{if(grid.isConnected)line(grid,t('Fotoğraflar alınamadı.','Could not load photos.'))}
+   };
    const key=['hp11_trip',uid,peer,trip.id].join(':');
    label.append(t(' Birlikte avlandık',' We fished together'));
    try{input.checked=localStorage.getItem(key)==='1'}catch{input.disabled=true}
@@ -889,6 +949,11 @@ function chat96(id){
  const rows=await query(table('dm').select('id,sender,recipient,body,created_at,seen,has_media,story_origin,sr13,rr13,reply13,edited16,removed16').or('and(sender.eq.'+uid+',recipient.eq.'+id+'),and(sender.eq.'+id+',recipient.eq.'+uid+')').order('created_at',{ascending:false}).limit(limit));
  if(!active96(s))return;
  form.trips11=()=>accepted11(rows,hidden,Date.now());
+ form.album16=trip=>{
+  if(!active96(s)||!form.trips11().some(t=>t.id===trip.id))return [];
+  return rows.filter(m=>m.reply13===trip.id&&m.has_media&&!m.story_origin&&!m.removed16&&!hidden.has(m.id))
+ };
+ form.invitation16=trip=>active96(s)&&form.trips11().some(t=>t.id===trip.id)&&rows.find(m=>m.id===trip.id);
  const key=JSON.stringify(rows.map(x=>[x.id,x.seen,x.sr13,x.rr13,x.edited16,x.removed16]));
  if(key===last){
  for(const card of box.querySelectorAll('.invite18')){

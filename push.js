@@ -71,6 +71,11 @@ db()?.auth.onAuthStateChange((event,session)=>{
  current12=id;document.getElementById('pushAsk12')?.remove();
  if(id)setTimeout(()=>start12(id),2900)
 });
+let checked16=0;
+document.addEventListener?.('visibilitychange',()=>{
+ if(document.hidden||!current12||!preference12(current12)?.enabled||Date.now()-checked16<1800000)return;
+ checked16=Date.now();start12(current12)
+});
 window.addEventListener('online',()=>{if(current12&&preference12(current12)?.enabled)start12(current12)});
 async function disable(){if(!supported())return;const r=await reg(),sub=await r.pushManager.getSubscription();if(sub){try{await db()?.from('hp_push_devices').delete().eq('endpoint',sub.endpoint)}finally{await sub.unsubscribe()}}}
 window.hpPushBeforeLogout=async()=>{try{await disable()}catch(e){console.warn('Push aboneliği kapatılamadı',e.message)}};

@@ -149,7 +149,7 @@ function journal(){
   node(report,'p',t('Toplam balık sayısına göre mera ve yem','Top spot and lure by catch count')+' · '+m.spot+' / '+m.lure)
  }
  if(m.rows.length)action(panel,t('Ayın tüm kayıtları','All monthly trips'),()=>{cal.querySelectorAll('button').forEach(b=>b.removeAttribute('aria-pressed'));show(m.rows)});
- show(m.rows.slice(0,3))
+ show(m.rows.slice(0,3));window.HP16?.badges(panel)
 }
 // Venue photos and catalogue thumbnails share the device-only image store.
 function images(mode,work){

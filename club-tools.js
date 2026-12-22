@@ -43,7 +43,7 @@ function drawEvents(b,data,mine){
  const wasChecked=b.querySelector('#joined982')?.checked;
  const joined=new Set();
  const future=upcoming(data);
- const areas=new Map(getSpotsSortedByDistance().map(s=>[s.name.trim().toLocaleLowerCase('tr'),s.distanceKm]));
+ const areas=new Map(state.locationSource==='demo'?[]:getSpotsSortedByDistance().filter(p=>!p.personal).map(s=>[s.name.trim().toLocaleLowerCase('tr'),s.distanceKm]));
  const km999=r=>areas.get(String(r.payload.area||'').trim().toLocaleLowerCase('tr'));
  const past=data.filter(row=>!future.includes(row)).sort((a,b)=>eventTime(b)-eventTime(a));
  function eventCard(row,closed=false){
@@ -59,8 +59,13 @@ function drawEvents(b,data,mine){
  (future.length?'<label><input type="checkbox" id="nearEvent999"> 50 km içinde · eşleşen meralar</label> <label><input type="checkbox" id="joined982"> Katıldıklarım</label><div id="upcoming982">'+future.map(row=>eventCard(row)).join('')+'</div><p id="empty982" hidden>Katılacağın etkinlik yok. Tümünü görmek için filtreyi kaldır.</p>':'<p>Yaklaşan etkinlik yok. İlk buluşmayı sen planla.</p>')+
  (past.length?'<details><summary>Geçmiş etkinlikler ('+past.length+')</summary>'+past.map(row=>eventCard(row,true)).join('')+'</details>':'');
  const filter=el('joined982');
+ if(!filter)window.hpNear16=false;
  if(filter){
   filter.checked=!!wasChecked;
+  const nearby=el('nearEvent999');nearby.disabled=state.locationSource==='demo';
+  if(nearby.disabled)nearby.parentElement.append(' · Konum seç');
+  else if(window.hpNear16)nearby.checked=true;
+  window.hpNear16=false;
   el('nearEvent999').onchange=filter.onchange=()=>{
    let count=0;Array.from(el('upcoming982').children).forEach((card,i)=>{const visible=(!filter.checked||joined.has(future[i].id))&&(!el('nearEvent999').checked||km999(future[i])<=50);card.style.display=visible?'':'none';if(visible)count++});
    el('empty982').textContent='Bu filtrelerde etkinlik yok.';el('empty982').hidden=count>0;
