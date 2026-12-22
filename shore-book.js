@@ -21,7 +21,7 @@ window.renderShoreNotes = function(s) {
         anchor.after(section);
     }
     const trip = lastTripAt(s.name), key = 'shore_'+s.id;
-    const note = read(key, {});
+    const note = fieldNote15(s.id);
     const stamp = trip && new Date(trip.at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
     const summary = trip ? [stamp,trip.duration>0?trip.duration+' dk':'',trip.lure,Number.isFinite(Number(trip.count))?trip.count+' balık':'',trip.species].filter(Boolean).join(' · ') : '';
     const signature=JSON.stringify([s.id,summary,note.updated]);

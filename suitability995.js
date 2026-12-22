@@ -8,7 +8,7 @@ function meta(s){
  const key=s.id+'|'+s.lat+'|'+s.lon;
  const old=cache.get(key);
  if(old&&Date.now()-old.at<3000)return old;
- const note=local('shore_'+s.id,{})||{},rows=local('v94_av_results',[]);
+ const note=typeof fieldNote15==='function'?fieldNote15(s.id):local('shore_'+s.id,{})||{},rows=local('v94_av_results',[]);
  const now=Date.now(),seen=new Set(),hist=[];
  for(const r of Array.isArray(rows)?rows:[]){
  if(!A.validResult(r)||r.spotId!==s.id||seen.has(r.id)||r.at>now||now-r.at>730*864e5)continue;

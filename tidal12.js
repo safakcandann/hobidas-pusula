@@ -41,6 +41,7 @@ function smart(s=spot()){
  const d=sheet(bagTitle,s.name);
  const options=Object.keys(HP94.RULES).filter(id=>freshwaterKeys.includes(id)===!!s.fresh).map(id=>[id,name(id)]);
  const fish=select(d,t('Hedef tür','Target'),options,target);
+ window.HP15?.checklist(d,s);
  const output=el(d,'div');let seq=0;
  async function paint(){
   const id=++seq;output.replaceChildren();

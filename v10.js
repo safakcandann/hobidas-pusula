@@ -61,9 +61,9 @@ function paintPlace(){
  const h=make('h3','',s.discovery?'Keşif noktası':'Mera bilgisi');
  const same14=place.dataset.spot===String(s.id);
  const old=place.querySelector('.science14');
- const keep=same14?[...place.querySelectorAll('.fold11')].filter(n=>!n.parentElement.closest('.fold11')):[];
+ const keep=same14&&!place.dataset.refresh15?[...place.querySelectorAll('.fold11')].filter(n=>!n.parentElement.closest('.fold11')):[];
  const expanded=!!(same14&&old?.open);
- place.dataset.spot=s.id;
+ delete place.dataset.refresh15;place.dataset.spot=s.id;
  place.replaceChildren(h,items);
  if(keep.length)place.append(...keep);else {window.HPCoast?.place(place,s);window.hpArea12?.(place,s)}
  if(s.desc)place.append(make('p','coast-note',s.desc));
@@ -83,7 +83,7 @@ function paintPlace(){
   if([h,items,links,review,notes,calendar].includes(n)||s.discovery&&n===links.previousElementSibling)continue;
   science.append(n)
  }
- window.HPV10?.observations(science,s);
+ window.HPV10?.observations(science,s);window.HP15?.offline(science,s);
  const gallery=science.querySelector('.gallery10')?.closest('details');
  if(gallery)place.append(gallery);
  place.append(science);science.open=expanded;
@@ -144,7 +144,8 @@ settingsSections.set('appearance',()=>{
    theme.replaceWith(modes);refresh();
   }
   const data=make('details','settingsV10');
-  data.append(make('summary','','Yedekleme ve eşitleme'));
+  data.id='backup15';data.append(make('summary','','Yedekleme ve eşitleme'));
+  window.HP15?.backup(data);
   const sync=by('get999')?.closest('details');
   if(sync)data.append(sync);
   if(by('copy999'))data.append(by('copy999'));
@@ -156,7 +157,9 @@ settingsSections.set('appearance',()=>{
   const fold=make('details','settingsV10');
   const caption=title.textContent.trim();
   fold.append(make('summary','',caption==='Telefon bildirimleri'?'Bildirimler':caption));
-  title.remove();card.before(fold);fold.append(card);
+  title.remove();
+  if(caption==='Yedekleme'&&by('backup15')){by('backup15').append(card);continue}
+  card.before(fold);fold.append(card);
   if(caption==='Sürüm ve güncelleme')fold.firstChild.textContent='Uygulama hakkında · '+(window.hpRelease?.version||'10')
  }
 });

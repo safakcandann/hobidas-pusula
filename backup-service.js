@@ -10,21 +10,34 @@ const hp68Backup=(()=>{
   if(typeof raw!=='string'||raw.length>12000000)throw Error('Geçersiz kayıt: '+key);
   if(type==='motion'){if(!['0','1'].includes(raw))throw Error('Geçersiz hareket ayarı');return}
   const v=JSON.parse(raw);
+  if(type==='ean'&&(typeof v!=='string'||v.length>4096))throw Error('Geçersiz barkod');
+  if(type==='object'&&/^hp4_(notes11|review12|profile13)_/.test(key)&&(!plain(v)||Object.values(v).some(a=>!['string','number','boolean'].includes(typeof a)&&a!==null)))throw Error('Geçersiz saha bilgisi');
   if(type==='array'&&!Array.isArray(v)||type==='object'&&!plain(v)||type==='number'&&!Number.isFinite(v)||type==='nullable-object'&&v!==null&&!plain(v))throw Error('Geçersiz kayıt türü: '+key);
   if(type==='array'&&v.length>50000)throw Error('Çok fazla kayıt: '+key);
   if(type==='array'&&[JOURNAL_STORAGE_KEY,'hp4_gear','hp4_reports','hp4_plans','hp4_v5_sessions','hp4_v5_private','hp4_v62_kits','hp4_v62_marks','hp4_my_spots','hp4_v94_av_results'].includes(key)&&!v.every(plain))throw Error('Geçersiz liste: '+key);
  }
- function snapshot(){return Object.fromEntries([...allowed().keys()].map(k=>[k,localStorage.getItem(k)]))}
- function normalize(snap){
+ function extraType(k){
+  if(/^hp4_(notes11|review12|profile13|pack15)_[a-zA-Z0-9_-]{1,120}$/.test(k))return 'object';
+  if(/^hp4_price14_\[/.test(k)&&k.length<=4096)return 'number';
+  if(/^hp4_ean15_\d{8,14}$/.test(k))return 'ean';
+
+ }
+ function snapshot(local=false){
+  const keys=[...allowed().keys()];
+  if(local===true)for(const k of Object.keys(localStorage))if(extraType(k)&&localStorage.getItem(k)!=='null')keys.push(k);
+  return Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))
+ }
+ function normalize(snap,local=false){
   if(!plain(snap))throw Error('Yedek biçimi tanınmadı.');
   const accepted=new Map();let skipped=0;
-  for(const [k,v] of Object.entries(snap)){const type=allowed().get(k)||(/^hp4_shore_mine_[a-z0-9-]{8,80}$/.test(k)?'object':null);if(!type){skipped++;continue}validate(k,v,type);accepted.set(k,v)}
+  const schema=allowed();
+  for(const [k,v] of Object.entries(snap)){const type=schema.get(k)||(local===true&&extraType(k))||(/^hp4_shore_mine_[a-z0-9-]{8,80}$/.test(k)?'object':null);if(!type){skipped++;continue}validate(k,v,type);accepted.set(k,v)}
   if(!accepted.size)throw Error('Yedekte geçerli kişisel kayıt bulunamadı.');
   return {accepted,skipped};
  }
  function decode(b){
   if(!plain(b))throw Error('Yedek dosyası geçersiz.');
-  if(b.format==='hobidas-local'&&b.version===1)return normalize(b.snapshot);
+  if(b.format==='hobidas-local'&&b.version===1)return normalize(b.snapshot,true);
   if(b.version===4){const names=['gear','reports','plans','profile','notes','journal'];if(!names.every(k=>Object.hasOwn(b,k)))throw Error('Eski V4 yedeği eksik.');return normalize(Object.fromEntries(names.map(k=>[k==='journal'?JOURNAL_STORAGE_KEY:'hp4_'+(k==='notes'?'spots':k),JSON.stringify(b[k])])))}
   throw Error('Desteklenmeyen yedek sürümü.');
  }
@@ -33,7 +46,7 @@ const hp68Backup=(()=>{
   const writeMap=m=>{for(const k of m.keys())localStorage.removeItem(k);for(const [k,v] of m)if(v!==null)localStorage.setItem(k,v)};
   try{writeMap(accepted)}catch(e){try{writeMap(previous)}catch{throw Error('Depolama hatası. Önceki kayıtlar tamamen geri alınamadı; sakladığın JSON yedeğini kullan.')}throw Error('Depolama yetersiz veya erişim engelli. Önceki kayıtlar geri alındı.');}
  }
- function exportFile(){const snap=snapshot();normalize(snap);download('hobidas-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'hobidas-local',version:1,appVersion:window.hpRelease?.version||'unknown',createdAt:new Date().toISOString(),snapshot:snap},null,2))}
+ function exportFile(){const snap=snapshot(true);normalize(snap,true);download('hobidas-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'hobidas-local',version:1,appVersion:window.hpRelease?.version||'unknown',createdAt:new Date().toISOString(),snapshot:snap},null,2))}
  return {snapshot,normalize,decode,apply,exportFile};
 })();
 function backupAll(){try{hp68Backup.exportFile();showToast('Kişisel yedek hazırlandı')}catch(e){alert('Yedek alınamadı: '+e.message)}}
