@@ -206,7 +206,7 @@ function encode(blob){
 function backup(p){
  node(p,'small',t('Cihaz yedeğinde saha notları, değerlendirmeler, kıyı ölçümleri, barkod ve fiyatlar bulunur. Fotoğrafları ayrıca indir.','Device backup includes field notes, reviews, measurements, barcodes and prices. Download images separately.'));
  const d=fold(p,t('Fotoğraf arşivi','Photo archive'));
- node(d,'p',t('Mera ve ekipman önizlemeleri için ayrı dosya. Buluta gönderilmez. Geri yükleme mevcut görselleri korur.','Separate file for spot and gear thumbnails. Not sent to cloud. Import keeps existing images.'));
+ node(d,'p',t('Mera ve ekipman önizlemeleri için ayrı dosya. Buluta eklemek için ayrıca seçmelisin. Geri yükleme mevcut görselleri korur.','Separate file for spot and gear thumbnails. Cloud upload requires a separate selection. Import keeps existing images.'));
  const out=node(d,'p');out.setAttribute('role','status');
  action(d,t('Arşivi indir','Download archive'),async()=>{
   try{
@@ -232,7 +232,7 @@ function backup(p){
    if(parsed.format!=='hobidas-images-v1'||!Array.isArray(parsed.data)||parsed.data.length>4000)throw Error();
    const rows=new Map();
    for(const [k,url] of parsed.data){
-    if(typeof k!=='string'||k.length>4096||!/^\[|^spot15\/mine_[a-z0-9-]+\/[a-z0-9-]+$/.test(k)||typeof url!=='string'||!url.startsWith('data:image/jpeg;base64,'))throw Error();
+    if(typeof k!=='string'||k.length>4096||!/^\[|^spot15\/[\w-]{1,120}\/[a-z0-9-]+$/.test(k)||typeof url!=='string'||!url.startsWith('data:image/jpeg;base64,'))throw Error();
     const blob=new Blob([Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});
     const img=await createImageBitmap(blob);img.close();rows.set(k,blob)
    }
@@ -306,7 +306,7 @@ function quantity(p,g,i,refresh){
  node(row,'b',g.qty===0?t('Tükendi','Out of stock'):String(g.qty??1));
  action(row,'＋',()=>change(1)).setAttribute('aria-label',t('Bir artır','Add one'))
 }
-window.HP15={album,savePhoto,backup,live,journal,checklist,offline,remember,finder,quantity,monthly,barcodeValid};
+window.HP15={images,photos,encode,album,savePhoto,backup,live,journal,checklist,offline,remember,finder,quantity,monthly,barcodeValid};
 const heading=document.querySelector('.shore-heading');
 if(heading){const b=action(heading,'☆',favorites,'fav15');b.setAttribute('aria-label',t('Favori meralar','Favourite spots'))}
 document.getElementById('regionFilter')?.add(new Option(t('Kişisel kıyılar','Private coasts'),'MINE15'));
