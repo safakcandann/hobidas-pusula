@@ -1,1 +1,1 @@
-{"version":"18.0.0","stage":"production","date":"2026-12-23","changes":["Hesap yedeği ve cihaz karşılaştırması","İsteğe bağlı kişisel meralar, favoriler ve çanta geçmişi","Fotoğraf önizlemelerini taşıma","Eski yedeklerle uyum ve sürüm çakışması denetimi"]}
+{"version":"19.0.0","stage":"development","date":"2026-12-23","changes":["Google ve Apple ile giriş hazırlığı","Mevcut hesapta oturum açarak giriş yöntemi bağlama","Hesap kimliği ve dönüş denetimleri"]}

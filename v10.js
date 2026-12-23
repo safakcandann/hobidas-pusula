@@ -150,7 +150,7 @@ settingsSections.set('appearance',()=>{
   if(sync)data.append(sync);
   if(by('copy999'))data.append(by('copy999'));
   const danger=personal.querySelector('form')?.closest('details');
-  personal.after(data);if(danger){danger.classList.add('settingsV10','dangerV10');mod.append(danger)}
+  personal.after(data);window.HP19?.settings(data,window.hpPushClient);if(danger){danger.classList.add('settingsV10','dangerV10');mod.append(danger)}
  }
  for(const card of [...mod.querySelectorAll(':scope>.v4card:not(.preferencesV10)')]){
   const title=card.querySelector('h3');if(!title)continue;
