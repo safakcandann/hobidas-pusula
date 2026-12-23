@@ -1,1 +1,1 @@
-{"version":"19.0.0","stage":"development","date":"2026-12-23","changes":["Google ve Apple ile giriş hazırlığı","Mevcut hesapta oturum açarak giriş yöntemi bağlama","Hesap kimliği ve dönüş denetimleri"]}
+{"version":"19.0.0","stage":"production","date":"2026-12-23","changes":["Google ile giriş","Mevcut hesapta oturum açarak giriş yöntemi bağlama","Hesap kimliği ve dönüş denetimleri"]}
