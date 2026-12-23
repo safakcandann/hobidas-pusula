@@ -1,0 +1,30 @@
+html[data-tone22=blue]{--sky17:#0b365a;--accent10:#216999;--ink17:#10385b;--sea17:#0b365a}
+html.calm22 *,html.calm22 *::before,html.calm22 *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
+html.compact22 #hp53home :is(.strip17,.hp62-quick,.hp54-sea,.tourStart16){display:none!important}
+.field22{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.field22 small{display:block;line-height:1.5}
+.field22 input:not([type=checkbox]){display:block;max-width:100%;width:100%;margin:7px 0 12px;font-size:16px}
+.field22 button.chip17{min-height:45px;white-space:normal}
+.field22 .row22,.field22 .grid22{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.field22 .grid22 button.chip17{padding:18px 6px!important;border-radius:15px!important;font-size:15px!important}
+.field22 .grid22 button:first-child,.field22 button[aria-pressed=true]{background:#106454!important;color:white!important}
+.field22 .stats22{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;padding:20px 8px;background:linear-gradient(130deg,var(--sky17),#10625e);color:white;border-radius:19px;text-align:center}
+.field22 .stats22 b{display:block;font:600 29px Georgia,serif;color:#fff}
+.field22 .stats22 small{color:#cde9df!important}
+.field22 .stats22 div+div{border-left:1px solid #ffffff40}
+.field22 .chart22{width:100%;height:auto;display:block;border-radius:14px;margin:12px 0}
+.field22 [hidden]{display:none!important}
+.home22{margin:8px 0}
+body #hp53home #hub22{display:flex!important;width:100%;justify-content:space-between;align-items:center;padding:12px 16px!important;background:var(--surface10)!important;border:1px solid var(--rule17)!important;border-radius:16px!important;color:var(--ink10)!important;font-size:15px!important}
+#badge22{font-size:12px;font-weight:500;opacity:.8}
+.track22{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.track22 small{flex-basis:100%}
+#hp5 .hp62-counters button{min-height:80px!important;border-radius:16px!important}
+#hp5 .hp62-counters button b{font-size:26px!important}
+#hp5 .hp62-counters button:first-child{background:#106454!important;color:white!important}
+#hp5 .hp62-counters button:first-child *{color:white!important}
+#hp5 .hp62-counters button:active{transform:scale(.96)}
+body #gpsStop22{position:fixed!important;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:1500;background:#85352b!important;color:white!important;padding:10px 14px!important;border-radius:32px!important;min-height:44px!important;box-shadow:0 3px 14px #0002}
+body:has(#track22) #gpsStop22{bottom:calc(86px + env(safe-area-inset-bottom));font-size:12px!important}
+.field22 select{width:100%;margin:8px 0 12px;min-height:44px;border-radius:12px}
+body #gpsStop22[hidden]{display:none!important}

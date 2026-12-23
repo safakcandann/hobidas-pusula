@@ -30,7 +30,7 @@ function remember(s,b){
   const prefix='hp4_offline15_',keys=Object.keys(localStorage).filter(x=>x.startsWith(prefix)&&x!==prefix+keyFor(s));
   keys.sort((a,b)=>(JSON.parse(localStorage[b])?.at||0)-(JSON.parse(localStorage[a])?.at||0));
   for(const k of keys.slice(9))localStorage.removeItem(k);
-  localStorage.setItem('hp4_'+keyFor(s),JSON.stringify({at:b.at,lat:s.lat,lon:s.lon,fresh:!!s.fresh,rows}))
+  localStorage.setItem('hp4_'+keyFor(s),JSON.stringify({at:b.at,lat:s.lat,lon:s.lon,fresh:!!s.fresh,rows}));window.HP22?.refresh()
  }catch{}
 }
 function offline(p,s){

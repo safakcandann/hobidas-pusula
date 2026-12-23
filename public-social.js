@@ -905,7 +905,7 @@ function card18(x,m,form,rows){
    const fmt=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hobidas//Pusula 10//TR','BEGIN:VEVENT',
     'UID:'+m.id+'@hobidas','DTSTAMP:'+fmt(Date.now()),'DTSTART:'+fmt(start),'SUMMARY:Av daveti',
-    'GEO:'+p.lat+';'+p.lon,'URL:'+url14(p),'END:VEVENT','END:VCALENDAR',''];
+    'GEO:'+p.lat+';'+p.lon,'URL:'+url14(p),...(window.HP22?.alarm()||[]),'END:VEVENT','END:VCALENDAR',''];
    const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
    link.download='Hobidas-Av.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   });card.append(calendar);

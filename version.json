@@ -1,1 +1,1 @@
-{"version":"19.0.0","stage":"production","date":"2026-12-23","changes":["Google ile giriş","Mevcut hesapta oturum açarak giriş yöntemi bağlama","Hesap kimliği ve dönüş denetimleri"]}
+{"version":"22.0.0","stage":"production","date":"2026-12-24","changes":["Saha araçları, GPS rotası ve çevrimdışı mera krokisi","Fotoğraftan boy tahmini ve büyük av sayaçları","Sessiz saatler, favori tahminleri ve bakım hatırlatmaları","Sade ana ekran, renk seçenekleri ve hızlı açılış","Av geçmişi birleştirme ve bekleyen yedek yüklemeleri"]}
