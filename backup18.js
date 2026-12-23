@@ -12,6 +12,7 @@ window.HPBackup18=function(db){
   if(queued()&&navigator.onLine)window.hpSync999()
  }
  window.addEventListener('online',resume);
+ window.addEventListener('hp-verified20',resume);
  window.addEventListener('pageshow',resume);
  let pending=false,lock=false,timer,epoch=0,view,lastUser;
  const error=(a,b)=>{throw Error(tr(a,b))};
@@ -175,6 +176,13 @@ window.HPBackup18=function(db){
     if(await uid()!==id)error('Oturum değişti.','Session changed.');
     required(id,stamp)
    };
+   if(user.factors?.some(f=>f.status==='verified')){
+    const level=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(level.error||level.data?.currentLevel!=='aal2'){
+     status.textContent=tr('Hesap güvenliği bölümünde ikinci adımı doğrula.','Verify your second step in Account security.');return
+    }
+    await guard()
+   }
    const remote=await fetchRow(id);
    await guard();
    if(remote&&(!remote.rev||remote.owner!==id))invalid();
@@ -293,7 +301,7 @@ window.HPBackup18=function(db){
   add('small',tr('Seçimler gönderme ve geri yükleme için geçerli. Seçilmeyen eski ekler bulutta kalır. Fotoğraflarda yalnız eksik olanlar eklenir.','Choices apply to upload and restore. Earlier extras remain in the cloud. Only missing photos are added.'));
   const buttons=add('div','');buttons.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:12px 0';
   for(const [op,name] of [['check',tr('Karşılaştır','Compare')],['put',tr('Buluta gönder','Upload')],['get',tr('Buluttan al','Restore')],['merge',tr('Av geçmişlerini birleştir','Merge trip histories')],['download',tr('Bulut verilerini indir','Download cloud data')],['off',tr('Otomatiği kapat','Turn off auto')],['remove',tr('Bulut yedeğini sil','Delete cloud backup')]]){
-   const btn=add('button',name,buttons);btn.className='v4btn';btn.type='button';btn.id=op+'999';
+   const btn=add('button',name,buttons);btn.className='v4btn';btn.type='button';btn.id=op==='check'?'compare20':op+'999';
    btn.onclick=async()=>{
     if(op==='off'){pause();auto.checked=false;display();status.textContent=label();return}
     if(lock)return;

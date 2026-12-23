@@ -5,8 +5,21 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 assets=Path(os.environ.get('TEST_ASSETS','.'))
 fake="""window.user18={id:'owner-A',email:'test@example.invalid'};
+window.level20='aal1';
 window.fake18={
- auth:{getUser:async()=>({data:{user:user18}}),signOut:async o=>{window.logoutScope=o.scope;return {}},getSession:async()=>({data:{session:{user:user18}}}),onAuthStateChange(fn){window.switch18=fn}},
+ rpc:async name=>{
+  if(name!=='hp20_sessions')throw Error(name);
+  return {data:[{this_session:true,platform:'iOS',started:'2026-12-20T06:00:00Z'},...(window.logoutScope?[]:[{this_session:false,platform:'Android',started:'2026-12-19T05:00:00Z'}])]}
+ },
+ auth:{mfa:{
+  getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level20}}),
+  enroll:async()=>{user18.factors=[{id:'test-factor',factor_type:'totp',status:'unverified'}];return {data:{id:'test-factor',totp:{qr_code:'data:image/svg+xml,%3Csvg%2F%3E'}}}},
+  unenroll:async()=>{user18.factors=[];return {}},
+  challengeAndVerify:async p=>{
+   if(p.factorId!=='test-factor'||p.code!=='012345')return {error:true};
+   user18.factors[0].status='verified';window.level20='aal2';return {}
+  }
+ },getUser:async()=>({data:{user:user18}}),signOut:async o=>{window.logoutScope=o.scope;return {}},getSession:async()=>({data:{session:{user:user18}}}),onAuthStateChange(fn){window.switch18=fn}},
  from(table){
   if(table!=='hp_sync999')throw Error(table);
   const conditions={};
@@ -54,7 +67,35 @@ with sync_playwright() as p:
  def row():return t.evaluate('JSON.parse(sessionStorage.row18)')
  settings()
  t.locator('#security20 summary').click()
+ t.locator('#setup20').wait_for()
+ assert 'Android' in t.locator('#sessions20').inner_text()
+ click('setup20')
+ t.locator('#sessions20 img').wait_for()
+ t.locator('#otp20').fill('000000')
+ click('verify20')
+ assert t.evaluate("level20==='aal1'") and t.locator('#otp20').input_value()==''
+ t.locator('#otp20').fill('012345')
+ t.locator('#verify20').click()
+ t.locator('#sessions20 strong').wait_for()
+ assert 'iOS' in t.locator('#sessions20').inner_text() and t.locator('#sessions20 img').count()==0
+ t.evaluate("window.level20='aal1'")
+ t.locator('#security20 summary').click()
+ t.locator('#security20 summary').click()
+ t.locator('#otp20').wait_for()
+ click('compare20')
+ assert 'ikinci adımı' in t.locator('#sync18 [role=status]').inner_text()
+ t.locator('#otp20').fill('012345')
+ t.locator('#verify20').click()
+ t.locator('#sessions20 strong').wait_for()
+ t.locator('.removeFactor20').click()
+ t.locator('#setup20').wait_for()
+ click('setup20')
+ t.locator('#sessions20 button').filter(has_text='Kurulumu iptal et').click()
+ t.locator('#setup20').wait_for()
+ assert t.evaluate('user18.factors.length===0')
+ print('Session listing, enrollment, invalid code, re-verification, removal, cancellation and backup guard OK')
  click('others20')
+ assert 'Android' not in t.locator('#sessions20').inner_text()
  assert t.evaluate("logoutScope==='others'&&user18.id==='owner-A'")
  t.evaluate("window.user18={id:'owner-B'};window.logoutScope=null")
  click('others20')
