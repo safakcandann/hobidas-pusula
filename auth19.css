@@ -1,0 +1,12 @@
+.return19{background:#eef4ee;color:#163d36;font:16px/1.5 system-ui;margin:0;padding:20px;display:grid;place-items:center;min-height:90dvh}
+.return19 main{background:white;border-radius:24px;padding:26px;max-width:385px;box-shadow:0 16px 56px #123c3214}
+.return19 small{color:#8c6536;letter-spacing:2px;font-weight:700}
+.return19 h1{font:600 27px Georgia,serif}
+.return19 a{display:block;border-radius:14px;background:#095b50;padding:13px 18px;text-align:center;text-decoration:none;color:white}
+body :is(.pub-dialog,#methods19) .auth19{display:grid;gap:9px;padding:14px 0;margin:10px 0;border-top:1px solid var(--line10,#dbe4dc);overflow-wrap:anywhere}
+body :is(.pub-dialog,#methods19) .auth19 p{margin:0;font:14px/1.42 system-ui}
+body :is(.pub-dialog,#methods19) .auth19 button{font:600 15px/1.3 system-ui!important;min-height:48px!important;border-radius:14px!important;border:1px solid #c1cbc7!important;background:white!important;color:#181d1a!important;padding:12px!important;width:100%}
+body :is(.pub-dialog,#methods19) .auth19 button.apple19{color:white!important;background:#111!important;border-color:#111!important}
+body :is(.pub-dialog,#methods19) .auth19 button:disabled{opacity:.64}
+body :is(.pub-dialog,#methods19) .auth19 a{text-decoration:underline;color:inherit}
+body :is(.pub-dialog,#methods19) .auth19 [hidden]{display:none!important}

@@ -8,7 +8,7 @@ const assets=JSON.parse(sw.match(/const ASSETS=(\[.*?\]);/s)[1].replaceAll("'",'
 assert.equal(assets.length,new Set(assets).size);
 for(const ref of assets)assert(fs.existsSync(path.join(dir,ref.split('?')[0])),ref);
 assert(sw.includes('hobidas-v4-group-'+version));assert(read('index.html').includes('name="hp-release" content="'+version+'"'));
-for(const page of ['index.html','bogaz-olta.html']){
+for(const page of ['index.html','bogaz-olta.html','auth19.html']){
  const html=read(page);
  for(const match of html.matchAll(/(?:src|href)="((?:\.\/)?[^"\s:/]+\.(?:css|js)(?:\?[^"]*)?)"/gi)){
   const ref='./'+match[1].replace(/^\.\//,'');assert(assets.includes(ref),ref);assert(ref.endsWith('?v='+version),ref)
