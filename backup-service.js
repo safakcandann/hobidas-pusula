@@ -1,7 +1,7 @@
 /* One allow-listed backup format for local export and authenticated cloud backup. */
 'use strict';
 const hp68Backup=(()=>{
- const arrayKeys=['gear','reports','plans','v5_sessions','v5_favorites','v5_private','v5_checks','v62_kits','v62_marks','v62_shopping','my_spots','v94_av_results'];
+ const arrayKeys=['gear','reports','plans','v5_sessions','v5_favorites','v5_private','v5_checks','v62_kits','v62_marks','v62_shopping','check16','my_spots','v94_av_results'];
  const objectKeys=['profile','spots'];
  const allowed=()=>new Map([[JOURNAL_STORAGE_KEY,'array'],...arrayKeys.map(k=>['hp4_'+k,'array']),...objectKeys.map(k=>['hp4_'+k,'object']),['hp4_bearing','number'],['hp4_v5_live','nullable-object'],...SPOTS_DB.map(s=>['hp4_shore_'+s.id,'object']),...Object.keys(localStorage).filter(k=>/^hp4_shore_mine_[a-z0-9-]{8,80}$/.test(k)).map(k=>[k,'object']),['hp53_still','motion']]);
  const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -20,6 +20,7 @@ const hp68Backup=(()=>{
  }
  function extraType(k){
   if(/^hp4_water16_[a-zA-Z0-9_-]{1,120}$/.test(k))return 'water';
+  if(k.startsWith('hp4_catch16_')&&k.length<=512)return 'number';
   if(k.startsWith('hp4_log16_[')&&k.length<=4096)return 'gearlog';
   if(/^hp4_(notes11|review12|profile13|access17|trip17|pack15)_[a-zA-Z0-9_-]{1,120}$/.test(k))return 'object';
   if(/^hp4_price14_\[/.test(k)&&k.length<=4096)return 'number';
@@ -51,7 +52,11 @@ const hp68Backup=(()=>{
   try{writeMap(accepted)}catch(e){try{writeMap(previous)}catch{throw Error('Depolama hatası. Önceki kayıtlar tamamen geri alınamadı; sakladığın JSON yedeğini kullan.')}throw Error('Depolama yetersiz veya erişim engelli. Önceki kayıtlar geri alındı.');}
  }
  function exportFile(){const snap=snapshot(true);normalize(snap,true);download('hobidas-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'hobidas-local',version:1,appVersion:window.hpRelease?.version||'unknown',createdAt:new Date().toISOString(),snapshot:snap},null,2))}
- return {snapshot,normalize,decode,apply,exportFile};
+ function tracked(k){
+  const key='hp4_'+k;
+  return arrayKeys.includes(k)||k==='spots'||k==='bearing'||k.startsWith('shore_')||!!extraType(key)
+ }
+ return {snapshot,normalize,decode,apply,exportFile,tracked};
 })();
 function backupAll(){try{hp68Backup.exportFile();showToast('Kişisel yedek hazırlandı')}catch(e){alert('Yedek alınamadı: '+e.message)}}
-async function restoreAll(e){const input=e.target;try{const file=input.files?.[0];if(!file)return;if(file.size>20000000)throw Error('Yedek dosyası 20 MB sınırını aşıyor.');const decoded=hp68Backup.decode(JSON.parse(await file.text()));if(!confirm('Yedekteki '+decoded.accepted.size+' kayıt alanı bu cihazdaki karşılıklarının yerini alacak. Yedekte olmayan alanlar korunacak. Önce mevcut verilerin yedeğini alman önerilir. Devam edilsin mi?'))return;hp68Backup.apply(decoded);location.reload()}catch(e){alert('Yedek geri yüklenemedi: '+e.message)}finally{input.value=''}}
+async function restoreAll(e){const input=e.target;try{const file=input.files?.[0];if(!file)return;if(file.size>20000000)throw Error('Yedek dosyası 20 MB sınırını aşıyor.');const decoded=hp68Backup.decode(JSON.parse(await file.text()));if(!confirm('Yedekteki '+decoded.accepted.size+' kayıt alanı bu cihazdaki karşılıklarının yerini alacak. Yedekte olmayan alanlar korunacak. Önce mevcut verilerin yedeğini alman önerilir. Devam edilsin mi?'))return;window.hpPause18?.();hp68Backup.apply(decoded);location.reload()}catch(e){alert('Yedek geri yüklenemedi: '+e.message)}finally{input.value=''}}
