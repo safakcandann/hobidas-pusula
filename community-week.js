@@ -78,9 +78,9 @@ async function compute(){
  cache={key,at:Date.now(),data};return data;
 }
 function html(d){
- if(!d)return '<small class="hp-week-k">BU HAFTA BÖLGENDE</small><p>Konumunu seçince bölgendeki sezonu ve haftanın havasını burada görürsün.</p>';
+ if(!d&&document.documentElement.lang==='en')return '<small class="hp-week-k">THIS WEEK</small><p>Choose your location to see local seasons and weather.</p>';if(!d)return '<small class="hp-week-k">BU HAFTA BÖLGENDE</small><p>Konumunu seçince bölgendeki sezonu ve haftanın havasını burada görürsün.</p>';
  const sp=d.species,o=d.outlook,m=d.mine,parts=[];
- if(document.documentElement.lang==='en')return '<small class="hp-week-k">THIS WEEK · '+E(d.zoneName)+'</small><p>'+E(sp.ids.map(fishName).join(', '))+'</p>'+(o.total?'<p>Good conditions on '+o.good+' of '+o.total+' days</p>':'')+(m.trips?'<p>Your trips with catches: '+m.wins+' / '+m.trips+'</p>':'');
+ if(document.documentElement.lang==='en')return '<small class="hp-week-k">THIS WEEK · '+E(d.zoneName)+'</small><p>'+E(sp.ids.map(id=>window.HP16?.fishEN[id]||fishName(id)).join(', '))+'</p>'+(o.total?'<p>Good conditions on '+o.good+' of '+o.total+' days</p>':'')+(m.trips?'<p>Your trips with catches: '+m.wins+' / '+m.trips+'</p>':'');
  if(sp.ids.length)parts.push('<p><b>'+(sp.level===3?'En iyi dönemde':sp.level===2?'İyi dönemde':'Olası')+':</b> '+E(sp.ids.map(fishName).join(', '))+'</p>');
  else parts.push('<p>Bu ay bölgede sezonu açık tür az.</p>');
  if(o.total)parts.push('<p><b>Hava:</b> '+o.total+' günün '+o.good+(SUFFIX[o.good]||"'i")+' kıyıya uygun'+(o.best?' · en iyisi '+E(dayName(o.best.date,d.today)):'')+'</p>');

@@ -127,7 +127,7 @@ function render(box,r){
   const k=box.querySelector('.hp-today-k');if(k)k.textContent=day?'YARIN İÇİN ÖNERİ':'BUGÜN İÇİN ÖNERİ';
   tabs(box)
  }
- if(r.main){window.HPCoast?.recommend(box,r.ranked,day);window.HP16?.home(box,r.main);window.HP17?.home(box,r.main,day)}
+ if(r.main){window.HPCoast?.recommend(box,r.ranked,day);window.HP16?.home(box,r.main);window.HP17?.home(box,r.main,day);window.HP221?.home(box)}
  const ask=askHtml();if(ask)box.insertAdjacentHTML('afterbegin',ask);
 }
 function draw(box,r){

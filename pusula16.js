@@ -525,7 +525,7 @@ function install(){
   card.classList.remove('expanded16');document.body.classList.remove('mapMode16');document.querySelector('.spacer16')?.remove();
   zoom.textContent='⛶';zoom.setAttribute('aria-expanded','false');refreshMapSize()
  }
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&card.classList.contains('expanded16'))exitMap()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&card.classList.contains('expanded16'))exitMap()});
  new MutationObserver(()=>{if(document.body.dataset.hp54page!=='PUSULA'&&card.classList.contains('expanded16'))exitMap()}).observe(document.body,{attributes:true,attributeFilter:['data-hp54page']});
  const heading=document.querySelector('.shore-heading');
  btn(heading,t('24 sa','24 h'),()=>{
@@ -533,6 +533,6 @@ function install(){
   opportunities(spot(),document.getElementById('fit995')?.dataset.key||target)
  },'plan16')
 }
-window.HP16={water,home,bag,price,itemTools,badges,settings,opportunities};
+window.HP16={fishEN,water,home,bag,price,itemTools,badges,settings,opportunities};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install()
 })();

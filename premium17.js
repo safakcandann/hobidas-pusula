@@ -26,7 +26,7 @@ function info(p){
  window.HP22?.settings(p);
  const d=fold(p,t('Hakkında ve iletişim','About and contact'));
  for(const a of document.querySelectorAll('.legal17 footer a')){const row=add(d,'p');row.append(a.cloneNode(true))}
- add(d,'small','Hobidaş Pusula · 22.0.0')
+ add(d,'small','Hobidaş Pusula · 22.1.0')
 }
 function locationLine(){
  const node=$('hp53gps'),row=node?.parentElement;if(!row||$('loc17'))return;
@@ -148,6 +148,7 @@ function mapTools(){
 async function summary(s){
  if(state.locationSource==='demo'&&!state.mapSpotChosen24){hpPanel10('forecast');return}
  const d=dialog(s.name),weather=add(d,'p',t('Koşullar yükleniyor…','Loading conditions…'));
+ d.classList.add('spot221');
  button(d,t('24 saat','24 hours'),()=>{d.close();HP16.opportunities(s)});
  button(d,t('Tür uyum haritası','Species outlook map'),()=>{d.close();HP16.opportunities(s,null,0,true)});
  button(d,t('Tüm ayrıntılar','All details'),()=>{d.close();hpPanel10('forecast')});
@@ -156,7 +157,11 @@ async function summary(s){
   for(let n=w;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
   w.scrollIntoView({block:'center'})
  });
- if(s.bottom)add(d,'p',t('Zemin · ','Bottom · ')+s.bottom);
+ if(typeof s.bottom==='string'&&s.bottom){
+  const names={'kumsal':'sand','kayalık burun':'rocky point','taş tahkimat':'rock revetment','Boğaz kanalı':'Bosphorus channel','rıhtım':'quay','liman / mendirek':'harbour / breakwater','ada kıyısı':'island shore','taş ve kum':'rock and sand','sığ körfez':'shallow bay','kum ve çamur':'sand and mud','karışık kıyı':'mixed shore','Baraj gölü kıyısı':'reservoir shore','Göl kıyısı':'lake shore','Akarsu kıyısı':'riverbank','yavaş akarsu kenarları':'slow-moving river margins'};
+  const bottom=en&&s.bottom.startsWith('Tahmini: ')?'Estimated '+s.bottom.slice(9).split(';')[0].split(', ').map(k=>names[k]||k).join(', ')+' · unverified':s.bottom;
+  add(d,'p',t('Zemin · ','Bottom · ')+bottom)
+ }
  add(d,'small',t('Favoriler arasında geçmek için mera adını kaydır.','Swipe the spot name to switch favourites.'));
  HP15.checklist(d,s);site(d,s);HP15.album(d,s.id);
  const b=await fetchBundle(s).catch(()=>null);if(!d.open)return;

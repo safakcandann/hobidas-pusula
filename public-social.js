@@ -40,7 +40,7 @@ function paintHeader(){
  }
 }
 async function profile(id){if(!user)return account();const r=modal('Hobidaş profili'),s=dialogSeq;r.textContent='Profil yükleniyor…';try{let [p,posts,sales,oldPosts,oldSales,oldBag]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',id).maybeSingle()),query(table('posts').select('*').eq('owner',id).order('created_at',{ascending:false}).limit(50)),query(table('listings').select('*').eq('owner',id).order('created_at',{ascending:false}).limit(50)),oldRows('posts',id),oldRows('listings',id),legacy?query(db.from('hp_shared_bags').select('items').eq('owner',id).maybeSingle()):null]);if(s!==dialogSeq||!d.open)return;const publicProfile=!!p;p=p||oldPeople.get(id);if(!p){if(id===auth())return setupProfile();throw Error('Profil bulunamadı.')}posts=merge(oldPosts,posts);sales=merge(oldSales,sales);const privateBag=oldBag?.items||[];if(publicProfile)people.set(id,p);r.innerHTML=`<div class="pub-profile">${avatar(p)}<h3>${E(p.name)}</h3><small>${posts.length} gönderi · ${p.bag.length+privateBag.length} ekipman · ${sales.length} ilan</small></div>`;if(id===auth()){
- window.HP19?.linked(r,db,id);window.HP17?.cover(r,id);const own=window.HP15?.monthly(state.journalEntries,localNow().slice(0,7));
+ window.HP221?.profile(r,id);window.HP19?.linked(r,db,id);window.HP17?.cover(r,id);const own=window.HP15?.monthly(state.journalEntries,localNow().slice(0,7));
  if(own?.rows.length){const local=el96('details','fold15',r);line(local,'Bu ay · Yalnızca cihazımda','summary');line(local,own.rows.length+' av · '+own.n+' balık · '+own.lure,'p')}
  const medals=button('Av rozetlerim',()=>{let pane=r.querySelector('.medals16');if(pane)return pane.remove();pane=el96('section','medals16',r);pane.innerHTML=window.hp999.book();medals.after(pane)});r.append(medals);const controls=document.createElement('div');controls.className='pub-tools pub-profile-controls';controls.append(button(publicProfile?'Profili düzenle':'Profil oluştur',setupProfile));controls.append(button('Çantamı paylaş',()=>{if(gate())bagEdit(p)}),button('Yenile',()=>profile(id)),button('Çıkış',async()=>{if(confirm('Çıkış yapılsın mı?')){await window.hpPushBeforeLogout?.();await db.auth.signOut();d.close()}}));if(legacy)controls.append(button('Mevcut profil ve hesap ayarları',()=>{d.close();document.querySelector('.hp-profile-launch:not(.pub-launch)')?.click()}));if(publicProfile)controls.append(button('Genel profilimi kaldır',async()=>{if(!confirm('Genel profilin, açık gönderilerin, ilanların ve yorumların silinir. Önceki kayıtlar ve giriş hesabın kalır. Emin misin?'))return;try{await query(table('profiles').delete().eq('owner',id));me=null;people.delete(id);d.close();paintHeader();renderPublic()}catch(e){error(e)}}));r.append(controls)}const nav=document.createElement('div');nav.className='pub-profile-tabs';nav.setAttribute('aria-label','Profil bölümleri');const pane=document.createElement('div');pane.className='pub-profile-pane';function switchPane(k){for(const b of nav.children){const on=b.dataset.pane===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}pane.replaceChildren();if(k==='bag'){for(const g of [...p.bag,...privateBag.map(x=>({...x,private:true}))]){const row=document.createElement('p');row.className='pub-bag-row';row.textContent=`${String(g.name||'Ekipman').slice(0,150)} · ${Number(g.qty)||1} adet${g.private?' · Paylaşılan ekipman':''}`;pane.append(row)}if(!p.bag.length&&!privateBag.length)pane.textContent='Henüz çanta paylaşılmamış.'}else{const rows=k==='posts'?posts:sales;for(const x of rows)pane.append(card(x,k));if(!rows.length)pane.textContent='Henüz kayıt yok.'}}for(const [k,t] of [['posts','Gönderiler'],['bag','Çanta'],['listings','İlanlar']]){const b=button(t,()=>switchPane(k));b.dataset.pane=k;nav.append(b)}r.append(nav,pane);switchPane('posts');if(publicProfile)relationships(id,r,s).catch(e=>{if(s===dialogSeq)error(e)})}catch(e){if(s===dialogSeq)error(e)}}
 function bagEdit(p){const r=modal('Çantamı paylaş'),uid=auth();let rows=[];try{rows=read('gear',[]).map(g=>({name:String(g.name||'').trim().slice(0,150),category:String(g.category||g.type||'other').slice(0,32),qty:Math.max(1,Math.min(9999,Math.floor(Number(g.qty)||1)))})).filter(g=>g.name).slice(0,200)}catch{}r.innerHTML=`<p>Sadece seçtiğin ekipmanların adları, kategorileri ve adetleri herkese görünür. Kişisel not ve mera paylaşılmaz.</p><form>${rows.map((g,i)=>`<label class="pub-check"><input name="item" value="${i}" type="checkbox">${E(g.name)} · ${g.qty} adet</label>`).join('')}<button class="pub-primary">Seçilenleri paylaş</button></form>`;const f=r.querySelector('form');f.onsubmit=e=>{e.preventDefault();const chosen=new FormData(f).getAll('item').map(i=>rows[Number(i)]).filter(Boolean);action(f.querySelector('button'),async()=>{if(!confirm('Seçilen ekipmanlar tüm kayıtlı kullanıcılara gösterilsin mi?'+(!me&&legacy?' '+publicIdentityNotice:''))||auth()!==uid)return;if(!await ensurePublicProfile(true))return;await query(table('profiles').update({bag:chosen}).eq('owner',uid));await profile(uid)})};r.append(button('Çanta paylaşımını kaldır',async()=>{if(auth()===uid&&confirm('Paylaşım kaldırılsın mı?'))try{if(!me){await profile(uid);return}await query(table('profiles').update({bag:[]}).eq('owner',uid));await profile(uid)}catch(e){error(e)}}))}
@@ -939,7 +939,7 @@ function chat96(id){
  const box=el96('div','chatLog96',root),form=el96('form','write96',root);
  box.setAttribute('aria-live','polite');form.innerHTML='<input aria-label="Özel mesaj" placeholder="Mesaj yaz…" autocomplete="off" maxlength="2000" required><button class="pub-primary">Gönder</button>';
  let busy=false,again=false,last='',limit=60;
- const jump=button('↓',()=>{box.scrollTop=box.scrollHeight;jump.hidden=true},'jumpChat15');
+ const jump=button('↓',()=>{box.scrollTo({top:box.scrollHeight,behavior:window.HP221?.reduced()?'instant':'smooth'});jump.hidden=true},'jumpChat15');
  jump.setAttribute('aria-label','Son mesaja git');jump.hidden=true;box.after(jump);
  box.addEventListener('scroll',()=>jump.hidden=box.scrollHeight-box.clientHeight-box.scrollTop<160,{passive:true});
  const key10='hp_hide10_'+uid+'_'+id,hidden=new Set(JSON.parse(localStorage.getItem(key10)||'[]')),observers=[],nodes=new Map();
@@ -963,7 +963,7 @@ function chat96(id){
 }
  if(key!==last||!box.childNodes.length){
  form.renderTrips11?.();
- const pinned=force||!last||box.scrollHeight-box.scrollTop-box.clientHeight<75,dist=box.scrollHeight-box.scrollTop;last=key;const previous=box.firstChild;if(previous&&!previous.classList?.contains('bubble96'))previous.remove();
+ const pinned=force||!last||box.scrollHeight-box.scrollTop-box.clientHeight<75,dist=box.scrollHeight-box.scrollTop,anchor=pinned?null:[...box.querySelectorAll('.bubble96')].find(n=>n.getBoundingClientRect().bottom>box.getBoundingClientRect().top),before=anchor?.getBoundingClientRect().top;last=key;const previous=box.firstChild;if(previous&&!previous.classList?.contains('bubble96'))previous.remove();
  for(const [k,n] of nodes)if(!rows.some(m=>m.id===k)){n.remove();nodes.delete(k)}
  if(rows.length===limit)box.prepend(button('Daha eski mesajlar',()=>{limit+=60;sync()},'pub-link'));
  if(!rows.length)line(box,'Sohbeti başlat. Mesajları yalnızca ikiniz görebilirsiniz.','small');
@@ -973,7 +973,7 @@ function chat96(id){
  const mine=m.sender===uid,x=el96('div',mine?'bubble96 mine96':'bubble96',box);
  nodes.set(m.id,x);x.dataset.edited=JSON.stringify([m.edited16,m.removed16]);x.dataset.seen=String(m.seen);{const next=rows.slice(0,rows.indexOf(m)).reverse().find(y=>nodes.has(y.id));if(next)box.insertBefore(x,nodes.get(next.id))}
  if(m.removed16){line(x,'Mesaj silindi','small');continue}if(m.edited16)line(x,'Düzenlendi','small');actions10(x,m,form,key10,hidden);if(!card18(x,m,form,rows))content14(x,m.body);if(m.has_media||m.story_origin)inline9910(x,m,box,observers);line(x,hp61Date(m.created_at)+(mine?(m.seen?' · Görüldü':' · Gönderildi'):''),'small').classList.add('stamp10');decorate13(x,m,form,rows,nodes,hidden)}
- box.scrollTop=pinned?box.scrollHeight:box.scrollHeight-dist;
+ if(anchor?.isConnected)box.scrollTop+=anchor.getBoundingClientRect().top-before;else box.scrollTop=pinned?box.scrollHeight:box.scrollHeight-dist;
  }
  if(rows.some(x=>x.recipient===uid&&!x.seen)&&!document.hidden&&active96(s)){
  const visible=rows.filter(x=>x.recipient===uid&&!x.seen).map(x=>x.id);
@@ -1249,11 +1249,15 @@ async function viewStory(id,stack=[{id}],idx=0){
  const foot=el96('div','storyFoot96',root);
  const expires=Date.parse(x.created_at)+86400000;
  let prev=performance.now();
- const timer=setInterval(()=>{const now=performance.now(),delta=now-prev;prev=now;
+ let frame;
+ function progress(now){
+ const delta=now-prev;prev=now;
  if(!active96(s))return;if(Date.now()>=expires){go(1);return}
+ frame=requestAnimationFrame(progress);
  if(document.querySelector('.zoom14[open]')||held||paused||document.hidden||foot.contains(document.activeElement)||!img.complete)return;
- elapsed+=Math.min(200,delta);bar.children[idx].style.setProperty('--progress',Math.min(100,elapsed/80)+'%');if(elapsed>=8000)go(1)},75);
- cleanup96=()=>clearInterval(timer);
+ elapsed+=Math.min(200,delta);bar.children[idx].style.setProperty('--progress',Math.min(100,elapsed/80)+'%');if(elapsed>=8000)go(1)}
+ frame=requestAnimationFrame(progress);
+ cleanup96=()=>cancelAnimationFrame(frame);
  if(mine){
  const detail=el96('div','views96',foot);detail.hidden=true;
  const views=button('Görenler ve yanıtlar',()=>{detail.hidden=!detail.hidden;paused=!detail.hidden;pause.textContent=paused?'▶':'Ⅱ'});
