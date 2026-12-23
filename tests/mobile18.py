@@ -68,6 +68,7 @@ with sync_playwright() as p:
  t.evaluate("sessionStorage.row18=JSON.stringify({...JSON.parse(sessionStorage.row18),rev:'changed'});write('gear',[])")
  t.wait_for_function("()=>!localStorage.hp10_sync_owner")
  assert 'LRF' in row()['payload']['hp4_gear']
+ assert "Bulut sürümü değişti" in t.locator("#sync18 [role=status]").inner_text()
  print('Consent, allowlist, auto and revision conflict OK')
  t.evaluate("window.user18={id:'owner-B'};switch18('SIGNED_IN',{user:user18})")
  click('put999')

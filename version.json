@@ -1,1 +1,1 @@
-{"version":"19.0.0","stage":"production","date":"2026-12-23","changes":["Google ile giriş","Mevcut hesapta oturum açarak giriş yöntemi bağlama","Hesap kimliği ve dönüş denetimleri"]}
+{"version":"20.0.0","stage":"development","date":"2026-12-23","changes":["Diğer oturumlardan çıkış","Tamamlanan avları birleştirme","Çevrimdışı yükleme kuyruğu ve bulut yedeğini indirme"]}
