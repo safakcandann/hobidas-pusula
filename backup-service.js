@@ -13,7 +13,7 @@ const hp68Backup=(()=>{
   if(type==='water'&&(!plain(v)||!Number.isFinite(v.at)||!['auto','clear','murky'].includes(v.clarity)||v.depth!==null&&(!Number.isFinite(v.depth)||v.depth<0||v.depth>12000)||v.level!==null&&(!Number.isFinite(v.level)||Math.abs(v.level)>100000)))throw Error('Geçersiz su gözlemi');
   if(type==='gearlog'&&(!plain(v)||(v.due!==undefined&&(typeof v.due!=='string'||v.due!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(v.due)))||(v.prices!==undefined&&(!Array.isArray(v.prices)||v.prices.length>50||!v.prices.every(row=>Number.isFinite(row?.at)&&Number.isFinite(row?.price)&&row.price>=0)))))throw Error('Geçersiz bakım veya fiyat kaydı');
   if(type==='ean'&&(typeof v!=='string'||v.length>4096))throw Error('Geçersiz barkod');
-  if(type==='object'&&/^hp4_(notes11|review12|profile13)_/.test(key)&&(!plain(v)||Object.values(v).some(a=>!['string','number','boolean'].includes(typeof a)&&a!==null)))throw Error('Geçersiz saha bilgisi');
+  if(type==='object'&&/^hp4_(notes11|review12|profile13|access17|trip17)_/.test(key)&&(!plain(v)||Object.values(v).some(a=>!['string','number','boolean'].includes(typeof a)&&a!==null)))throw Error('Geçersiz saha bilgisi');
   if(type==='array'&&!Array.isArray(v)||type==='object'&&!plain(v)||type==='number'&&!Number.isFinite(v)||type==='nullable-object'&&v!==null&&!plain(v))throw Error('Geçersiz kayıt türü: '+key);
   if(type==='array'&&v.length>50000)throw Error('Çok fazla kayıt: '+key);
   if(type==='array'&&[JOURNAL_STORAGE_KEY,'hp4_gear','hp4_reports','hp4_plans','hp4_v5_sessions','hp4_v5_private','hp4_v62_kits','hp4_v62_marks','hp4_my_spots','hp4_v94_av_results'].includes(key)&&!v.every(plain))throw Error('Geçersiz liste: '+key);
@@ -21,7 +21,7 @@ const hp68Backup=(()=>{
  function extraType(k){
   if(/^hp4_water16_[a-zA-Z0-9_-]{1,120}$/.test(k))return 'water';
   if(k.startsWith('hp4_log16_[')&&k.length<=4096)return 'gearlog';
-  if(/^hp4_(notes11|review12|profile13|pack15)_[a-zA-Z0-9_-]{1,120}$/.test(k))return 'object';
+  if(/^hp4_(notes11|review12|profile13|access17|trip17|pack15)_[a-zA-Z0-9_-]{1,120}$/.test(k))return 'object';
   if(/^hp4_price14_\[/.test(k)&&k.length<=4096)return 'number';
   if(/^hp4_ean15_\d{8,14}$/.test(k))return 'ean';
 

@@ -244,15 +244,15 @@ function cast(p,s,x){
   el(out,'small',t('Model tahmini. Atış alanını ve kıyıdaki gerçek akışı kontrol et.','Model estimate. Check casting space and actual flow.'))
  };angle.oninput()
 }
-function opportunities(s,fish){
- const d=panel(t('Önümüzdeki 24 saat','Next 24 hours'),'forecast16');
+function opportunities(s,fish,initial=0,radar=false,anchor=null){
+ const d=panel(anchor?t("24 saatlik plan","24-hour plan"):t("Önümüzdeki 24 saat","Next 24 hours"),'forecast16');
  const entries=HP6_FISH.filter(f=>!!f[3]===!!s.fresh&&HP94.RULES[f[0]]).map(f=>[f[0],en&&fishEN[f[0]]||f[1]]);
  if(!entries.length){el(d,'p',t('Tür bulunamadı.','No species.'));return}
  const fishSelect=choose(d,s.name,entries,fish),body=el(d,'section');
  const near=SPOTS_DB.filter(a=>a.id!==s.id&&!a.personal&&!a.custom&&!!a.fresh===!!s.fresh)
  .map(a=>({a,km:haversineKm(s.lat,s.lon,a.lat,a.lon)})).filter(r=>r.km<=50).sort((a,b)=>a.km-b.km).slice(0,5);
- const points=[s,...near.map(r=>r.a)],bundles=new Map(),base=Math.floor(Date.now()/3600000)*3600000;
- let selected=0,map,layer,active=s,showMap=false;
+ const points=[s,...near.map(r=>r.a)],bundles=new Map(),base=anchor??Math.floor(Date.now()/3600000)*3600000;
+ let selected=initial,map,layer,active=s,showMap=false;
  const when=i=>base+i*3600000;
  function collect(place,b){
   times.set(place,b?.at||Date.now());
@@ -272,7 +272,7 @@ function opportunities(s,fish){
   if(!d.open)return;
   showMap=true;toggle.hidden=true;compare.hidden=false;
   if(window.L){
-   const area=el(compare,'div',null,'map16');map=L.map(area,{scrollWheelZoom:false});layer=L.layerGroup().addTo(map);
+   const area=el(compare,'div',null,'map16');list.before(area);map=L.map(area,{scrollWheelZoom:false});layer=L.layerGroup().addTo(map);
    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:18}).addTo(map);
    map.fitBounds(points.map(a=>[a.lat,a.lon]),{padding:[30,30],maxZoom:13})
   }
@@ -281,8 +281,28 @@ function opportunities(s,fish){
  toggle.hidden=!near.length;
  const compare=el(body,'section');compare.hidden=true;
  el(compare,'small',t('Daire büyüklüğü tür uygunluğunu gösterir. Canlı sürü ölçümü değildir.','Marker size indicates suitability, not live fish density.'));
- const list=el(compare,'div');
+ const controls=el(compare,'div',null,'timeline17'),list=el(compare,'div');
+ let timer17;
+ function stop17(){
+  clearInterval(timer17);timer17=null;play.textContent=t('Oynat','Play')
+ }
+ const play=btn(controls,t('Oynat','Play'),()=>{
+  if(timer17){stop17();return}
+  play.textContent=t('Duraklat','Pause');
+  timer17=setInterval(()=>{
+   if(!d.open||document.hidden){stop17();return}
+   selected=(selected+1)%24;paint()
+  },1800)
+ });
+ const slider=el(controls,'input');slider.type='range';slider.min='0';slider.max='23';slider.step='1';
+ slider.setAttribute('aria-label',t('Harita saati','Map time'));
+ slider.oninput=()=>{stop17();selected=+slider.value;paint()};
+ const clock=el(controls,'strong');
+ d.addEventListener('close',stop17);
+ d.addEventListener('pointerdown',e=>{if(e.target!==play)stop17()});
+
  function paint(){
+  slider.value=selected;clock.textContent=stamp(when(selected));
   const rows=Array.from({length:24},(_,i)=>row(active,i));
   strip.replaceChildren();detail.replaceChildren();list.replaceChildren();layer?.clearLayers();
   const best=rows.reduce((j,r,i)=>finite(r.n)&&(j<0||r.n>rows[j].n)?i:j,-1);
@@ -317,13 +337,13 @@ function opportunities(s,fish){
   if(showMap)for(const a of points){
    const item=row(a,selected),change=()=>{active=a;paint()};
    btn(list,a.name+' · '+label(item),change,'place16').setAttribute('aria-pressed',String(a===active));
-   if(layer)L.circleMarker([a.lat,a.lon],{radius:finite(item.n)?6+item.n*.14:6,fillColor:item.risk?'#a54431':finite(item.n)?'#03685e':'#6b7474',weight:a===active?4:2,color:a===active?'#edc37c':'#fff',fillOpacity:.9}).on('click',change).addTo(layer)
+   if(layer)L.circleMarker([a.lat,a.lon],{className:finite(item.n)?"echo17":"",radius:finite(item.n)?6+item.n*.14:6,fillColor:item.risk?'#a54431':finite(item.n)?'#03685e':'#6b7474',weight:a===active?4:2,color:a===active?'#edc37c':'#fff',fillOpacity:.9}).on('click',change).addTo(layer)
   }
  }
  const times=new Map();
  fishSelect.onchange=paint;
  d.addEventListener('close',()=>map?.remove());
- fetchBundle(s).catch(()=>null).then(b=>{if(!d.open)return;collect(s,b);paint()})
+ fetchBundle(s).catch(()=>null).then(b=>{if(!d.open)return;collect(s,b);paint();if(radar&&!toggle.hidden)toggle.click()})
 }
 function tools(host){
  const d=fold(host,t('Takım hesaplayıcısı','Tackle calculator'));d.classList.add('calc16');
