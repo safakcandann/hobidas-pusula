@@ -75,7 +75,7 @@
   const download=button(en?'Download list':'Listeyi indir',()=>{
    const rows=[['ID','Brand','Model','Spec','Source','Photo URL','Author','Licence','Permission URL'],...list.map(p=>[fileCode14(p),p.brand,productTitle(p),p.spec,p.source,'','','',''])];
    const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n');
-   const a=node('a');a.download='hobidas-16.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   const a=node('a');a.download='hobidas-17.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   });
   input.onchange=async()=>{
    const files=[...input.files];input.disabled=true;
@@ -141,18 +141,23 @@
   }
  }
  function product10(x){
-  const title=productTitle(x),url=photoUrl10(x);
-  if(!url){
-   const fallback=picture(x.category);
-   localPhoto12(x).then(blob=>{
-    if(!blob||!fallback.isConnected)return;
-    const img=node('img','product10'),src=URL.createObjectURL(blob);
-    img.alt=title+' · '+(document.documentElement.lang==='en'?'My photo':'Fotoğrafım');
-    img.onload=()=>URL.revokeObjectURL(src);img.onerror=()=>{URL.revokeObjectURL(src);img.replaceWith(fallback)};
-    img.src=src;fallback.replaceWith(img)
-   }).catch(()=>{});return fallback
-  }
-  const img=node('img','product10');img.alt=sample12(x)?title+' · '+sample12(x)[1]:title;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(picture(x.category));img.src=url;return img
+  const title=productTitle(x),url=photoUrl10(x),en=document.documentElement.lang==='en';
+  const fallback=picture(x.category);
+  fallback.classList.add('placeholder17');fallback.setAttribute('aria-label',en?'Category illustration':'Kategori çizimi');
+  const img=node('img','product10');img.alt=sample12(x)?title+' · '+sample12(x)[1]:title;
+  img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+  img.onerror=()=>img.replaceWith(fallback);
+  if(url)img.src=url;
+  const node17=url?img:fallback;
+  localPhoto12(x).then(blob=>{
+   if(!blob||(!node17.isConnected&&!fallback.isConnected))return;
+   const own=node('img','product10'),src=URL.createObjectURL(blob);
+   own.alt=title+' · '+(en?'My photo':'Fotoğrafım');
+   own.onload=()=>URL.revokeObjectURL(src);
+   own.onerror=()=>{URL.revokeObjectURL(src);own.replaceWith(fallback)};
+   own.src=src;(node17.isConnected?node17:fallback).replaceWith(own)
+  }).catch(()=>{});
+  return node17
  }
  window.hpKitView15=(root,sets)=>{
   const tile=g=>product10({...g,category:hp56cat(g),listedName:g.name});
@@ -218,7 +223,7 @@
   host.replaceChildren();
   const total=mod.querySelector('.hp91-hero p');
   if(total)total.textContent=gear.length+' kayıt · '+gear.reduce((n,g)=>n+(g.qty??1),0)+' parça';
-  window.Calm14?.stock(host,records);
+  window.Calm14?.stock(host,records);window.HP17?.inventory(host,records,product10,brief);
   if(!records.length){const box=node('div','hp91-empty',gear.length?'Bu filtreye uyan ekipman yok. Filtreleri temizleyebilirsin.':'Çantan henüz boş. Katalogdan ilk ekipmanını ekle.');host.append(box);return}
   const sections=invSort==='recent'?[{name:'Son eklenenler',items:[...records].reverse()}]:groups.map(g=>({name:g.name,items:records.filter(r=>g.keys.includes(r.c))})).filter(s=>s.items.length);
   for(const section of sections){const h=node('div','hp91-group-title');h.append(node('span','',section.name),node('small','hp91-muted',`${section.items.length} kayıt`));host.append(h);
@@ -252,7 +257,7 @@
   const set=(k,v)=>{const f=$('hp56_'+k);if(f&&v!=null&&v!=='')f.value=String(v)};
   if(x.details&&typeof x.details==='object')Object.entries(x.details).forEach(([k,v])=>set(k,v));
   else{const s=String(x.spec||'').replace(/,/g,'.');let m=s.match(/([\d.]+)\s*cm\b/i);if(m)set('length',m[1]);else if((m=s.match(/([\d.]+)\s*mm\b/i))&&['silicone','microjig','minnow','topwater','spoon'].includes(c))set('length',Number(m[1])/10);if((m=s.match(/([\d.]+)\s*m\b/i)))set('meters',m[1]);if((m=s.match(/\b([48])x\b/i)))set('strands',m[1]);if((m=s.match(/#\d+/)))set('hook',m[0]);if(c==='jighead'&&num(x.max)!=null)set('weight',x.max)}
-  const src=$('hp56source');src.replaceChildren(sourceLink(x));if(!photoUrl10(x))addPhoto12(src,x);
+  const src=$('hp56source');src.replaceChildren(sourceLink(x));addPhoto12(src,x);
  }
  hpViews.add('gear','catalog',30,()=>{
   window.dispatchEvent(new Event('hp-gear-ready'));const editor=$('hpGearEditor'),form=editor?.querySelector('form'),category=$('gType'),name=$('gName'),brand=$('hp56brand'),results=$('hpGearResults');if(!form||!category||!name||!brand||!results)return;
@@ -290,7 +295,7 @@
    let unknown=0;if(range)matches=matches.filter(x=>{const r=productRange(x.p);if(!r){unknown++;return false}return !invalid&&(low==null||r[1]>=low)&&(high==null||r[0]<=high)});
    if(mode==='recent')matches.sort((a,b)=>pref.recent.indexOf(a.key)-pref.recent.indexOf(b.key));else matches.sort((a,b)=>Number(fav(b.key))-Number(fav(a.key))||Number(!!photoUrl10(b.p))-Number(!!photoUrl10(a.p))||productTitle(a.p).localeCompare(productTitle(b.p),'tr'));
    count.textContent=invalid?'Alt sınır üst sınırdan büyük olamaz.':`${matches.length} sonuç · ${matches.filter(x=>photoUrl10(x.p)).length} fotoğraflı${matches.length>limit?' · '+Math.min(limit,matches.length)+' gösteriliyor':''}${unknown?' · '+unknown+' gramajı belirsiz':''}`;
-   results.replaceChildren();for(const x of matches.slice(0,limit))results.append(renderCard(x));more.hidden=matches.length<=limit;
+   window.HP17?.gallery(results);results.replaceChildren();for(const x of matches.slice(0,limit))results.append(renderCard(x));more.hidden=matches.length<=limit;
    if(!matches.length)results.append(node('div','hp91-empty',invalid?'Gram aralığını düzelt.':mode==='favorites'?'Bu kategoride favori ürün yok. Yıldızla ürün ekleyebilirsin.':mode==='recent'?'Bu kategoriden henüz ürün kaydetmedin.':'Aramana uygun kayıt bulunamadı. Filtreleri temizle veya manuel ekle.'));
   }
   sub.onchange=()=>{subtype=sub.value;category.value=subtype==='all'?groups[group].keys[0]:subtype;hp56brand='';limit=24;selected=null;hp56selected=null;refresh()};brand.onchange=()=>{hp56brand=brand.value;limit=24;refresh()};search.oninput=()=>{limit=24;refresh()};lo.oninput=hi.oninput=()=>{limit=24;refresh()};search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();refresh()}};

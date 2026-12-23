@@ -83,7 +83,7 @@ function paintPlace(){
   if([h,items,links,review,notes,calendar].includes(n)||s.discovery&&n===links.previousElementSibling)continue;
   science.append(n)
  }
- window.HPV10?.observations(science,s);window.HP15?.offline(science,s);window.HP16?.water(science,s);
+ window.HPV10?.observations(science,s);window.HP15?.offline(science,s);window.HP16?.water(science,s);window.HP17?.site(science,s);
  const gallery=science.querySelector('.gallery10')?.closest('details');
  if(gallery)place.append(gallery);
  place.append(science);science.open=expanded;
@@ -141,7 +141,7 @@ settingsSections.set('appearance',()=>{
     modes.append(b)
    }
    function refresh(){for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===(localStorage.getItem('hp999theme')||'light')))}
-   theme.replaceWith(modes);refresh();window.HP16?.settings(personal);
+   theme.replaceWith(modes);refresh();window.HP16?.settings(personal);window.HP17?.info(personal);
   }
   const data=make('details','settingsV10');
   data.id='backup15';data.append(make('summary','','Yedekleme ve eşitleme'));
