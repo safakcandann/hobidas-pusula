@@ -60,8 +60,8 @@ const tabs=Array.from(document.querySelectorAll('.hp53-nav [data-hpnav]')).map(b
 const stack=[],ai=()=>$('.hp61-ai:not([hidden])'),visible=()=>ai()?'FISH_AI':page();
 let previous=page(),reverse=false,dir=1;
 function animate(el){
- if(!el?.animate||document.documentElement.classList.contains('hp53-still')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- el.animate([{opacity:.48,transform:'translateX('+dir*28+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:255,easing:'cubic-bezier(.2,.8,.25,1)'})
+ if(!el?.animate||window.HP221?.reduced()||document.documentElement.classList.contains('hp53-still')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ el.animate([{opacity:.7,transform:'translate3d('+dir*16+'px,3px,0)'},{opacity:1,transform:'translateX(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.25,1)'})
 }
 new MutationObserver(()=>{
  const next=page();if(previous===next)return;
