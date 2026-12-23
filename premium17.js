@@ -23,9 +23,10 @@ const array=k=>{const v=read(k,[]);return Array.isArray(v)?v:[]};
 const hour=3600000,base=()=>Math.floor(Date.now()/hour)*hour;
 const date=n=>new Date(n).toLocaleDateString(en?'en-GB':'tr-TR',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Istanbul'});
 function info(p){
+ window.HP22?.settings(p);
  const d=fold(p,t('Hakkında ve iletişim','About and contact'));
  for(const a of document.querySelectorAll('.legal17 footer a')){const row=add(d,'p');row.append(a.cloneNode(true))}
- add(d,'small','Hobidaş Pusula · 20.0.0')
+ add(d,'small','Hobidaş Pusula · 22.0.0')
 }
 function locationLine(){
  const node=$('hp53gps'),row=node?.parentElement;if(!row||$('loc17'))return;

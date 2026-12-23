@@ -76,6 +76,7 @@ window.hpSecurity20=function(after,db){
    }
    const {data,error}=await db.rpc('hp20_sessions');
    if(n!==seq)return;
+   if(error?.code==='PGRST202')return;
    if(error||!Array.isArray(data)||!data.some(r=>r.this_session===true))throw Error();
    await valid();
    for(const f of factors.filter(x=>x.factor_type==='totp')){
