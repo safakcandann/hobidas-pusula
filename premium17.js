@@ -26,7 +26,7 @@ function info(p){
  window.HP22?.settings(p);
  const d=fold(p,t('Hakkında ve iletişim','About and contact'));
  for(const a of document.querySelectorAll('.legal17 footer a')){const row=add(d,'p');row.append(a.cloneNode(true))}
- add(d,'small','Hobidaş Pusula · 22.1.0')
+ add(d,'small','Hobidaş Pusula · 22.2.0')
 }
 function locationLine(){
  const node=$('hp53gps'),row=node?.parentElement;if(!row||$('loc17'))return;
@@ -287,7 +287,7 @@ function cover(p,id){
  if(typeof stored==='string'&&stored.startsWith('data:image/jpeg;base64,')){img.src=stored;img.hidden=false}
  head.before(img);head.after(label);
  const remove=button(null,t('Kaldır','Remove'),()=>{if(write(key,null)){img.removeAttribute('src');img.hidden=remove.hidden=true}});
- label.after(remove);remove.hidden=img.hidden;
+ label.after(remove);remove.hidden=img.hidden;window.HP222?.cover(img,remove,key);
  file.onchange=async()=>{
   if(!file.files[0])return;
   try{

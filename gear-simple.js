@@ -128,16 +128,18 @@
    try{await localPhoto12(x,'delete');del.hidden=true;note.textContent=en?'Removed':'Kaldırıldı';refresh()}
    catch{note.textContent=en?'Could not remove':'Silinemedi'}
   });
-  del.hidden=true;box.append(label,del,note);
+  const camera=node('label','own12',en?'Take a product photo · device only':'Ürün fotoğrafı çek · sadece cihazda');
+  const capture=node('input');capture.type='file';capture.accept='image/*';capture.setAttribute('capture','environment');camera.append(capture);
+  del.hidden=true;box.append(label,camera,del,note);
   function refresh(){current?.sync();current?.refresh()}
-  localPhoto12(x).then(v=>del.hidden=!v).catch(()=>{label.hidden=true});
-  file.onchange=async()=>{
-   const f=file.files[0];if(!f)return;
+  localPhoto12(x).then(v=>del.hidden=!v).catch(()=>{label.hidden=camera.hidden=true});
+  file.onchange=capture.onchange=async e=>{
+   const source=e.currentTarget,f=source.files[0];if(!f)return;
    try{
     const blob=await thumbnail14(f);
     await localPhoto12(x,'put',blob);del.hidden=false;note.textContent=en?'Saved on this device':'Cihaza kaydedildi';refresh()
    }catch{note.textContent=en?'Storage unavailable or invalid image (12 MB max).':'Depolama veya görsel hatası. En fazla 12 MB.'}
-   finally{file.value=''}
+   finally{source.value=''}
   }
  }
  function product10(x){

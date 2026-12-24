@@ -17,6 +17,13 @@ with sync_playwright() as p:
     const items=Array.from({length:36},(_,i)=>({id:'m'+i,sender:'a',recipient:'b',body:'Text '+i,created_at:new Date(Date.now()-i*60000).toISOString(),seen:true}));
     db.from=name=>({select(){return this},eq(){return this},or(){return this},order(){return this},limit(){return {data:items}},maybeSingle(){return {data:{owner:'a',created_at:new Date().toISOString(),photo:img}}},then(resolve){resolve({data:[]})}});
     window.demoChat=()=>chat96('b');
+    window.testStory=()=>{
+     people.delete('b');people.set('00000000-0000-4000-8000-000000000001',{owner:'00000000-0000-4000-8000-000000000001',name:'Friend'});
+     db.from=name=>({insert(v){window.payload=v;return {error:{message:'Mock'}}},select(){return this},order(){return this},limit(){return {data:[]}},eq(){return this}});
+     addStory()
+    };
+    window.testPost=()=>compose('posts');
+    window.testComments=()=>comments({id:'test'},'posts',()=>{});
     viewStory('story1',[{id:'story1'},{id:'story2'}])
    };"""
    r.fulfill(body=js.replace('function gate(){',mock+'function gate(){'),content_type='application/javascript')
@@ -59,6 +66,12 @@ with sync_playwright() as p:
   t.wait_for_timeout(350)
   assert t.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),n
  snap('first')
+ click('.style222 .rail222 button')
+ assert t.evaluate("read('style222',-1)===0")
+ t.context.set_offline(True)
+ t.locator('.offline222').wait_for()
+ t.context.set_offline(False)
+ t.locator('.offline222').wait_for(state='hidden')
  click('.bell221')
  t.locator('#center221[open]').wait_for()
  snap('center')
@@ -86,6 +99,14 @@ with sync_playwright() as p:
  write('v5_sessions',[{area:'test',start:Date.now()-7200000,end:Date.now()-1000,count:2,released:1}]);
  const d=document.createElement('dialog');d.className='sheet17';document.body.append(d);d.innerHTML='<div class="pub-profile">Test</div>';d.showModal();HP221.profile(d,'test');
  }""")
+ assert t.locator('.months222 i').count()==12
+ t.evaluate("""()=>{
+ const box=document.createElement('div'),at=Date.now()-7000000;
+ const row={id:'1',spotId:'test',at,species:'istavrit',minutes:60,count:1,predicted222:at-1000,plan999:80};
+ write('v94_av_results',[row,{...row,id:'2',count:0},{...row,id:'3',predicted222:at+1}]);
+ HP222.annual(box,[]);if(!box.textContent.includes('1 / 2'))throw Error('forecast comparison');
+ write('v94_av_results',[])
+ }""")
  assert '100%' in t.locator('.totals221').inner_text()
  click('[data-period="30"]')
  snap('profile')
@@ -104,6 +125,45 @@ with sync_playwright() as p:
  click('.jumpChat15')
  t.wait_for_function('()=>{const n=document.querySelector(".chatLog96");return n.scrollHeight-n.clientHeight-n.scrollTop<3}')
  print('Simulated story pause, next story and latest message OK')
+ print('Atlas',t.evaluate("""()=>{const a=SPOTS_DB.filter(p=>!p.personal&&!p.custom);return [a.length,a.filter(p=>![p.lat,p.lon].every(Number.isFinite)||p.lat<35||p.lat>43||p.lon<25||p.lon>46).length,a.length-new Set(a.map(p=>p.lat+','+p.lon)).size,a.filter(p=>!p.bottom||p._seed?.estimated||p.bottom.toLocaleLowerCase('tr').includes('bilinmiyor')).length]}"""))
+ t.evaluate("""()=>{
+ const n=document.createElement('div');HP222.feedback(n,{unknown:true});HP222.feedback(n,{name:'Fake'});n.querySelector('button').click();
+ if(String(read('fishFeedback222',[]))!=='1,0,0,1')throw Error('feedback');
+ let draft='';HP222.trip(n,v=>draft=v);n.querySelectorAll('input').forEach((e,i)=>e.value=[2,1,90][i]);n.querySelector('details button').click();if(!draft.includes('3 '))throw Error('draft');
+ window.testStory()
+ }""")
+ t.locator('.pub-dialog input[type=file]').first.set_input_files(root/'logo-192.png')
+ t.locator('.studio222 canvas').wait_for()
+ def tool(name):t.locator('.studio222 button').filter(has_text=name).first.click()
+ tool('@')
+ click('.pick222 .pub-person')
+ tool('Saat' if not os.getenv('EN') else 'Time')
+ tool('Aa +')
+ t.locator('.studio222 input').first.fill('LRF')
+ tool('Uygula' if not os.getenv('EN') else 'Apply')
+ snap('editor')
+ assert t.locator('.studio222').evaluate('n=>n.scrollWidth<=n.clientWidth+2')
+ t.locator('.studio222 canvas').evaluate('n=>n.scrollIntoView({block:"center"})')
+ rect=t.locator('.studio222 canvas').bounding_box()
+ x,y=rect['x']+rect['width']/2,rect['y']+rect['height']*336/1280
+ t.mouse.move(x,y);t.mouse.down();t.mouse.move(x+10,y+60,steps=5);t.mouse.up()
+ click('.pub-dialog .pub-primary')
+ t.wait_for_function("()=>window.payload?.photo?.startsWith('data:image/jpeg')")
+ assert t.evaluate('payload.friends_only&&payload.photo.length<=350000')
+ t.evaluate('testPost()')
+ click('.tags222 button')
+ click('.pick222 .pub-person')
+ assert t.locator('textarea[name=body]').input_value().startswith('@Friend')
+ t.evaluate("""()=>{const f=document.querySelector('textarea[name=body]').form;
+ const v=f.encode222(f.elements.body.value);const n=document.createElement('div');
+ HP222.links(n,v+'<img>',()=>{});if(n.querySelector('img')||n.querySelector('button')?.textContent!=='@Friend')throw Error('tag link');
+ testComments()}""")
+ t.locator('.pub-comment-form input').press_sequentially('@')
+ click('.pick222 .pub-person')
+ assert t.locator('.pub-comment-form input').input_value().startswith('@Friend')
+ click('.pub-comment-form .pub-primary')
+ t.wait_for_function("()=>window.payload?.body?.startsWith('@[Friend](')")
+ print('Story, post, comment, shared report and feedback OK')
  assert not errors,errors
  print('Home, notification centre, theme, full map sheet, sorting and profile OK')
  b.close()

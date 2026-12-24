@@ -156,6 +156,14 @@ async function observations(p,s){
    if(sea)add(d,'p',tr11('Copernicus Marine · Günlük açık deniz modeli · ','Copernicus Marine · Daily offshore model · ')+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+tr11(' PSU · Akıntı ',' PSU · Current ')+sea.speed+' m/s'+(Number.isFinite(sea.direction)&&sea.direction>=0&&sea.direction<360?' · '+sea.direction+'°':''));
    if(!sea)add(d,'p',tr11('Doğrudan Marine · Son 36 saatte 10 km içinde kayıt yok.','Direct Marine · No records within 10 km in the last 36 hours.'))
   }
+  const health=fold(d,tr11('Kaynak güncelliği','Feed freshness'));
+  for(const [key,title] of [['stations','METAR'],['marine','Copernicus Marine'],['biology','Copernicus Bio']]){
+   if(s.fresh&&key!=='stations')continue;
+   const a=data?.[key]||[],at=a.reduce((n,r)=>Math.max(n,r.at),0);
+   add(health,'p',title+' · '+(at?a.length+tr11(' kayıt · en yeni ',' records · latest ')+new Date(at).toISOString().slice(0,16).replace('T',' ')+' UTC':tr11('Güncel kayıt yok','No fresh records')))
+  }
+  add(health,'small',tr11('Tüm ağ · İstasyonlar 2 saat, deniz modeli 36 saat geçerli.','Whole feed · Stations expire in 2 hours, marine data in 36 hours.'));
+  action(health,tr11('Şimdi yenile','Refresh now'),()=>{expires=0;return d.ontoggle()})
   }finally{delete d.dataset.loading}
  }
 }

@@ -131,6 +131,11 @@ function attach(){
  '<p>Otopark · '+E(fieldNote15(s.id)?.parking||'Bilinmiyor')+'<br>Gece ışığı · '+E(fieldNote15(s.id)?.light||'Bilinmiyor')+'<br>Ulaşım · '+E(fieldNote15(s.id)?.access||'Bilinmiyor')+'</p><button class="v4btn" id="note999">Saha notu ve fotoğraf</button> '+(!s.personal?'<button class="v4btn" id="report999">Hatalı konumu bildir</button>':'')+'</details>'+
  (s.fresh?'':'<details><summary>Yaklaşık deniz tabanı profili</summary><small>İşaretten suya doğru · 0° kuzey, 90° doğu. EMODnet / GEBCO yaklaşık modelidir. Seyir için kullanma.</small><input aria-label="Su yönü (derece)" type="number" min="0" max="360" value="'+(bearing(s)??'')+'" placeholder="Yön °"><p id="depthOut999" style="white-space:pre-line"></p><button class="v4btn" id="depthBtn999">Profili getir</button></details>')+rules;
  const status=by('check999');
+ if(s.gdw){
+  const p=document.createElement('small');
+  p.textContent=document.documentElement.lang==='en'?'GDW reference checked 24 Dec 2026. Shore access and bottom type unverified.':'GDW referans noktası 24 Aralık 2026 tarihinde karşılaştırıldı. Kıyı erişimi ve dip yapısı doğrulanmadı.';
+  status.after(p)
+ }
  by('note999').onclick=()=>{const a=document.querySelector('#shoreBook .shore-info');if(!a)return;for(let e=a;e;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;a.querySelector('details').open=true;a.scrollIntoView({block:'center'})};
  if(!s.personal&&s.id){const b=document.createElement('button');b.className='v4btn';b.textContent='Mera paylaşımları';b.onclick=()=>window.hpPosts999?.(s.name);by('note999').after(b)}
  if(by('depthBtn999'))by('depthBtn999').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await transect(s,by('depthOut999'))}finally{b.disabled=false}};
