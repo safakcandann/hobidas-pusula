@@ -137,77 +137,50 @@ function place14(parent,p,remove){
  const a=el96('a','',panel);a.href=url14(p);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Harita ↗'
  }
 }
-function content14(parent,text){const [body,p]=split14(text);if(body)line(parent,body);if(p)place14(parent,p)}
+function content14(parent,text){const [body,p]=split14(text);if(body)HP222.links(line(parent,''),body,profile);if(p)place14(parent,p)}
 function post14(f,area,body,initial=null){
- const wrap=document.createElement('div');wrap.className='post14';area.parentElement.after(wrap);
+ HP222.mentions(body,pick222);const wrap=document.createElement('div');wrap.className='post14';area.parentElement.after(wrap);
  const card=el96('div','',wrap);
  function set(p){card.replaceChildren();f.pin14=p;body.required=!p;body.maxLength=4000-(p?tag14(p).length+1:0);
  if(p){area.value=p.name;place14(card,p,()=>{if(area.value===p.name)area.value='';set(null)})}}
  area.addEventListener('input',()=>{if(f.pin14)set(null)});
  wrap.prepend(button('Mera konumu ekle',()=>choose14(set)));set(initial)
 }
-function with14(f,body,max){const v=[body.trim(),f.pin14?tag14(f.pin14):''].filter(Boolean).join('\n');
+function with14(f,body,max){if(f.encode222)body=f.encode222(body);const v=[body.trim(),f.pin14?tag14(f.pin14):''].filter(Boolean).join('\n');
  if(v.length>max)throw Error('Konuma yer açmak için metni kısalt.');return v}
 
-function editor14(f,x){
- const [file,area,access]=f.elements,submit=f.querySelector('.pub-primary'),panel=document.createElement('section');
- panel.className='edit14';file.parentElement.after(panel);
- panel.innerHTML='<canvas hidden aria-label="Hikâye önizlemesi"></canvas><input type="text" maxlength="100" placeholder="Fotoğrafa yazı ekle" aria-label="Fotoğraf yazısı"><div class="tools14"></div><small>Yazıyı fotoğrafta sürükle veya konumunu seç.</small><div class="tunes14"><label>Konum<select><option value=".2">Üst</option><option value=".5">Orta</option><option value=".76" selected>Alt</option></select></label><label>Stil<select><option>Gece</option><option>Krem</option><option>Orman</option></select></label><label>Işık<input type="range" min="-40" max="40" step="5" value="0"></label></div>';
- const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),caption=panel.querySelector('input'),tools=panel.querySelector('.tools14'),[pos,style]=panel.querySelectorAll('select'),light=panel.querySelector('[type=range]');
- let source,rotation=0,y=.76,cx=.5,clock='',weather='',place='',seq=0;
- const clockBtn=button('Saat',()=>{clock=clock?'':new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});draw()});
- const placeBtn=button('Mera',()=>{if(place){if(area.value===place)area.value='';place='';draw();return}
- choose14(p=>{place=p.name;area.value=place;if(p.id!==spot().id)weather='';draw()})});
- const forecast=x&&Number.isFinite(x.temp)&&Number.isFinite(x.wind)?'Tahmin '+x.time.slice(11,16)+' · '+Math.round(x.temp)+' °C · '+Math.round(x.wind)+' km/sa':'';
- const weatherBtn=button('Hava',()=>{weather=weather?'':forecast;draw()});
- const rotate=button('Döndür',()=>{rotation=(rotation+1)%4;draw()});
- tools.append(clockBtn,placeBtn,weatherBtn,rotate);
- const note=el96('small','',tools);
- area.addEventListener('input',()=>{place='';weather='';draw()});
- function draw(){
- const match=!!forecast&&(!area.value.trim()||area.value.trim()===spot().name);
- weatherBtn.disabled=!match;
- if(!match)weather='';
- note.textContent=match?'Hava tahmini · '+spot().name:'Bu bölge için güncel tahmin yok.';
- for(const [b,v] of [[clockBtn,clock],[weatherBtn,weather],[placeBtn,place]])b.setAttribute('aria-pressed',String(!!v));
- if(!source)return;
- const w=source.naturalWidth,h=source.naturalHeight,r=rotation%2;
- const scale=1050/Math.max(w,h);
- canvas.width=Math.max(1,Math.round((r?h:w)*scale));canvas.height=Math.max(1,Math.round((r?w:h)*scale));
- const W=canvas.width,H=canvas.height;
- ctx.save();ctx.translate(W/2,H/2);ctx.rotate(rotation*Math.PI/2);ctx.scale(scale,scale);ctx.drawImage(source,-w/2,-h/2);ctx.restore();
- if(+light.value){ctx.fillStyle=+light.value>0?'white':'black';ctx.globalAlpha=Math.abs(+light.value)/100;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
- const items=[caption.value.trim(),[clock,place].filter(Boolean).join(' · '),weather].filter(Boolean);if(!items.length)return;
- let size=Math.min(W*.058,H*.09),lines=[],pad,bw,bh;
- do{
- ctx.font='bold '+size+'px system-ui';lines=[];
- for(const item of items){let row='';for(const word of item.split(/\s+/)){
- if(row&&ctx.measureText(row+' '+word).width>W*.8){lines.push(row);row=''}
- for(const ch of (row?' ':'')+word){if(ctx.measureText(row+ch).width>W*.8){lines.push(row);row=''}row+=ch}}
- if(row)lines.push(row)}
- pad=size*.6;bw=Math.max(...lines.map(v=>ctx.measureText(v).width))+2*pad;bh=lines.length*size*1.3+pad*2;
- if(bh<H*.79||size<2)break;size*=.9
- }while(true);
- const left=Math.max(W*.03,Math.min(W*.97-bw,cx*W-bw/2)),top=Math.max(H*.04,Math.min(H*.92-bh,y*H-bh/2));
- const colors=[['#101d20df','#fff'],['#fff9e9ef','#173e32'],['#104537ed','#ffedba']][style.selectedIndex];
- ctx.fillStyle=colors[0];ctx.beginPath();if(ctx.roundRect)ctx.roundRect(left,top,bw,bh,pad*.78);else ctx.rect(left,top,bw,bh);ctx.fill();
- ctx.fillStyle=colors[1];ctx.textAlign='center';ctx.textBaseline='middle';
- lines.forEach((l,i)=>ctx.fillText(l,left+bw/2,top+pad+(i+.5)*size*1.3))
+function pick222(done,initial=''){
+ const stamp=epoch,dlg=el96('dialog','picker14 pick222',document.body);
+ const tr=(a,b)=>document.documentElement.lang==='en'?b:a;
+ dlg.setAttribute('aria-label',tr('Kişi etiketle','Tag someone'));
+ const head=el96('div','head14',dlg);line(head,tr('Kişi etiketle','Tag someone'),'strong');
+ head.append(button(tr('Kapat','Close'),()=>dlg.close()));
+ const input=el96('input','',dlg);input.type='search';input.placeholder=tr('İsim ara','Search by name');input.maxLength=50;input.value=initial;
+ input.setAttribute('aria-label',input.placeholder);
+ const list=el96('div','list14',dlg);let ticket=0,timer;
+ function show(rows){
+  list.replaceChildren();
+  for(const p of rows){
+   const name=String(p.name||'').replace(/[^\p{L}\p{M}\p{N}_ -]/gu,'').trim().slice(0,60);
+   if(!name||!p.owner||p.owner===auth())continue;
+   const b=button('',()=>{if(stamp!==epoch)return;dlg.close();done(name,p.owner)},'pub-person');
+   b.innerHTML=avatar(p);line(b,name,'b');line(b,'· '+p.owner.slice(-5),'small');list.append(b)
+  }
+  if(!list.childElementCount)line(list,tr('Sonuç yok','No results'))
  }
- function drag(e){const b=canvas.getBoundingClientRect();cx=(e.clientX-b.left)/b.width;y=(e.clientY-b.top)/b.height;pos.selectedIndex=-1;draw()}
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag(e)};
- canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))drag(e)};
- pos.onchange=()=>{cx=.5;y=+pos.value;draw()};style.onchange=light.oninput=caption.oninput=draw;
- file.onchange=async()=>{const n=++seq;canvas.hidden=true;source=null;rotation=0;submit.disabled=true;
- if(!file.files[0])return;
- try{const im=new Image();im.src=await compress(file.files[0]);await im.decode();if(n!==seq||!panel.isConnected)return;
- source=im;canvas.hidden=false;draw();submit.disabled=false;status('')
- }catch(e){if(n===seq&&panel.isConnected)error(e)}};
- draw();submit.disabled=true;
- return ()=>{if(!source)throw Error('Fotoğraf seç.');draw();
- if(!rotation&&!caption.value.trim()&&!clock&&!place&&!weather&&!Number(light.value))return source.src;
- for(let q=.9;q>.14;q-=.1){const src=canvas.toDataURL('image/jpeg',q);if(photoOk(src))return src}
- throw Error('Daha küçük fotoğraf seç.')}
+ async function find(){
+  const id=++ticket,q=input.value.trim().replace(/[%_\\]/g,'');
+  const cached=[...people.values()].filter(p=>p.name?.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))).slice(0,12);
+  show(cached);
+  try{
+   let a=table('profiles').select('owner,name,photo').order('name').limit(12);
+   if(q)a=a.ilike('name','%'+q+'%');
+   const rows=await query(a);if(id!==ticket||stamp!==epoch||!dlg.open)return;
+   show([...new Map([...cached,...rows].map(p=>[p.owner,p])).values()])
+  }catch{if(dlg.open&&id===ticket)line(list,tr('Arama çevrimdışı','Search offline'),'small')}
+ }
+ input.oninput=()=>{ticket++;clearTimeout(timer);timer=setTimeout(find,250)};
+ dlg.onclose=()=>{clearTimeout(timer);dlg.remove()};dlg.showModal();input.focus();find()
 }
 function gallery99(a,x,im){
  const photos=[x.photo,...(x.gallery||[]).filter(photoOk)];if(photos.length<2)return;
@@ -571,7 +544,7 @@ function commentButton981(x,k){
  }else refresh();
  return b;
 }
-function comments(x,k,refresh){if(x.legacy?!user:!gate())return;const ct=()=>x.legacy?db.from(k==='posts'?'hp_comments':'hp_market_comments'):table('comments'),col=x.legacy?'author':'owner';const uid=auth(),r=modal(k==='posts'?'Gönderi yorumları':'İlan yorumları'),s=dialogSeq,field=k==='posts'?'post_id':'listing_id';r.innerHTML='<div class="pub-comments"></div><form class="pub-comment-form"><label>Yorum<input name="body" required maxlength="500" placeholder="Yorum yaz veya soru sor"></label><button class="pub-primary">Gönder</button></form>';const out=r.firstElementChild,f=r.querySelector('form');async function reload(){refresh();try{const rows=(await query(ct().select('*').eq(field,x.id).order('created_at',{ascending:true}).limit(100))).map(v=>({...v,owner:v.owner||v.author}));await peopleFor(rows.map(v=>v.owner));if(s!==dialogSeq||auth()!==uid)return;out.replaceChildren();for(const v of rows){const a=document.createElement('article');a.append(person(v.owner));const p=document.createElement('p');p.textContent=v.body;a.append(p);if(v.owner===uid)a.append(button('Sil',async()=>{if(confirm('Yorum silinsin mi?'))try{await query(ct().delete().eq('id',v.id).eq(col,uid));await reload()}catch(e){error(e)}}));else if(!x.legacy)a.append(button('Bildir',()=>report(v,'comments')));out.append(a)}if(!rows.length)out.textContent='Henüz yorum yok.'}catch(e){if(s===dialogSeq)error(e)}}f.onsubmit=e=>{e.preventDefault();const val=String(new FormData(f).get('body')).trim();if(!val||auth()!==uid)return;action(f.querySelector('button'),async()=>{if(!x.legacy&&!await ensurePublicProfile())return;if(auth()!==uid)return;await query(ct().insert({[field]:x.id,body:val}));f.reset();await reload()})};reload()}
+function comments(x,k,refresh){if(x.legacy?!user:!gate())return;const ct=()=>x.legacy?db.from(k==='posts'?'hp_comments':'hp_market_comments'):table('comments'),col=x.legacy?'author':'owner';const uid=auth(),r=modal(k==='posts'?'Gönderi yorumları':'İlan yorumları'),s=dialogSeq,field=k==='posts'?'post_id':'listing_id';r.innerHTML='<div class="pub-comments"></div><form class="pub-comment-form"><label>Yorum<input name="body" required maxlength="500" placeholder="Yorum yaz veya soru sor"></label><button class="pub-primary">Gönder</button></form>';const out=r.firstElementChild,f=r.querySelector('form');HP222.mentions(f.elements.namedItem('body'),pick222);async function reload(){refresh();try{const rows=(await query(ct().select('*').eq(field,x.id).order('created_at',{ascending:true}).limit(100))).map(v=>({...v,owner:v.owner||v.author}));await peopleFor(rows.map(v=>v.owner));if(s!==dialogSeq||auth()!==uid)return;out.replaceChildren();for(const v of rows){const a=document.createElement('article');a.append(person(v.owner));const p=document.createElement('p');HP222.links(p,v.body,profile);a.append(p);if(v.owner===uid)a.append(button('Sil',async()=>{if(confirm('Yorum silinsin mi?'))try{await query(ct().delete().eq('id',v.id).eq(col,uid));await reload()}catch(e){error(e)}}));else if(!x.legacy)a.append(button('Bildir',()=>report(v,'comments')));out.append(a)}if(!rows.length)out.textContent='Henüz yorum yok.'}catch(e){if(s===dialogSeq)error(e)}}f.onsubmit=e=>{e.preventDefault();const val=f.encode222(String(new FormData(f).get('body')).trim());if(!val||auth()!==uid)return;if(val.length>500)return alert('Etiketlerle birlikte en fazla 500 karakter.');action(f.querySelector('.pub-primary'),async()=>{if(!x.legacy&&!await ensurePublicProfile())return;if(auth()!==uid)return;await query(ct().insert({[field]:x.id,body:val}));f.reset();await reload()})};reload()}
 function report(x,k){if(!gate())return;const r=modal('İçeriği bildir');r.innerHTML='<form><label>Bildirme nedeni<textarea name="reason" required maxlength="500" placeholder="Örn. spam, uygunsuz içerik, şüpheli ilan"></textarea></label><button class="pub-primary">Bildir</button></form>';const f=r.querySelector('form'),field={posts:'post_id',listings:'listing_id',comments:'comment_id'}[k];f.onsubmit=e=>{e.preventDefault();action(f.querySelector('button'),async()=>{if(!await ensurePublicProfile())return;await query(table('reports').insert({[field]:x.id,reason:String(new FormData(f).get('reason')).trim()}));f.reset();status('Bildirim kaydedildi.')})}}
 window.hpReadReports13=async area=>{
  if(!valid())throw Error('auth');
@@ -758,7 +731,7 @@ function addStory(){
  const choice=el96('select','',f);choice.setAttribute('aria-label','Hikâye bilgi kartı');choice.add(new Option('Kart ekleme',''));
  if(x&&Number.isFinite(x.temp)&&Number.isFinite(x.wind)){const label='Hava · '+x.time.replace('T',' ')+' · '+x.temp+' °C · '+x.wind+' km/sa';choice.add(new Option(label,label))}
  if(last){const label='Son av · '+(HP6_FISH.find(t=>t[0]===last.species)?.[1]||last.species)+' · '+last.count+' adet · '+last.minutes+' dk';choice.add(new Option(label,label))}
- const submit=f.querySelector('button'),area=f.elements[1],audience=f.elements[2];submit.before(choice);const render14=editor14(f,x);
+ const submit=f.querySelector('button'),area=f.elements[1],audience=f.elements[2];submit.before(choice);const render14=HP222.editor(f,x,{choose:choose14,pick:pick222,compress,photoOk,place:spot().personal||spot().custom?'':spot().name,catchText:last?'🎣 '+(HP6_FISH.find(t=>t[0]===last.species)?.[1]||last.species)+' × '+last.count+' · '+last.minutes+' dk':''});
  f.onsubmit=e=>{e.preventDefault();action(submit,async()=>{const photo=render14();if(s!==dialogSeq||!await ensurePublicProfile())return;await query(table('stories').insert({photo,card999:choice.value||null,area:area.value.trim(),friends_only:audience.value==='friends'}));d.close();renderPublic()})}
 }
 let cleanup96=()=>{},waiting96=new URLSearchParams(location.search).get('hpnotify');
@@ -880,6 +853,12 @@ function history11(form,uid,peer){
     }catch{if(grid.isConnected)line(grid,t('Fotoğraflar alınamadı.','Could not load photos.'))}
    };
    const key=['hp11_trip',uid,peer,trip.id].join(':');
+   HP222.trip(item,report=>{
+    const msg=form.querySelector('input[aria-label="Özel mesaj"]')||form.querySelector('input:not([type=file])'),m=form.invitation16?.(trip);
+    if(!m||uid!==auth()||!msg)return;
+    if(msg.value.trim()&&!confirm(t('Mevcut taslak değiştirilsin mi?','Replace current draft?')))return;
+    panel.close();form.reply(m);msg.value=report;msg.dispatchEvent(new Event('input',{bubbles:true}));msg.focus()
+   });
    label.append(t(' Birlikte avlandık',' We fished together'));
    try{input.checked=localStorage.getItem(key)==='1'}catch{input.disabled=true}
    input.onchange=()=>{

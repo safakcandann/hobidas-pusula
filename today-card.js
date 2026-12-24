@@ -96,7 +96,7 @@ function remember(box){
  const r=last?.main;if(!r||r.s.id!==box.dataset.spot)return;
  const P=window.HP94.parseTime,start=P(r.w.start),end=P(r.w.end);if(!Number.isFinite(start)||!Number.isFinite(end))return;
  const lure=window.HPLure?.pick(r.p.id,window.HPLure.context(r.w.first,r.s,window.HP94.light(r.w.first)),[])?.main;
- setPending({spot:r.s.id,spotName:r.s.name,fish:r.p.id,start,end,lure:lure?window.HPLure.line(lure):''});
+ setPending({predicted222:Date.now(),plan999:r.w.value,spot:r.s.id,spotName:r.s.name,fish:r.p.id,start,end,lure:lure?window.HPLure.line(lure):''});
 }
 function askHtml(){
  if(Date.now()<thanks)return '<div class="hp-today-ask"><p>Kaydedildi. Teşekkürler.</p><small>Sonraki öneriler bu kayda göre ayarlanır.</small></div>';
@@ -115,7 +115,7 @@ function saveResult(v){
  const rows=read('v94_av_results',[]),list=Array.isArray(rows)?rows:[];
  if(list.some(r=>r.spotId===q.spot&&r.species===q.fish&&r.at===q.start)){setPending(null);return}
  const id=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2);
- if(write('v94_av_results',[...list,{id,spotId:q.spot,species:q.fish,at:q.start,minutes,count:v==='1'?1:0,method:'Bugün kartı',lure:String(q.lure||'').slice(0,100),model:null}])){setPending(null);thanks=Date.now()+8000;window.dispatchEvent(new Event('hp-session-saved'))}
+ if(write('v94_av_results',[...list,{id,spotId:q.spot,species:q.fish,at:q.start,minutes,count:v==='1'?1:0,method:'Bugün kartı',lure:String(q.lure||'').slice(0,100),model:null,...(q.predicted222<=q.start&&Number.isFinite(q.plan999)?{predicted222:q.predicted222,plan999:q.plan999}:{})}])){setPending(null);thanks=Date.now()+8000;window.dispatchEvent(new Event('hp-session-saved'))}
  else window.showToast?.('Kayıt yapılamadı. Tekrar dene.');
 }
 function render(box,r){
@@ -127,7 +127,9 @@ function render(box,r){
   const k=box.querySelector('.hp-today-k');if(k)k.textContent=day?'YARIN İÇİN ÖNERİ':'BUGÜN İÇİN ÖNERİ';
   tabs(box)
  }
- if(r.main){window.HPCoast?.recommend(box,r.ranked,day);window.HP16?.home(box,r.main);window.HP17?.home(box,r.main,day);window.HP221?.home(box)}
+ if(r.main){window.HPCoast?.recommend(box,r.ranked,day);window.HP16?.home(box,r.main);window.HP17?.home(box,r.main,day);window.HP221?.home(box);
+ box.querySelector('.start17')?.addEventListener('click',()=>{if(!read('v5_live',null))remember(box)},{capture:true})}
+ window.HP222?.home(box);
  const ask=askHtml();if(ask)box.insertAdjacentHTML('afterbegin',ask);
 }
 function draw(box,r){

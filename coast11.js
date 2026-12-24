@@ -27,7 +27,14 @@ function calendar(parent,s){
  months.onchange=render;d.ontoggle=()=>{if(d.open)render()};
  el('p',d,tr('Sezon, av izni anlamına gelmez. Boylar seçili deniz türlerinin alt sınırıdır. Yerel yasakları ve güncel tebliği kontrol et.','Season estimates do not imply permission. Minimum sizes cover selected marine species. Check local restrictions.'));
  if(!s.fresh)el('p',d,tr('Kalkan · 45 cm · 15 Nisan–15 Haziran av yasağı','Turbot · 45 cm · closed 15 April–15 June'));
- const a=el('a',d,tr('6/2 Tebliğ · sınırları incele ↗','Regulation 6/2 ↗'));a.href='https://hukukegitim.com/mevzuat/teblig/6-2-numarali-amator-amacli-su-urunleri-avciliginin-duzenlenmesi-hakkinda-teblig-teblig-no';a.target='_blank';a.rel='noopener noreferrer';
+ if(!s.fresh){
+  el('p',d,tr('Dil balığı · 1 Şubat–14 Mart kapalı. İstanbul ve Çanakkale boğazlarının trafik ayırım şeritlerinde av yasak.','Sole · closed 1 February–14 March. Fishing is prohibited in the traffic separation lanes of the Istanbul and Çanakkale straits.'));
+  if(/Antalya|Kemer/i.test([s.city,s.province,s.name,s.region].join(' ')))el('p',d,tr('Üç Adalar · Yasak alanın sınırlarını Harita 23 ile karşılaştır.','Üç Adalar · Check the restricted area on Map 23.'))
+ }else el('p',d,tr('Karaya bağlı olmayan, serbest hareketli yüzen adalara çıkarak avlanmak yasak.','Fishing from freely floating islands detached from land is prohibited.'));
+ const amendment=el('a',d,tr('16 Eylül 2026 · Değişiklik ve haritalar ↗','16 Sep 2026 · Amendment and maps ↗'));
+ amendment.href='https://www.resmigazete.gov.tr/eskiler/2026/09/20260916-5.pdf';amendment.target='_blank';amendment.rel='noopener noreferrer';
+ el('br',d);
+ const a=el('a',d,tr('6/2 Tebliğ · sınırları incele ↗','Regulation 6/2 ↗'));a.href='https://www.resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm';a.target='_blank';a.rel='noopener noreferrer';
 }
 function place(root,s){
  calendar(root,s);
