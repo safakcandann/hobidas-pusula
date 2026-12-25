@@ -61,7 +61,7 @@ html body dialog.compose223 .sourceActions223 p{color:#cde4e0!important;font:14p
 body dialog.compose223 .studio222:not([hidden]){display:grid;grid-template-rows:48px minmax(0,1fr) 54px;gap:6px;background:#05080b;border-radius:0;padding-inline:5px}
 .compose223 :is(.top223,.foot223,.icons223,.dockTop223){display:flex;align-items:center;justify-content:space-between;gap:7px;padding-inline:4px}
 .compose223 .stage223{display:grid;place-items:center;container-type:size;overflow:hidden}
-body .compose223 .stage223 canvas{width:min(100cqw,56.25cqh);max-height:100%;height:auto;aspect-ratio:9/16;border-radius:16px}
+body .compose223 .stage223 canvas{width:min(100%,calc((100dvh - 150px)*.5625));width:min(100cqw,56.25cqh);max-height:100%;height:auto;aspect-ratio:9/16;border-radius:16px}
 html body dialog.compose223 .foot223 button.next223:not(.pub-primary){background:#86efd0!important;color:#062b27!important;flex-direction:row-reverse;padding-inline:17px!important}
 .compose223 .dock223{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));left:8px;right:8px;border:1px solid #ffffff22;border-radius:24px;background:#131d24ed;backdrop-filter:blur(18px);padding:10px;max-height:40dvh;overflow:auto}
 .compose223 .dock223:has(input:focus){top:12%;bottom:auto}

@@ -26,7 +26,7 @@ function info(p){
  window.HP22?.settings(p);
  const d=fold(p,t('Hakkında ve iletişim','About and contact'));
  for(const a of document.querySelectorAll('.legal17 footer a')){const row=add(d,'p');row.append(a.cloneNode(true))}
- add(d,'small','Hobidaş Pusula · 22.2.1')
+ add(d,'small','Hobidaş Pusula · 23.0.0')
 }
 function locationLine(){
  const node=$('hp53gps'),row=node?.parentElement;if(!row||$('loc17'))return;

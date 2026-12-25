@@ -37,6 +37,14 @@ body #hpGearResults.tiles17 .hp91-copy b{display:-webkit-box!important;-webkit-l
 body #hpGearResults.tiles17 .hp91-copy small{color:var(--soft10)!important;line-height:1.4!important}
 body #hpGearResults.tiles17 .hp91-fav[aria-pressed=true]{color:#f2ce78!important;background:#073d35!important}
 body #hpGearResults.tiles17 .hp91-select:has(.placeholder17) .hp91-copy:before{order:5}
+#transfer23{margin:16px 0;padding:16px;background:linear-gradient(135deg,#0e3838,#101f32);color:#f0fffa;border-radius:20px}
+body #transfer23 :is(p,small,b,strong){color:#e4fff8!important;white-space:pre-line;line-height:1.5}
+#transfer23>div:first-of-type{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+#transfer23>div>div{border-radius:12px;background:#ffffff10;padding:8px}
+#transfer23 b{display:block;font-size:21px}
+#transfer23>div+small{font-size:12px}
+#transfer23 p{font-size:14px}
+#transfer23 button.chip17{background:#adf6dd!important;color:#102e2e!important;border:0!important;margin:4px 3px;padding:10px}
 .record221{padding:16px;margin:14px 0;border-radius:20px;background:var(--surface10);border:1px solid var(--line10);color:var(--ink10)}
 .record221 small{display:block;font-size:12px;color:var(--soft10)}
 .filter221,.badges221{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
