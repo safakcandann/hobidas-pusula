@@ -41,26 +41,72 @@ function links(p,str,open){
 }
 function editor(f,x,{choose,pick,compress,photoOk,place,catchText}){
  const file=f.elements[0],submit=f.querySelector('.pub-primary'),pane=add(f,'section',null,'studio222');
- file.parentElement.after(pane);submit.disabled=true;pane.hidden=true;
- const canvas=add(pane,'canvas'),W=canvas.width=720,H=canvas.height=1280,c=canvas.getContext('2d');
+ const dialog=f.closest('dialog'),[galleryLabel,areaLabel,whoLabel,privacy,card]=f.children;
+ dialog.classList.add('compose223');
+ const holder=add(f,'div',null,'source223'),camera=add(galleryLabel,'input');
+ camera.type='file';camera.accept='image/*';camera.setAttribute('capture','environment');
+ galleryLabel.hidden=true;file.required=false;
+ const icons={
+  camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  image:'M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4 M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  sticker:'M5 3h14q2 0 2 2v9l-7 7H5q-2 0-2-2V5q0-2 2-2 M14 21v-5q0-2 2-2h5 M8 9h.1 M15 9h.1 M8 13q2 2 4 1',
+  adjust:'M4 7h5m4 0h7M4 17h10m4 0h2 M9 5v4h4V5z M14 15v4h4v-4z',
+  back:'M15 5l-7 7 7 7',close:'M6 6l12 12M6 18L18 6',next:'M4 12h16m-6-6 6 6-6 6'
+ };
+ function icon(parent,key,title,run,show=false){
+  const b=btn(parent,'',run);b.setAttribute('aria-label',title);b.title=title;
+  b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
+  if(show)add(b,'span',title);return b
+ }
+ function leave(){if(!image||confirm(t('Düzenlemeler silinsin mi?','Discard edits?')))dialog.close()}
+ icon(holder,'close',t('Kapat','Close'),leave).classList.add('exit223');
+ const intro=add(holder,'div',null,'intro223');
+ add(intro,'small','HOBİDAŞ  /  PUSULA');
+ add(intro,'h2',t('Hikâyen','Your story'));
+ const shutter=icon(holder,'camera',t('Fotoğraf çek','Take photo'),()=>camera.click());
+ shutter.classList.add('shutter223');
+ const bottom=add(holder,'div',null,'sourceActions223');
+ const hint=add(bottom,'p',t('Fotoğraf çek veya galeriden seç','Take a photo or pick from your gallery'));
+ hint.setAttribute('role','status');
+ icon(bottom,'image',t('Galeriden seç','Choose from gallery'),()=>file.click(),true);
+ const sheet=add(f,'section',null,'share223');
+ const back=icon(sheet,'back',t('Düzenle','Edit'),()=>{sheet.hidden=true;pane.hidden=false;draw() },true);
+ const preview=add(sheet,'img');preview.alt=t('Hikâye önizlemesi','Story preview');
+ const options=add(sheet,'details');add(options,'summary',t('Bölge ve bilgi kartı','Area and info card'));
+ options.append(areaLabel,card);sheet.append(whoLabel,options,privacy,submit);
+ sheet.hidden=pane.hidden=submit.disabled=true;
+ f.addEventListener('submit',e=>{if(sheet.hidden||submit.disabled||e.submitter!==submit){e.stopImmediatePropagation();e.preventDefault()}});
+ const top=add(pane,'div',null,'top223');
+ icon(top,'close',t('Kapat','Close'),leave);
+ const rail=add(top,'div',null,'icons223');
+ btn(rail,'Aa',()=>{select(null);panel('text');edit.focus()}).ariaLabel=t('Yazı ekle','Add text');
+ icon(rail,'sticker',t('Etiketler','Stickers'),()=>panel('stickers')).classList.add('stickers223');
+ icon(rail,'adjust',t('Fotoğraf ayarları','Photo adjustments'),()=>panel('adjust')).classList.add('adjust223');
+ const stage=add(pane,'div',null,'stage223');
+  const canvas=add(stage,'canvas'),W=canvas.width=720,H=canvas.height=1280,c=canvas.getContext('2d');
  canvas.setAttribute('aria-label',t('Fotoğraf üzerindeki etiketleri sürükle','Drag stickers on the photo'));
- const note=add(pane,'small',t('Etiketi sürükle · Boyutu ve rengi değiştir','Drag a sticker · Adjust size and colour'));
+ const foot=add(pane,'div',null,'foot223');
+ icon(foot,'image',t('Fotoğraf değiştir','Replace photo'),()=>file.click());
+ const note=add(foot,'small',t('İki parmakla yakınlaştır','Pinch to zoom'));
+ const next=icon(foot,'next',t('İleri','Next'),()=>{
+  try{if(!row.hidden)writeText();panel('');preview.src=render();pane.hidden=true;sheet.hidden=false;back.focus({preventScroll:true})}catch(e){alert(e.message)}
+ },true);next.classList.add('next223');
  const tools=add(pane,'div',null,'rail222'),row=add(pane,'div',null,'rail222'),edit=add(row,'input');
  edit.placeholder=t('Fotoğrafa yaz…','Write on photo…');edit.maxLength=100;edit.setAttribute('aria-label',edit.placeholder);
- let image,layers=[],active,angle=0,fit=true,tone=0,seq=0,drag,history=[];
+ let image,layers=[],active,angle=0,fit=false,tone=0,seq=0,drag,history=[],zoom=1,dx=0,dy=0;
  const palettes=[['#081c28ec','#fff'],['#fff7de','#152d2c'],['#83ffd3','#072320'],['#ffb093','#401622']];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function save(){history.push(JSON.stringify({layers,angle,fit,tone,light:light.value}));if(history.length>24)history.shift()}
- function select(l){active=l;edit.value=l?.type==='text'?l.text:'';size.value=l?.size||40;draw()}
+ function save(){history.push(JSON.stringify({layers,angle,fit,zoom,dx,dy,tone,light:light.value}));if(history.length>24)history.shift()}
+ function select(l){active=l;edit.value=l?.type==='text'?l.text:'';size.value=l?.size||40;panel(l?'layer':'');draw()}
  function put(text,type='text'){
   if(!text||layers.length>=12){note.textContent=t('En fazla 12 etiket','Up to 12 stickers');return}
   save();const l={text,type,x:W/2,y:170+layers.length*83,size:40,color:layers.length%4};layers.push(l);select(l)
  }
  function writeText(){const s=edit.value.trim();if(!s)return;
-  if(active?.type==='text'){save();active.text=s;draw()}else put(s)}
+  if(active?.type==='text'){save();active.text=s;panel('layer');draw()}else put(s)}
  btn(row,t('Uygula','Apply'),writeText);
  edit.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();writeText()}};
- btn(tools,'Aa +',()=>{select(null);edit.focus()});
+
  btn(tools,'@',()=>pick(name=>put('@'+name,'person'))).ariaLabel=t('Kişi etiketle','Tag someone');
  btn(tools,t('⌖ Mera','⌖ Spot'),()=>choose(p=>put('⌖ '+p.name,'place')));
  if(place&&x&&[x.wind,x.temp].every(Number.isFinite)&&Math.abs(Date.now()-HP94.parseTime(x.time))<3600000)
@@ -75,18 +121,35 @@ function editor(f,x,{choose,pick,compress,photoOk,place,catchText}){
  btn(bar,t('Renk','Colour'),()=>{if(active){save();active.color=(active.color+1)%4;draw()}});
  btn(bar,t('Taşı','Move'),()=>{if(active){save();active.y=active.y>900?180:active.y+350;draw()}});
  btn(bar,t('Sil','Delete'),()=>{if(active){save();layers=layers.filter(l=>l!==active);select(null)}});
- btn(bar,'↶',()=>{if(history.length){const a=JSON.parse(history.pop());({layers,angle,fit,tone}=a);light.value=a.light;select(null)}}).ariaLabel=t('Geri al','Undo');
+ const undo=btn(rail,'↶',()=>{if(history.length){const a=JSON.parse(history.pop());({layers,angle,fit,zoom,dx,dy,tone}=a);light.value=a.light;select(null)}});undo.ariaLabel=t('Geri al','Undo');
  const fx=add(pane,'div',null,'rail222');
- btn(fx,t('Döndür','Rotate'),()=>{save();angle=(angle+1)%4;draw()});
- btn(fx,t('Sığdır / Doldur','Fit / Fill'),()=>{save();fit=!fit;draw()});
+ btn(fx,t('Döndür','Rotate'),()=>{save();angle=(angle+1)%4;reset()});
+ btn(fx,t('Sığdır / Doldur','Fit / Fill'),()=>{save();fit=!fit;reset()});
  const filter=btn(fx,t('Doğal','Natural'),()=>{save();tone=(tone+1)%3;draw()});
  add(fx,'small','☀');const light=slider(fx,t('Işık','Light'),-40,40,0);light.oninput=()=>draw();
+ const pencil=btn(bar,'Aa',()=>{panel('text');edit.focus()});
+ const dock=add(pane,'div',null,'dock223');
+ const dockTop=add(dock,'div',null,'dockTop223'),title=add(dockTop,'strong');
+ icon(dockTop,'close',t('Kapat','Close'),()=>{if(!row.hidden)edit.value=active?.type==='text'?active.text:'';panel('')});
+ dock.append(row,tools,fx,bar);
+ function panel(mode){
+  const labels={text:t('Yazı','Text'),stickers:t('Etiketler','Stickers'),adjust:t('Fotoğraf','Photo'),layer:t('Etiketi düzenle','Edit sticker')};
+  title.textContent=labels[mode]||'';dock.hidden=!mode;row.hidden=mode!=='text';tools.hidden=mode!=='stickers';fx.hidden=mode!=='adjust';bar.hidden=mode!=='layer';pencil.hidden=active?.type!=='text';
+  if(mode==='text')edit.value=active?.type==='text'?active.text:''
+ }
+ function reset(){dx=dy=0;zoom=1;draw()}
+ const scale=slider(fx,t('Yakınlaştır','Zoom'),100,400,100);scale.oninput=()=>{zoom=+scale.value/100;draw()};
+ scale.before(document.createTextNode('⊕'));
+ btn(fx,t('Sıfırla','Reset'),()=>{save();fit=false;tone=angle=0;light.value=0;reset()});
  function draw(clean=false){
   if(!image)return;
   filter.textContent=[t('Doğal','Natural'),t('Gün batımı','Sunset'),t('Okyanus','Ocean')][tone];
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#173e4d');bg.addColorStop(1,'#050d19');c.fillStyle=bg;c.fillRect(0,0,W,H);
-  c.save();c.translate(W/2,H/2);c.rotate(angle*Math.PI/2);
-  const w=image.width,h=image.height,k=(fit?Math.min:Math.max)((angle%2?H:W)/w,(angle%2?W:H)/h);
+  scale.value=zoom*100;
+  const w=image.width,h=image.height,k=zoom*(fit?Math.min:Math.max)((angle%2?H:W)/w,(angle%2?W:H)/h);
+  const mx=Math.abs((angle%2?h:w)*k-W)/2,my=Math.abs((angle%2?w:h)*k-H)/2;
+  dx=clamp(dx,-mx,mx);dy=clamp(dy,-my,my);
+  c.save();c.translate(W/2+dx,H/2+dy);c.rotate(angle*Math.PI/2);
   c.scale(k,k);c.drawImage(image,-w/2,-h/2);c.restore();
   if(tone){c.fillStyle=tone===1?'#ff762027':'#227bff28';c.fillRect(0,0,W,H)}
   c.globalAlpha=Math.abs(+light.value)/100;c.fillStyle=+light.value>0?'white':'black';c.fillRect(0,0,W,H);c.globalAlpha=1;
@@ -104,18 +167,46 @@ function editor(f,x,{choose,pick,compress,photoOk,place,catchText}){
   }
  }
  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
- canvas.onpointerdown=e=>{const [x,y]=point(e),l=[...layers].reverse().find(a=>Math.abs(x-a.x)<=a.w/2&&Math.abs(y-a.y)<=a.h/2);
-  select(l);if(!l)return;save();drag=[x-l.x,y-l.y];canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!active||!drag||!canvas.hasPointerCapture(e.pointerId))return;const [x,y]=point(e);active.x=x-drag[0];active.y=y-drag[1];draw()};
- canvas.onlostpointercapture=()=>drag=null;
- file.onchange=async()=>{const n=++seq;image=null;submit.disabled=pane.hidden=true;if(!file.files[0])return;
-  try{const im=new Image();im.src=await compress(file.files[0]);await im.decode();if(n!==seq||!pane.isConnected)return;
-   image=im;layers=[];history=[];tone=angle=0;light.value=0;fit=true;pane.hidden=submit.disabled=false;select(null)
-  }catch(e){if(n===seq)alert(e.message)}};
- return ()=>{if(!image)throw Error(t('Fotoğraf seç','Choose a photo'));
-  if(edit.value.trim()&&edit.value.trim()!==active?.text)writeText();
+ const points=new Map();
+ function begin(){
+  const [[x,y],second]=points.values();
+  if(second){
+   const [a,b]=second;drag={dist:Math.max(1,Math.hypot(a-x,b-y)),zoom,dx,dy,x:(a+x)/2,y:(b+y)/2}
+  }else drag={x,y,dx,dy,lx:active?.x,ly:active?.y}
+ }
+ canvas.onpointerdown=e=>{
+  if(points.size>=2)return;
+  dock.style.visibility='hidden';const [x,y]=point(e);points.set(e.pointerId,[x,y]);canvas.setPointerCapture(e.pointerId);
+  if(points.size===1){save();select([...layers].reverse().find(a=>Math.abs(x-a.x)<=a.w/2&&Math.abs(y-a.y)<=a.h/2))}
+  else select(null);
+  begin()
+ };
+ canvas.onpointermove=e=>{
+  if(!points.has(e.pointerId))return;
+  points.set(e.pointerId,point(e));const [[x,y],second]=points.values();
+  if(second){
+   const [a,b]=second;zoom=clamp(drag.zoom*Math.hypot(a-x,b-y)/drag.dist,1,4);
+   dx=(x+a)/2-W/2-(drag.x-W/2-drag.dx)*zoom/drag.zoom;
+   dy=(y+b)/2-H/2-(drag.y-H/2-drag.dy)*zoom/drag.zoom
+  }else if(active){active.x=drag.lx+x-drag.x;active.y=drag.ly+y-drag.y}
+  else {dx=drag.dx+x-drag.x;dy=drag.dy+y-drag.y}
+  draw()
+ };
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(points.delete(e.pointerId)&&points.size)begin();if(!points.size)dock.style.visibility=''};
+ file.onchange=camera.onchange=async e=>{
+  const source=e.currentTarget,photo=source.files[0];if(!photo)return;source.value='';
+  if(image&&!confirm(t('Fotoğrafı değiştirip düzenlemeleri silmek istiyor musun?','Replace photo and clear edits?')))return;
+  const n=++seq;hint.textContent=t('Hazırlanıyor…','Preparing…');next.disabled=true;
+  try{const im=new Image();im.src=await compress(photo);await im.decode();if(n!==seq||!pane.isConnected||!dialog.open)return;
+   image=im;layers=[];history=[];tone=angle=0;light.value=0;fit=false;holder.hidden=true;pane.hidden=submit.disabled=false;reset();select(null)
+  }catch(e){if(n===seq)alert(e.message)}
+  finally{if(n===seq){hint.textContent=t('Fotoğraf çek veya galeriden seç','Take a photo or pick from your gallery');next.disabled=false}}
+ };
+ function render(){if(!image)throw Error(t('Fotoğraf seç','Choose a photo'));
+
   draw(true);try{for(let q=.9;q>.14;q-=.1){const v=canvas.toDataURL('image/jpeg',q);if(photoOk(v))return v}
-   throw Error(t('Daha küçük bir fotoğraf seç','Choose a smaller image'))}finally{draw()}}
+   throw Error(t('Daha küçük bir fotoğraf seç','Choose a smaller image')) }finally{draw()}}
+ return render
 }
 function home(box){
  const choices=[['LRF',t('Hafif takım · Mikro jig ve silikonlarını kontrol et.','Light tackle · Check micro jigs and plastics.')],['Spin',t('Atış öncesi lideri ve sahtenin iğnelerini kontrol et.','Check your leader and lure hooks.')],['Surf',t('Yem, kurşun ve şok liderini hazırla.','Pack bait, weights and shock leader.')],[t('Tatlı su','Freshwater'),t('Suyun yerel kapanış tarihini kontrol et.','Check local closed seasons.')]];

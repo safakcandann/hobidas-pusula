@@ -132,13 +132,28 @@ with sync_playwright() as p:
  let draft='';HP222.trip(n,v=>draft=v);n.querySelectorAll('input').forEach((e,i)=>e.value=[2,1,90][i]);n.querySelector('details button').click();if(!draft.includes('3 '))throw Error('draft');
  window.testStory()
  }""")
+ assert not t.locator('.compose223 .pub-primary').is_visible()
+ assert t.locator('.source223').bounding_box()['x']>=0
+ assert t.locator('.shutter223').is_visible()
  t.locator('.pub-dialog input[type=file]').first.set_input_files(root/'logo-192.png')
  t.locator('.studio222 canvas').wait_for()
  def tool(name):t.locator('.studio222 button').filter(has_text=name).first.click()
+ assert t.locator('.studio222 canvas').bounding_box()['width']>=300
+ t.locator('.studio222 canvas').evaluate('''c=>{
+ const fire=(type,id,x,y)=>{const r=c.getBoundingClientRect();c.dispatchEvent(new PointerEvent(type,{pointerId:id,clientX:r.left+x,clientY:r.top+y}))};
+ const capture=c.setPointerCapture;c.setPointerCapture=()=>{};
+ fire('pointerdown',5,120,180);fire('pointerdown',6,160,180);fire('pointermove',6,200,180);
+ fire('pointerup',6,200,180);fire('pointerup',5,120,180);c.setPointerCapture=capture
+ }''')
+ assert t.locator('.studio222 input[max="400"]').input_value()=='200'
+ click('.icons223 button:last-child')
+ assert t.locator('.studio222 input[max="400"]').input_value()=='100'
+ click('.stickers223')
  tool('@')
  click('.pick222 .pub-person')
+ click('.stickers223')
  tool('Saat' if not os.getenv('EN') else 'Time')
- tool('Aa +')
+ click('.icons223 button')
  t.locator('.studio222 input').first.fill('LRF')
  tool('Uygula' if not os.getenv('EN') else 'Apply')
  snap('editor')
@@ -147,6 +162,9 @@ with sync_playwright() as p:
  rect=t.locator('.studio222 canvas').bounding_box()
  x,y=rect['x']+rect['width']/2,rect['y']+rect['height']*336/1280
  t.mouse.move(x,y);t.mouse.down();t.mouse.move(x+10,y+60,steps=5);t.mouse.up()
+ click('.next223')
+ click('.share223 button')
+ click('.next223')
  click('.pub-dialog .pub-primary')
  t.wait_for_function("()=>window.payload?.photo?.startsWith('data:image/jpeg')")
  assert t.evaluate('payload.friends_only&&payload.photo.length<=350000')
