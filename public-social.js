@@ -735,7 +735,7 @@ function addStory(){
  f.onsubmit=e=>{e.preventDefault();action(submit,async()=>{const photo=render14();if(s!==dialogSeq||!await ensurePublicProfile())return;await query(table('stories').insert({photo,card999:choice.value||null,area:area.value.trim(),friends_only:audience.value==='friends'}));d.close();renderPublic()})}
 }
 let cleanup96=()=>{},waiting96=new URLSearchParams(location.search).get('hpnotify');
-function endView(){refreshInbox13=null;cleanup96();cleanup96=()=>{};d.classList.remove('chat96','story96')}
+function endView(){refreshInbox13=null;cleanup96();cleanup96=()=>{};d.classList.remove('chat96','story96','compose223')}
 d.addEventListener('close',()=>{if(!d.open){++dialogSeq;endView()}});
 const el96=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;parent.append(e);return e};
 const memberName=id=>people.get(id)?.name||oldPeople.get(id)?.name||'Hobidaş';

@@ -20,3 +20,62 @@ body .mention222{display:inline!important;padding:2px 4px!important;min-height:0
 .hp-today-wait:after,.slot10:empty:after{content:"";display:block;height:54px;margin:12px 0;border-radius:10px;background:linear-gradient(110deg,#879fa522 25%,#869ea64a 42%,#879fa522 60%) 0 0/240% 100%;clip-path:polygon(0 0,75% 0,75% 25%,0 25%,0 38%,100% 38%,100% 62%,0 62%,0 75%,55% 75%,55% 100%,0 100%)}
 @media(prefers-reduced-motion:no-preference){html:not(.calm22,.hp53-still) .hp-today-wait:after{animation:sweep222 1.6s linear infinite}}
 @keyframes sweep222{to{background-position:-210% 0}}
+/* Story composer */
+html body dialog.pub-dialog.compose223[open]{
+ position:fixed!important;inset:0!important;margin:0!important;width:100%!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:#05080b!important;color:white!important;display:block!important;overflow:hidden!important;box-sizing:border-box
+}
+body .compose223 .pub-head,body .compose223 [hidden],body .compose223 .pub-status:empty{display:none!important}
+body .compose223 .pub-status:not(:empty){position:absolute;inset:auto 12px 10px;background:#612f28!important;color:#fff!important;border-radius:14px;padding:12px}
+html body dialog.compose223 .pub-body,html body dialog.compose223 form{
+ height:100%!important;max-height:none!important;overflow:hidden!important;display:block!important;margin:0!important;padding:0!important;background:none!important
+}
+.compose223 :is(.source223,.studio222,.share223){
+ box-sizing:border-box;width:100%;height:100%;position:relative;margin:auto;max-width:600px;
+ padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));color:white
+}
+html body dialog.compose223 :is(.source223,.studio222,.share223) button:not(.pub-primary){
+ display:inline-flex!important;align-items:center;justify-content:center;gap:8px;flex:none;
+ width:auto!important;min-width:42px;min-height:42px;margin:0!important;border-radius:30px!important;
+ background:#ffffff18!important;border:0!important;padding:9px!important;color:white!important;font:600 16px/1.2 system-ui!important
+}
+html body dialog.compose223 button[hidden]{display:none!important}
+.compose223 button svg{flex:none}
+.compose223 .source223:not([hidden]){
+ display:grid;justify-items:center;align-items:center;grid-template-rows:1fr 1fr 1fr;
+ background:radial-gradient(ellipse at 50% 45%,#19605c,transparent 54%),linear-gradient(165deg,#071520,#0a282f 54%,#03080c);overflow:hidden
+}
+.source223 .exit223{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px}
+.source223 .intro223{text-align:center;align-self:end}
+html body .compose223 .intro223 h2{font:600 38px/1.25 system-ui!important;letter-spacing:-1.5px;color:white!important;margin:9px auto}
+html body .compose223 .intro223 small{color:#8ce5cc!important;font:bold 11px system-ui;letter-spacing:3px}
+html body dialog.compose223 .source223 button.shutter223:not(.pub-primary){
+ width:100px!important;height:100px;border-radius:50%!important;background:#eafff8!important;color:#103c37!important;
+ box-shadow:0 0 0 5px #124843,0 0 0 7px #95edd9,0 0 0 39px #99ffdb0c,0 0 0 40px #99ffdb20,0 0 0 78px #99ffdb08,0 0 0 79px #99ffdb10
+}
+.shutter223 svg{width:40px;height:40px}
+.sourceActions223{text-align:center}
+html body dialog.compose223 .sourceActions223 button:not(.pub-primary){padding:14px 26px!important;background:#ffffff22!important}
+html body dialog.compose223 .sourceActions223 p{color:#cde4e0!important;font:14px system-ui;margin-bottom:18px}
+body dialog.compose223 .studio222:not([hidden]){display:grid;grid-template-rows:48px minmax(0,1fr) 54px;gap:6px;background:#05080b;border-radius:0;padding-inline:5px}
+.compose223 :is(.top223,.foot223,.icons223,.dockTop223){display:flex;align-items:center;justify-content:space-between;gap:7px;padding-inline:4px}
+.compose223 .stage223{display:grid;place-items:center;container-type:size;overflow:hidden}
+body .compose223 .stage223 canvas{width:min(100cqw,56.25cqh);max-height:100%;height:auto;aspect-ratio:9/16;border-radius:16px}
+html body dialog.compose223 .foot223 button.next223:not(.pub-primary){background:#86efd0!important;color:#062b27!important;flex-direction:row-reverse;padding-inline:17px!important}
+.compose223 .dock223{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));left:8px;right:8px;border:1px solid #ffffff22;border-radius:24px;background:#131d24ed;backdrop-filter:blur(18px);padding:10px;max-height:40dvh;overflow:auto}
+.compose223 .dock223:has(input:focus){top:12%;bottom:auto}
+.compose223 .dock223 .rail222:not([hidden]){flex-wrap:wrap;padding:6px}
+html body dialog.compose223 .dock223 input:not([type=range]){background:#fff!important;color:#101d24!important;font:16px system-ui!important}
+html body dialog.compose223 .dock223 input[type=range]{min-width:58px!important;flex:1 0 80px}
+html body dialog.compose223 .share223:not([hidden]){overflow:auto;display:flex;flex-direction:column;gap:18px;padding-inline:20px;background:#10171c}
+.share223>*{flex-shrink:0}
+.share223 button:first-child{align-self:start}
+html body dialog.compose223 .share223 img{height:min(35dvh,330px);width:auto;aspect-ratio:9/16;border-radius:16px;align-self:center}
+html body dialog.compose223 .share223 :is(label,p,summary){color:#e4f0ef!important;font:15px/1.45 system-ui}
+html body dialog.compose223 .share223 :is(input,select){width:100%!important;background:#223238!important;color:white!important;font-size:16px!important;border:1px solid #46555f!important;margin-top:6px}
+html body dialog.compose223 .share223 .pub-primary{background:#86efd0!important;color:#062b27!important;position:static!important;border-radius:26px!important;min-height:50px}
+html body dialog.pub-dialog.compose223[open]{transform:none!important;translate:none!important;animation:none!important}
+html body dialog.pub-dialog.compose223[open] .source223 button.shutter223{background:#edfff8!important;color:#102f2e!important}
+html body dialog.pub-dialog.compose223[open] .foot223 button.next223{background:#86efd0!important;color:#062b27!important}
+html body dialog.pub-dialog.compose223[open] button[hidden]{display:none!important}

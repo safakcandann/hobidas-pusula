@@ -16,7 +16,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports={day,pack,match,w
 let loading;
 const cache=new Map();
 function atlas(){
- if(!loading)loading=fetch('./copernicus12.json?v=22.2.0').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{loading=null;return null});
+ if(!loading)loading=fetch('./copernicus12.json?v=22.2.1').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{loading=null;return null});
  return loading
 }
 async function recent(s){
