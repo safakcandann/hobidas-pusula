@@ -58,11 +58,16 @@ with sync_playwright() as p:
   write('notes11_mine_12345678',{note:'private'});write('secret','never');
   await HP15.savePhoto('kumburgaz',await (await fetch('logo-192.png')).blob())
  }""")
+ assert t.locator('#transfer23').is_visible()
+ click('compare20')
+ assert t.evaluate("sessionStorage.getItem('row18')") is None
  click('put999')
  assert 'extra' not in row()['payload']['backup18'] and 'images' not in row()['payload']['backup18']
  click('more18');click('photos18');click('auto18');click('put999')
  m=row()['payload']['backup18']
  assert len(m['images'])==1 and 'hp4_my_spots' in m['extra'] and 'hp4_secret' not in m['extra']
+ click('compare20')
+ assert '1 / 1' in t.locator('#sync18 [role=status]').last.inner_text()
  t.evaluate("write('v5_favorites',['A','B'])")
  t.wait_for_function("()=>JSON.parse(sessionStorage.row18).payload.backup18.extra.hp4_v5_favorites==='[\"A\",\"B\"]'")
  t.evaluate("sessionStorage.row18=JSON.stringify({...JSON.parse(sessionStorage.row18),rev:'changed'});write('gear',[])")

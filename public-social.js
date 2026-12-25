@@ -724,14 +724,20 @@ async function friendsPanel(){
 }
 function addStory(){
  if(!gate())return;
- const r=modal('Hikâye ekle');r.innerHTML='<form><label>Fotoğraf<input required type="file" accept="image/*"></label><label>Bölge (isteğe bağlı)<input type="text" maxlength="100"></label><label>Kimler görebilir?<select><option value="friends">Arkadaşlarım</option><option value="all">Tüm üyeler</option></select></label><p>24 saat görünür. Görüntüleyenler ve yanıtlar yalnızca sana gösterilir.</p><button class="pub-primary">Paylaş</button></form>';
+ const en23=document.documentElement.lang==='en';
+ const r=modal(en23?'Create story':'Hikâye ekle');r.innerHTML='<form><label>Fotoğraf<input required type="file" accept="image/*"></label><label>Bölge (isteğe bağlı)<input type="text" maxlength="100"></label><label>Kimler görebilir?<select><option value="friends">Arkadaşlarım</option><option value="all">Tüm üyeler</option></select></label><p>24 saat görünür. Görüntüleyenler ve yanıtlar yalnızca sana gösterilir.</p><button class="pub-primary">Paylaş</button></form>';
  const f=r.firstChild,s=dialogSeq;
+ if(en23){
+  const labels=f.querySelectorAll('label');labels[1].firstChild.nodeValue='Area (optional)';labels[2].firstChild.nodeValue='Audience';
+  const select=f.querySelector('select');select.options[0].text='Friends';select.options[1].text='All members';
+  f.querySelector('p').textContent='Visible for 24 hours. Only you see viewers and replies.';f.querySelector('button').textContent='Share'
+ }
  const x=data?.spotKey?.startsWith(spot().lat+','+spot().lon+',')?hourData(data,currentIndex(data)):null;
  const last=read('v94_av_results',[]).filter(HP94.validResult).sort((a,b)=>b.at-a.at)[0];
- const choice=el96('select','',f);choice.setAttribute('aria-label','Hikâye bilgi kartı');choice.add(new Option('Kart ekleme',''));
- if(x&&Number.isFinite(x.temp)&&Number.isFinite(x.wind)){const label='Hava · '+x.time.replace('T',' ')+' · '+x.temp+' °C · '+x.wind+' km/sa';choice.add(new Option(label,label))}
- if(last){const label='Son av · '+(HP6_FISH.find(t=>t[0]===last.species)?.[1]||last.species)+' · '+last.count+' adet · '+last.minutes+' dk';choice.add(new Option(label,label))}
- const submit=f.querySelector('button'),area=f.elements[1],audience=f.elements[2];submit.before(choice);const render14=HP222.editor(f,x,{choose:choose14,pick:pick222,compress,photoOk,place:spot().personal||spot().custom?'':spot().name,catchText:last?'🎣 '+(HP6_FISH.find(t=>t[0]===last.species)?.[1]||last.species)+' × '+last.count+' · '+last.minutes+' dk':''});
+ const choice=el96('select','',f);choice.setAttribute('aria-label',en23?'Story info card':'Hikâye bilgi kartı');choice.add(new Option(en23?'No card':'Kart ekleme',''));
+ if(x&&Math.abs(Date.now()-HP94.parseTime(x.time))<3600000&&Number.isFinite(x.temp)&&Number.isFinite(x.wind)){const label=(en23?'Forecast · ':'Hava · ')+x.time.replace('T',' ')+' · '+x.temp+' °C · '+x.wind+(en23?' km/h':' km/sa');choice.add(new Option(label,label))}
+ if(last){const label=(en23?'Latest trip · ':'Son av · ')+(HP6_FISH.find(t=>t[0]===last.species)?.[1]||last.species)+' · '+last.count+(en23?' fish · ':' adet · ')+last.minutes+(en23?' min':' dk');choice.add(new Option(label,label))}
+ const submit=f.querySelector('button'),area=f.elements[1],audience=f.elements[2];submit.before(choice);const render14=HP222.editor(f,x,{choose:choose14,pick:pick222,compress,photoOk,place:spot().personal||spot().custom?'':spot().name,catchText:last?'🎣 '+(HP6_FISH.find(t=>t[0]===last.species)?.[1]||last.species)+' × '+last.count+' · '+last.minutes+(en23?' min':' dk'):''});
  f.onsubmit=e=>{e.preventDefault();action(submit,async()=>{const photo=render14();if(s!==dialogSeq||!await ensurePublicProfile())return;await query(table('stories').insert({photo,card999:choice.value||null,area:area.value.trim(),friends_only:audience.value==='friends'}));d.close();renderPublic()})}
 }
 let cleanup96=()=>{},waiting96=new URLSearchParams(location.search).get('hpnotify');

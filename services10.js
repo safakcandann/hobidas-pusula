@@ -74,6 +74,8 @@ function adjust(id,month){
  const a=model.get(id+':'+season(month));return Number.isInteger(a)&&Math.abs(a)<=4?a:0
 }
 let cache,expires=0;
+window.addEventListener('online',()=>{expires=0});
+
 function feeds(){
  if(!cache||Date.now()>expires){
   expires=Date.now()+600000;
@@ -84,7 +86,11 @@ function feeds(){
   const snapshot=fetch('https://raw.githubusercontent.com/safakcandann/hobidas-pusula/conditions-v12/conditions10.json',{
    cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(11000)
   }).then(r=>r.ok?r.json():null).catch(()=>null);
-  cache=Promise.all([saved,live,snapshot]).then(values=>combine12(values))
+  cache=Promise.all([saved,live,snapshot]).then(values=>{
+   const data=combine12(values);
+   if(!data.stations.length)expires=Math.min(expires,Date.now()+60000);
+   return data
+  })
  }
  return cache
 }
@@ -136,6 +142,7 @@ async function observations(p,s){
   while(d.children.length>1)d.lastElementChild.remove();
   try{
   const text=add(d,'p',tr11('Veriler kontrol ediliyor…','Checking data…')),data=await feeds();
+  if(!d.open){text.textContent='';return}
   const obs=nearest(data?.stations,s,60,7200000),sea=s.fresh?null:nearest(data?.marine,s,10,129600000);
   const stamp=r=>r.km.toFixed(1)+' km · '+new Date(r.at).toLocaleString(tr11('tr-TR','en-GB'),{dateStyle:'short',timeStyle:'short'});
   text.textContent=obs?'NOAA METAR · '+obs.id+' · '+stamp(obs)+' · '+obs.temp+' °C · '+obs.wind+tr11(' km/sa',' km/h'):tr11('60 km içinde son 2 saate ait istasyon verisi yok.','No observations within 60 km in the last 2 hours.');

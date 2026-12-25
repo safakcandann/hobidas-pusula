@@ -204,7 +204,7 @@ window.HPBackup18=function(db){
    }
    const details=describe(remote),header=name+'\n'+tr('Bulut · ','Cloud · ')+details+'\n';
    if(mode==='check'){
-    status.textContent=header+(remote?(remote.rev===rev?tr('Bulut sürümü aynı. Yerel içerik farklı olabilir.','Same cloud revision. Local contents may differ.'):tr('Bulut sürümü farklı. Geri yüklemeden önce cihaz yedeğini indir.','Different cloud revision. Export your device data before restoring.')):'');return
+    status.textContent=header+comparison23(remote)+'\n'+(remote?(remote.rev===rev?tr('Bulut sürümü aynı. Yerel içerik farklı olabilir.','Same cloud revision. Local contents may differ.'):tr('Bulut sürümü farklı. Geri yüklemeden önce cihaz yedeğini indir.','Different cloud revision. Export your device data before restoring.')):'');return
    }
    if(mode==='get'){
     if(!remote)error('Bulut yedeği yok.','No cloud backup.');
@@ -281,6 +281,22 @@ window.HPBackup18=function(db){
  window.addEventListener('storage',e=>{
   if([owner,active,scope].includes(e.key)){epoch++;clearTimeout(timer);display()}
  });
+ function comparison23(remote){
+  const cloud=remote?checked(remote.payload,remote.owner,true).accepted:new Map();
+  const labels=[
+   [base[0],tr('Çanta','Gear')],[base[1],tr('Günlük','Journal')],[base[2],tr('Tür kayıtları','Species logs')],
+   ['hp4_v5_sessions',tr('Avlar','Trips')],['hp4_my_spots',tr('Özel meralar','Private spots')],
+   ['hp4_v5_favorites',tr('Favoriler','Favourites')],['hp4_v62_kits',tr('Takımlar','Kits')]
+  ];
+  const lines=[tr('Cihaz / bulut · Karşılaştırma anı','Device / cloud · At time of comparison')];
+  for(const [k,name] of labels){
+   const a=JSON.parse(get(k)||'[]'),b=JSON.parse(cloud.get(k)||'[]');
+   if(!Array.isArray(a)||!Array.isArray(b))invalid();
+   const same=JSON.stringify(a)===JSON.stringify(b);
+   lines.push(name+'  '+a.length+' / '+(cloud.has(k)?b.length:'—')+'  '+(!cloud.has(k)?tr('Yedekte yok','Not backed up'):same?tr('Aynı','Match'):tr('Farklı','Different')))
+  }
+  return lines.join('\n')
+ }
  function mount(root){
   const add=(tag,text,p=root)=>{const n=document.createElement(tag);n.textContent=text;p.append(n);return n};
   root.querySelector('summary').textContent=tr('Hesap yedeği','Account backup');
@@ -290,6 +306,28 @@ window.HPBackup18=function(db){
   root.ontoggle=()=>{if(root.open){display();labelUser()}};
   add('p',tr('Cihazdaki kayıtlar çıkıştan sonra da görünür. Paylaşılan cihazlarda ayrı tarayıcı profili kullan.','Local data stays visible after sign-out. Use separate browser profiles on shared devices.'));
   add('p',tr('Temel yedek çantanı, av günlüğünü ve tür seanslarını içerir. Kaydedilmiş konumlar da aktarılabilir.','Basic backup covers gear, journal and species logs, including any saved locations.'));
+  const transfer=add('section','');transfer.id='transfer23';
+  const heading=add('strong',tr('Mobil uygulamaya geçiş','Move to the app'),transfer);
+  const totals=add('div','',transfer),info=add('small','',transfer);
+  const actions=add('div','',transfer);
+  function inspect(){
+   totals.replaceChildren();
+   try{
+    const local=hp68Backup.snapshot(true);hp68Backup.normalize(local,true);
+    for(const [key,label] of [[base[0],tr('Ekipman','Gear')],[base[1],tr('Günlük','Journal')],['hp4_v5_sessions',tr('Av','Trips')],['hp4_my_spots',tr('Özel mera','Private spots')]]){
+     const cell=add('div','',totals);add('b',String(JSON.parse(local[key]||'[]').length),cell);add('small',label,cell)
+    }
+    const tracks=Object.keys(localStorage).filter(k=>/^hp22route_\d+$/.test(k)).length;
+    info.textContent=tr('Bu cihaz · ','This device · ')+tracks+tr(' GPS rotası. Rotalar, kapaklar ve fotoğraflar yerel JSON dosyasında yok.',' GPS tracks. Local JSON excludes tracks, covers and photos.');
+    if(get('hp4_v5_live')&&get('hp4_v5_live')!=='null')info.textContent+=tr(' Önce açık avı bitir.',' Finish the active trip first.')
+   }catch{info.textContent=tr('Yerel kayıtlar okunamadı. Bu cihazı sıfırlama.','Cannot read local data. Do not reset this device.')}
+  }
+  transfer.addEventListener('click',inspect);
+  root.addEventListener('toggle',()=>{if(root.open)inspect()});inspect();
+  add('p',tr('1. Kişisel yedeğini indir. Dosya özel konum içerebilir.\n2. Hesabı ve kayıtları karşılaştır. Özel meralar için geniş yedeği ayrıca seç.\n3. Uygulamada aynı hesapla gir. Geri almadan önce tekrar karşılaştır.','1. Export your personal backup. It may include private locations.\n2. Compare accounts and records. Select extended backup for private spots.\n3. Sign in with the same account in the app. Compare before restoring.'),transfer);
+  const shortcut=(label,go)=>{const b=add('button',label,actions);b.type='button';b.className='chip17';b.onclick=go};
+  shortcut(tr('Yedeği indir','Export backup'),()=>{if(confirm(tr('Bu dosya özel konumlar içerebilir. Güvenli bir yere indirilsin mi?','This file may contain private locations. Save it somewhere safe?')))backupAll()});
+  shortcut(tr('Hesabı karşılaştır','Compare account'),()=>{root.querySelector('#compare20').click();status.scrollIntoView({block:'center'})});
   function option(id,title,on=false){
    const label=add('label','');label.className='check15';
    const input=add('input','',label);input.type='checkbox';input.id=id;input.checked=on;
