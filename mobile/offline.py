@@ -13,6 +13,15 @@ with sync_playwright() as p:
    url=route.request.url
    if url.startswith('https://localhost/'):
     dest=root/(url.split('localhost/')[1].split('?')[0] or 'index.html')
+    if dest.name=='bridge.js':
+     adapter=(base/'beta.mjs').read_text().replace('export ','')
+     mock="""let pending=[];
+     const local={getPending:async()=>({notifications:pending}),checkPermissions:async()=>({display:'granted'}),
+       schedule:async p=>pending=p.notifications,cancel:async()=>pending=[]};
+     const network={getStatus:async()=>({connected:false}),addListener:async(k,f)=>window.reconnect=f};
+     window.hpBeta04=beta({local,network,configured:false});
+     """
+     return route.fulfill(body=dest.read_text()+'\n;(()=>{'+adapter+mock+'})();',content_type='application/javascript')
     if dest.is_file() and dest.resolve().is_relative_to(root.resolve()):
      return route.fulfill(path=dest)
    route.abort()
@@ -25,8 +34,24 @@ with sync_playwright() as p:
   assert page.evaluate("hpRelease.version==='1.0.0' && !!window.supabase && !!window.L && SPOTS_DB.length>=810")
   page.evaluate("hpOpen17('GEAR')")
   page.locator('.offline222').wait_for(timeout=4500)
-  page.evaluate("hpOpen17('SETTINGS')")
+  page.evaluate("""()=>{
+    SPOTS_DB.filter(s=>!s.personal&&!s.custom).slice(0,2).forEach((s,i)=>{
+      localStorage.setItem('hp4_offline15_'+s.id,JSON.stringify({at:Date.now()-i*90000000,
+        lat:s.lat,lon:s.lon,fresh:!!s.fresh,rows:[['2026-12-28T10:00',8,1,false]]}))
+    });
+    hpOpen17('SETTINGS')
+  }""")
   page.wait_for_function("!!document.getElementById('transfer23')",timeout=5000)
+  page.locator("#center221 .beta04").wait_for(state="attached",timeout=5000)
+  page.evaluate("document.getElementById('center221').open=true")
+  assert page.locator('.beta04 .fold15').count()==1
+  panel=page.locator('.beta04')
+  panel.locator('input').fill('2099-01-02T12:00')
+  panel.locator('button').first.click(timeout=4000)
+  panel.locator('button').nth(1).click(timeout=4000)
+  assert panel.locator('button').nth(1).is_hidden()
+  page.evaluate("reconnect({connected:true})")
+  assert page.locator('#connection05').inner_text() in ['Ağa bağlı','Connected']
   assert not errors,errors
   print(directory,'offline start, catalogue and settings OK')
   page.close()

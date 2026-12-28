@@ -10,3 +10,9 @@ ios/App/App/GoogleService-Info.plist
 # Generated with npm run sync from the existing Hobidas logo
 android/app/src/main/res/*/*.png
 ios/App/App/Assets.xcassets/*/*.png
+archives/
+*.xcarchive/
+*.ipa
+*.aab
+*.apk
+key.properties

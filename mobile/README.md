@@ -64,3 +64,7 @@ MOBILE03=android/app/src/main/assets/public WIDTH=360 python tests/mobile221.py
 ```
 
 Fiziksel testlerde kamera iptali, galeri kısıtı, konum reddi, uygulama geçişi, titreşim ve gerçek ürün barkodları kontrol edilecek.
+
+## Kapalı beta
+
+[Hazırlık ve cihaz testleri](BETA.md) dosyasını kontrol et. İmzalı arşiv komutu mağazaya yükleme yapmaz.
