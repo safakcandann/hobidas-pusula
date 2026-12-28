@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15]
+        os: ${{ fromJSON(contains(github.event.head_commit.message, '[ios-only]') && '["macos-26"]' || '["ubuntu-latest","macos-26"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     defaults:
@@ -35,8 +35,38 @@ jobs:
       - run: npm run sync && npm test
       - if: runner.os == 'Linux'
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
-      - if: runner.os == 'macOS'
-        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Compile iOS Simulator app
+        if: runner.os == 'macOS'
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Derived" CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" build
+          app="$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator/App.app"
+          test -s "$app/public/index.html"
+          test -s "$app/public/bridge.js"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.hobidas.pusula
+      - name: Launch on an available iPhone simulator
+        if: runner.os == 'macOS'
+        timeout-minutes: 8
+        run: |
+          set -eo pipefail
+          device=$(xcrun simctl list devices available -j | node -e '
+            const devices=JSON.parse(require("fs").readFileSync(0,"utf8")).devices;
+            const phone=Object.entries(devices).filter(([k])=>k.includes(".iOS-"))
+              .sort(([a],[b])=>b.localeCompare(a,"en",{numeric:true}))
+              .flatMap(([,v])=>v).find(d=>d.name.startsWith("iPhone"));
+            if(!phone)throw Error("No iPhone simulator");
+            console.error(phone.name);console.log(phone.udid)')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator/App.app"
+          result=$(xcrun simctl launch "$device" com.hobidas.pusula)
+          echo "$result"
+          sleep 10
+          kill -0 "${result##* }"
+          xcrun simctl terminate "$device" com.hobidas.pusula
 
       - name: Verify and seal requested Android test package
         if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-test-01]')
