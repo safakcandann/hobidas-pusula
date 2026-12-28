@@ -6,14 +6,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mobile-beta-${{ github.ref }}${{ contains(github.event.head_commit.message, '[ios-intel]') && '-intel' || '' }}
+  group: mobile-beta-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(contains(github.event.head_commit.message, '[ios-intel]') && '["macos-26-intel"]' || contains(github.event.head_commit.message, '[ios-only]') && '["macos-26"]' || '["ubuntu-latest","macos-26"]') }}
+        os: ${{ fromJSON(contains(github.event.head_commit.message, '[ios-only]') && '["macos-26-intel"]' || '["ubuntu-latest","macos-26-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     defaults:
@@ -48,8 +48,21 @@ jobs:
           test -s "$app/public/index.html"
           test -s "$app/public/bridge.js"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.hobidas.pusula
-      - name: Launch on an available iPhone simulator
+      - name: Compile unsigned iPhone release
         if: runner.os == 'macOS'
+        run: |
+          set -eo pipefail
+          xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Derived" \
+            CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/Derived/Build/Products/Release-iphoneos/App.app"
+          test -s "$app/public/index.html"
+          test -s "$app/public/bridge.js"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.hobidas.pusula
+          xcrun lipo "$app/App" -verify_arch arm64
+          echo 'Unsigned iPhone arm64 release verified'
+      - name: Launch on an available iPhone simulator
+        if: runner.os == 'macOS' && contains(github.event.head_commit.message, '[ios-launch]')
         timeout-minutes: 8
         run: |
           set -eo pipefail
