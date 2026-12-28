@@ -71,7 +71,7 @@ const standalone22=navigator.standalone===true||(/iPhone|iPad|iPod/.test(navigat
 function stopGps(){
 
  clearTimeout(watchdog);
- if(watchId!==null){navigator.geolocation?.clearWatch?.(watchId);watchId=null}
+ if(watchId!==null){(window.hpDevice03?.geo||navigator.geolocation)?.clearWatch?.(watchId);watchId=null}
  busy=false
 }
 function gpsLabel(msg){
@@ -87,7 +87,13 @@ window.addEventListener('hp-position',()=>{
  if(state.locationSource==='manual'){gpsSeq++;stopGps();fixInfo='';if(state.mapMode==='PICK_USER')toggleMapInteractionMode('NORMAL');gpsLabel(state.userLabel.startsWith('Seçilen Konum')?state.userLabel:'Seçilen konum · '+state.userLabel)}
  else refreshHome()
 });
-function gps(manual=false){
+function gps(manual=false,authorized=false){
+ if(window.hpDevice03&&!manual&&!authorized){
+  window.hpDevice03.permissions().then(({location})=>{
+   if(['granted','limited'].includes(location))gps(false,true);
+   else if(!busy&&state.locationSource!=='manual')gpsLabel('Yakın meralar için Konumu yenile');
+  });return
+ }
  if(!manual&&(state.mapMode==='PICK_USER'||document.hidden||state.locationSource==='manual'||Date.now()-lastGPS<(state.locationSource==='gps'?60000:4000)))return;
  if(busy&&(standalone22||!manual||attemptManual))return;
  if(manual&&state.mapMode==='PICK_USER')toggleMapInteractionMode('NORMAL');
@@ -129,7 +135,7 @@ function gps(manual=false){
  phase=1;clearTimeout(watchdog);
  if(!seen)gpsLabel('Hassas konum aranıyor…'+previous);
  const end=code=>{if(!current())return;if(seen){stopGps();gpsLabel(fixInfo)}else fail(code)};
- const geo=navigator.geolocation;
+ const geo=(window.hpDevice03?.geo||navigator.geolocation);
  let retried=false;
  function retry(){
   if(!current()||retried||seen)return;
@@ -147,14 +153,14 @@ function gps(manual=false){
  }catch{retry()}
  setTimeout(retry,8500)
  }
- if(!navigator.geolocation)return fail(0);
+ if(!(window.hpDevice03?.geo||navigator.geolocation))return fail(0);
  gpsLabel('Konum aranıyor…'+previous);
  if(standalone22){
   el('hp53gpsbtn').textContent='Aranıyor…';
  }
  if(standalone22){
   // A cancellable watch first, then a single cached-or-fresh request on silence.
-  const geo=navigator.geolocation;
+  const geo=(window.hpDevice03?.geo||navigator.geolocation);
   function locate(exact){
    if(!current())return;
    phase=exact?1:2;
@@ -189,12 +195,14 @@ function gps(manual=false){
   locate(true);return
  }
  watchdog=setTimeout(refine,2500);
- try{navigator.geolocation.getCurrentPosition(p=>{
+ try{(window.hpDevice03?.geo||navigator.geolocation).getCurrentPosition(p=>{
   if(!current())return;
   try{accept(p,false)}finally{refine()}
  },e=>{if(current())e.code===1?fail(1):refine()},{enableHighAccuracy:false,timeout:11000,maximumAge:manual?0:90000})}catch{refine()}
 }
 window.addEventListener('pagehide',()=>{gpsSeq++;stopGps();lastGPS=0});
+window.addEventListener('hp-pause03',()=>{gpsSeq++;stopGps();lastGPS=0});
+window.addEventListener('hp-resume03',()=>gps());
 window.detectUserLocation=()=>gps(true);
 try{navigator.permissions?.query?.({name:'geolocation'}).then(permission=>{
  permission.addEventListener?.('change',()=>{

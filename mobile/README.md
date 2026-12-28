@@ -48,3 +48,19 @@ done
 ```
 
 Testlerde mobil dosyalar gerçek Supabase JS istemcisiyle çalışır. Tarayıcı köprüsü, OAuth sunucuları ve yedek servisleri simüle edilir. Fiziksel cihaz veya canlı kullanıcı testi değildir.
+
+## V0.3 · Donanım
+
+- Hikâye ve ürün fotoğrafları için sistem kamerası ve tek fotoğraf seçimi. Uygulama galeriye otomatik kayıt istemez. Balığı Tanı kamerayla çalışır. Analiz için ayrıca kullanıcı onayı gerekir.
+- Çantam → Katalog → Barkodla bul. Kamerayla tarama veya elle girişten sonra kontrol basamağı doğrulanır. Ürün bağlantısı kullanıcının onayıyla cihazda tutulur. Harici barkod veritabanı yoktur.
+- Ayarlar → Saha modu ve görünüm → İzinleri kontrol et. Durumlar eklentinin bildirdiği değerlerdir. İzin değişikliği işletim sistemi ayarlarından yapılır. Yaklaşık konum ile hassas izin ayrıdır.
+- GPS izni önceden verilmediyse açılışta otomatik istenmez. Konumu yenile veya GPS başlat işlemi ile alınır. Haritada elle seçilen mera önceliklidir. Rota kaydı ön plandadır. Arka plana geçişte durur, dönüşte yeniden başlatılması gerekir.
+- Barkod eklentisi Android alt sınırını API 24'ten API 26'ya yükseltti. Android 8.0 ve üzeri hedeflenir.
+- npm test eklenti kayıtlarını ve donanım adaptörünü denetler. Aşağıdaki iki testte donanım, hesaplar, hava ve sunucu taklit edilir. Uygulama mağazası derlemesi veya gerçek cihaz testi değildir.
+
+```sh
+MOBILE03=ios/App/App/public python tests/mobile221.py
+MOBILE03=android/app/src/main/assets/public WIDTH=360 python tests/mobile221.py
+```
+
+Fiziksel testlerde kamera iptali, galeri kısıtı, konum reddi, uygulama geçişi, titreşim ve gerçek ürün barkodları kontrol edilecek.

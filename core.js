@@ -776,14 +776,14 @@
         }
 
         function detectUserLocation() {
-            if (!navigator.geolocation) {
+            if (!(window.hpDevice03?.geo||navigator.geolocation)) {
                 showToast('Tarayıcınız GPS konum servisini desteklemiyor.', 'fa-triangle-exclamation text-amber-300');
                 return;
             }
             const btn = document.getElementById('gpsBtn');
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Bulunuyor...</span>';
 
-            navigator.geolocation.getCurrentPosition(
+            (window.hpDevice03?.geo||navigator.geolocation).getCurrentPosition(
                 (pos) => {
                     btn.innerHTML = '<span>GPS Konumumu Bul</span>';
                     updateUserCoordinates(pos.coords.latitude, pos.coords.longitude, 'GPS Canlı Konumunuz', true);

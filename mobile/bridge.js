@@ -1,3 +1,7 @@
+import { Camera, MediaTypeSelection } from '@capacitor/camera';
+import { Geolocation } from '@capacitor/geolocation';
+import { CapacitorBarcodeScanner, CapacitorBarcodeScannerTypeHint } from '@capacitor/barcode-scanner';
+import { device03 } from './device03.mjs';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
@@ -17,11 +21,18 @@ if (Capacitor.isNativePlatform()) {
   };
   document.documentElement.dataset.native = Capacitor.getPlatform();
   window.hpTouchMobile = () => Haptics.impact({style:ImpactStyle.Light}).catch(()=>{});
-  App.addListener('appStateChange',({isActive})=>{
-    if(!isActive){
-      window.HP22?.stop();
-      return;
-    }
+  window.hpDevice03=device03({
+    camera:Camera,gps:Geolocation,scanner:CapacitorBarcodeScanner,
+    photoType:MediaTypeSelection.Photo,allFormats:CapacitorBarcodeScannerTypeHint.ALL,
+    convert:path=>Capacitor.convertFileSrc(path),impact:window.hpTouchMobile
+  });
+  App.addListener('pause',()=>{
+    window.HP22?.stop();
+    window.hpDevice03.geo.stop();
+    window.dispatchEvent(new Event('hp-pause03'));
+  });
+  App.addListener('resume',()=>{
+    window.dispatchEvent(new Event('hp-resume03'));
     window.hpTodayRefresh?.();
     window.HP22?.refresh();
   });

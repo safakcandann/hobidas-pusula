@@ -36,6 +36,18 @@ function settings(p){
  select.value=String(prefs().alarm||0);select.onchange=()=>save('alarm',Number(select.value));
  const tone=node(d,'div',null,'row22');
  for(const [key,name] of [['green',t('Kıyı yeşili','Coastal green')],['blue',t('Derin mavi','Deep blue')]])button(tone,name,()=>save('tone',key));
+ if(window.hpDevice03){
+  const panel=node(d,'section',null,'field22'),label=node(panel,'p');label.setAttribute('role','status');
+  const states={granted:t('Açık','Allowed'),denied:t('Kapalı','Denied'),prompt:t('İstenmedi','Not requested'),'prompt-with-rationale':t('İzin gerekli','Permission needed'),limited:t('Sınırlı','Limited')};
+  async function inspect(){
+   const status=await window.hpDevice03.permissions();
+   label.textContent=[['camera',t('Kamera','Camera')],['photos',t('Galeri','Photos')],['location',t('Konum','Location')]].map(([k,name])=>name+' · '+(states[status[k]]||t('Kullanılamıyor','Unavailable'))).join(' / ')
+  }
+  node(panel,'small',t('İzinleri telefon ayarlarından değiştirebilirsin. GPS rotası yalnızca ön planda kaydedilir.','Change permissions in phone settings. GPS tracks are recorded only in the foreground.'));
+  button(panel,t('İzinleri kontrol et','Check permissions'),inspect).id='permissions03';
+  button(panel,t('Titreşimi dene','Test haptics'),()=>window.hpDevice03.impact());
+  d.addEventListener('toggle',()=>{if(d.open)inspect()})
+ }
  button(d,t('Kayıtlı rotalar','Saved tracks'),routes)
 }
 function syncQuiet(){
@@ -47,14 +59,14 @@ const load=id=>{try{return JSON.parse(localStorage.getItem(routeKey(id)))||[]}ca
 let watch=null,owner=0,generation=0,status,paint;
 function stop(){
  generation++;
- if(watch!=null)navigator.geolocation?.clearWatch(watch);
+ if(watch!=null)(window.hpDevice03?.geo||navigator.geolocation)?.clearWatch(watch);
  watch=null;owner=0;document.getElementById('gpsStop22')?.remove();paint?.()
 }
 window.addEventListener('pagehide',stop);
 window.addEventListener('hp-session13',stop);
 window.addEventListener('storage',e=>{if(!e.key||e.key==='hp4_v5_live'&&read('v5_live',{})?.start!==owner||e.key===routeKey(owner))stop()});
 function start(id){
- if(!navigator.geolocation?.watchPosition){status.textContent=t('GPS kullanılamıyor','GPS unavailable');return}
+ if(!(window.hpDevice03?.geo||navigator.geolocation)?.watchPosition){status.textContent=t('GPS kullanılamıyor','GPS unavailable');return}
  if(!confirm(t('Hassas konumlar bu tarayıcıda kalır. Aynı cihazı kullananlar görebilir. Uygulama açıkken rota kaydedilsin mi?','Exact points stay in this browser and are visible on shared devices. Record while the app is open?')))return;
  stop();owner=id;
  const stopBtn=button(document.body,t('● GPS durdur','● Stop GPS'),stop);stopBtn.id='gpsStop22';
@@ -62,7 +74,7 @@ function start(id){
  const n=generation,eco=prefs().eco;
  const fail=()=>{if(generation!==n)return;stop();status.textContent=t('GPS alınamadı. İzin ve sinyali kontrol et.','GPS unavailable. Check permission and signal.')};
  try{
-  watch=navigator.geolocation.watchPosition(pos=>{
+  watch=(window.hpDevice03?.geo||navigator.geolocation).watchPosition(pos=>{
    if(n!==generation)return;
    if(read('v5_live',{})?.start!==id){stop();return}
    const {latitude:y,longitude:x,accuracy:a}=pos.coords,at=pos.timestamp;

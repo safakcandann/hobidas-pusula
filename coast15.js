@@ -280,7 +280,18 @@ function finder(parent,indexed,renderCard,normal,pick,title){
  input.oninput=()=>{pending='';note.textContent='';hits.replaceChildren()};
  search.oninput=show;action(barcode,t('Bul','Find'),lookup);
  for(const f of [search,input])f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f===input?lookup():show()}};
- if(window.BarcodeDetector){
+ if(window.hpDevice03){
+  const scan=action(barcode,t('Kamerayla tara','Scan with camera'),async()=>{
+   scan.disabled=true;
+   try{
+    const code=await window.hpDevice03.scan();
+    if(!scan.isConnected||!code)return;
+    if(!barcodeValid(code)){note.textContent=t('Geçerli ürün barkodu bulunamadı.','No valid product barcode.');return}
+    input.value=code;window.HP22?.feedback();lookup()
+   }catch{note.textContent=t('Tarama tamamlanmadı. Elle girebilirsin.','Scan incomplete. Enter the code manually.')}
+   finally{scan.disabled=false}
+  });scan.id='scan03'
+ }else if(window.BarcodeDetector){
   const photo=node(node(barcode,'label',t('Etiketi tara','Scan label')),'input');photo.type='file';photo.accept='image/*';photo.setAttribute('capture','environment');
   photo.onchange=async()=>{
    const file=photo.files[0];if(!file)return;

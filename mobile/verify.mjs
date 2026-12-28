@@ -32,3 +32,11 @@ assert(read('www/auth19.js').includes('const external=await providers()'));
 assert(read('ios/App/CapApp-SPM/Package.swift').includes('CapacitorBrowser'));
 assert(read('android/capacitor.settings.gradle').includes('capacitor-browser'));
 console.log('Native OAuth schemes, browser plugin and provider discovery OK');
+const plugins=JSON.parse(read('android/app/src/main/assets/capacitor.plugins.json'));
+for(const name of ['camera','barcode-scanner','geolocation']){
+ assert(plugins.some(plugin=>plugin.pkg==='@capacitor/'+name),name);
+ assert(read('ios/App/CapApp-SPM/Package.swift').includes('node_modules/@capacitor/'+name));
+}
+assert(read('android/variables.gradle').includes('minSdkVersion = 26'));
+for(const key of ['NSCameraUsageDescription','NSPhotoLibraryUsageDescription','NSLocationWhenInUseUsageDescription'])assert(plist.includes(key));
+console.log('Camera, scanner and foreground GPS plugins registered on both platforms');

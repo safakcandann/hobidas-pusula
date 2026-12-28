@@ -18,7 +18,7 @@ copy('@fortawesome/fontawesome-free/css/all.min.css','css/all.min.css');
 copy('@fortawesome/fontawesome-free/webfonts','webfonts');
 copy('@fortawesome/fontawesome-free/LICENSE.txt','fontawesome-LICENSE.txt');
 copy('@supabase/supabase-js/dist/umd/supabase.js','supabase.js');
-await build({entryPoints:['bridge.js'],bundle:true,outfile:out+'bridge.js',platform:'browser',target:'es2020'});
+await build({entryPoints:['bridge.js'],bundle:true,minify:true,outfile:out+'bridge.js',platform:'browser',target:'es2020'});
 function replace(s,a,b){
  if(!s.includes(a))throw Error('Missing web integration point: '+a);
  return s.replace(a,b)

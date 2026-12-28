@@ -133,13 +133,20 @@
   del.hidden=true;box.append(label,camera,del,note);
   function refresh(){current?.sync();current?.refresh()}
   localPhoto12(x).then(v=>del.hidden=!v).catch(()=>{label.hidden=camera.hidden=true});
-  file.onchange=capture.onchange=async e=>{
-   const source=e.currentTarget,f=source.files[0];if(!f)return;
+  if(window.hpDevice03)for(const input of [file,capture])input.onclick=async e=>{
+   e.preventDefault();
+   try{const f=await window.hpDevice03.picture(input===capture);if(f&&box.isConnected)await save03(f)}
+   catch(err){note.textContent=err.message}
+  };
+  file.onchange=capture.onchange=e=>{
+   const input=e.currentTarget,f=input.files[0];input.value='';if(f)return save03(f)
+  };
+  async function save03(f){
    try{
     const blob=await thumbnail14(f);
     await localPhoto12(x,'put',blob);del.hidden=false;note.textContent=en?'Saved on this device':'Cihaza kaydedildi';refresh()
    }catch{note.textContent=en?'Storage unavailable or invalid image (12 MB max).':'Depolama veya görsel hatası. En fazla 12 MB.'}
-   finally{source.value=''}
+
   }
  }
  function product10(x){
@@ -276,6 +283,8 @@
   for(const [k,t] of [['all','Tüm ürünler'],['favorites','Favoriler'],['recent','Son seçilenler'],['photos','Fotoğraflı'],['missing',document.documentElement.lang==='en'?'No catalogue photo':'Katalog fotoğrafı eksik']]){const b=button(t,()=>{mode=k;limit=24;refresh()},'');toggles[k]=b;chips.append(b)}
   const rangePanel=node('details','hp69-disclosure'),rangeWrap=node('div','hp91-filter'),lo=node('input'),hi=node('input');for(const el of [lo,hi]){el.type='number';el.min='0';el.step='any';el.inputMode='decimal'}lo.placeholder='En az';hi.placeholder='En çok';lo.setAttribute('aria-label','En az gram');hi.setAttribute('aria-label','En çok gram');rangeWrap.append(field('En az (g)',lo),field('En çok (g)',hi),node('p','hp91-muted hp91-full','Kamış atar aralığı çakışır; ağırlığı belirsiz yemler filtrelenmez, sonuçtan çıkarılır.'));rangePanel.append(node('summary','','Gram / atar filtresi'),rangeWrap);
   window.HP15?.finder(s1,indexed,renderCard,norm,pick,productTitle);
+  const finder03=window.hpDevice03&&s1.querySelector('.findGear15');
+  if(finder03)s1.before(finder03);
   const reset=button('Filtreleri temizle',()=>{search.value='';hp56brand='';lo.value=hi.value='';order.value='default';mode='all';limit=24;refresh()});
   const order=node('select');order.id='sort221';order.setAttribute('aria-label',document.documentElement.lang==='en'?'Sort catalogue':'Katalog sıralaması');
   for(const [id,tr,en] of [['default','Önerilen','Recommended'],['name','Model · A–Z','Model · A–Z'],['brand','Marka · A–Z','Brand · A–Z'],['light','Düşük gramaj','Lowest weight']])order.append(makeOption(id,document.documentElement.lang==='en'?en:tr));
@@ -285,7 +294,7 @@
   const summary=node('div','hp91-selected'),warning=node('p','hp91-muted');s3.append(node('h3','hp91-sectiontitle','Çantana kaydet'),summary,nameLabel,name,source,warning,fields);if(extras)s3.append(extras);else{for(const id of ['gSpecs','gNote']){const x=$(id);if(x){const label=x.previousElementSibling;s3.append(label,x)}}}if(submit)s3.append(submit);if(cancel)s3.append(cancel);s3.append(button('← Ürün seçimine dön',()=>show(2)));
   function updateSub(){const keys=groups[group].keys;sub.replaceChildren(...(keys.length>1?[makeOption('all','Tüm alt kategoriler')]:[]),...keys.map(k=>makeOption(k,HP_GC[k][0])));if(subtype!=='all'&&!keys.includes(subtype))subtype=keys.length===1?keys[0]:'all';if(keys.length===1)subtype=keys[0];sub.value=subtype;sub.parentElement.hidden=keys.length===1;title.textContent=groups[group].name+' · ürününü seç';rangePanel.hidden=!keys.some(k=>rangeKeys.has(k))}
   function renderSelected(){summary.replaceChildren(selected?product10(selected):picture(category.value));const c=node('div');c.append(node('b','',selected?productTitle(selected):name.value||HP_GC[category.value]?.[0]||'Ekipman'),node('small','',selected?specs(selected):'Kişisel / manuel kayıt'));summary.append(c);warning.textContent=category.value==='rod'&&(num($('gMax')?.value)==null||num($('gMin')?.value)==null)?'Atar aralığını bilmiyorsan iki alanı da boş bırakabilirsin. Eksik atarlı kamış, otomatik uyum önerisinde kullanılmaz.':selected?.sourceKind==='category'?'Mağaza liste adı esas alındı. Varyant, renk, gram ve diğer bilgileri ürün etiketiyle kontrol et.':'Adet ve gerektiğinde teknik bilgileri düzenle.'}
-  function show(n){[s1,s2,s3].forEach((s,i)=>s.hidden=i+1!==n);[...steps.children].forEach((x,i)=>{x.classList.toggle('done',i+1<n);if(i+1===n)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});if(n===2){updateSub();refresh()}if(n===3)renderSelected()}
+  function show(n){if(finder03)finder03.hidden=n===3;[s1,s2,s3].forEach((s,i)=>s.hidden=i+1!==n);[...steps.children].forEach((x,i)=>{x.classList.toggle('done',i+1<n);if(i+1===n)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});if(n===2){updateSub();refresh()}if(n===3)renderSelected()}
   function startGroup(i){group=i;subtype=groups[i].keys.length===1?groups[i].keys[0]:'all';category.value=groups[i].keys[0];search.value='';lo.value=hi.value='';hp56brand='';mode='all';limit=24;selected=null;hp56change();updateSub();show(2)}
   groups.forEach((g,i)=>{const b=button('',()=>startGroup(i),'hp91-category');b.append(picture(g.art),node('strong','',g.name),node('small','',`${groupCounts[i]} kayıt`));b.setAttribute('aria-label',g.name+' · '+g.hint+' · '+groupCounts[i]+' katalog kaydı');grid.append(b)});
   function pick(x){selected=x;fillProduct(x,form);group=groupOf(x.category);subtype=x.category;updateSub();show(3)}

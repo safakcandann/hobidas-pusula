@@ -17,6 +17,10 @@
     <string>Yakın meraları göstermek ve başlattığın av rotasını uygulama açıkken kaydetmek için konum kullanılır.</string>
     <key>NSCameraUsageDescription</key>
     <string>Balık tanımak, ekipman okutmak veya hikâye fotoğrafı çekmek için kamera kullanılır.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>İzin verdiğinizde seçtiğiniz fotoğrafı galeriye kaydetmek için kullanılır.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Yakın meralar ve av rotası için yalnızca uygulamayı kullanırken konum alınır.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Profil, av veya hikâye için seçtiğin fotoğrafları ekler.</string>
     <key>NSMicrophoneUsageDescription</key>
