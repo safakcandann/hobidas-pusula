@@ -18,7 +18,7 @@ npm test
 
 Playwright kurulu ortamda python offline.py iki uygulamaya kopyalanan dosyaları Chromium'da dış bağlantısız açar. TEST_CHROME ile tarayıcı yolu verilebilir. Bu kontrol simülatör veya cihaz testi yerine geçmez.
 
-- Capacitor App ve Haptics, Android geri tuşu, ön plana dönüş, kamera, mikrofon ve ön plan konum izinleri hazır. Arka planda GPS durur.
+- Capacitor App ve Haptics, Android geri tuşu, ön plana dönüş, kamera, mikrofon ve ön plan konum izinleri hazır. Standart modda GPS arka planda durur. RC1 kilitli ekran kaydı için ayrı onay ister.
 - Harita kitaplığı, simgeler ve Supabase istemcisi yerel. Harita döşemeleri, canlı hava, tanıma ve sosyal içerikler ağ gerektirir.
 - V0.2 Google ve Apple için sistem tarayıcısını ve uygulama dönüşünü kullanır. Sağlayıcı düğmeleri Supabase ayarına bağlıdır.
 - Web Push telefon bildirimi sağlamaz. APNs ve FCM için izin, cihaz kaydı, çıkışta iptal, sunucu gönderimi ve fiziksel cihaz testi bekliyor.

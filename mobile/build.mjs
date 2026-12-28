@@ -1,3 +1,4 @@
+import {atlas} from './atlas.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,6 +12,7 @@ const files=JSON.parse(read('../sw.js').match(/const ASSETS=(\[.*?\]);/s)[1].rep
 const out='www/';
 fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(out+'vendor',{recursive:true});
+atlas(out);
 const copy=(src,dest)=>fs.cpSync('node_modules/'+src,out+'vendor/'+dest,{recursive:true});
 copy('leaflet/dist','leaflet');
 copy('leaflet/LICENSE','leaflet/LICENSE');
@@ -50,11 +52,11 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  if(name==='app-features.js')content=replace(content,"if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)",'');
  if(name==='field22.js')content=replace(content,'navigator.vibrate?.(28)','window.hpTouchMobile?.()');
  if(name==='premium17.js')content=replace(content,'Hobidaş Pusula · '+web,'Hobidaş Pusula · '+version);
- if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION)};})();";
+ if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' RC1')};})();";
  if(name==='auth19.js'&&!content.includes('hpOAuth02'))throw Error('Missing mobile auth handler');
  fs.writeFileSync(out+name,content);
 }
-fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'development',web}));
+fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'RC1',web}));
 const logo='../logo-512.png',bg='#ffffff';
 async function png(file,size,ratio=1){
  fs.mkdirSync(path.dirname(file),{recursive:true});

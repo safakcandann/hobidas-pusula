@@ -3,5 +3,5 @@
   "appName": "Hobidaş Pusula",
   "webDir": "www",
   "ios": { "contentInset": "never" },
-  "android": { "allowMixedContent": false }
+  "android": { "allowMixedContent": false, "useLegacyBridge": true }
 }

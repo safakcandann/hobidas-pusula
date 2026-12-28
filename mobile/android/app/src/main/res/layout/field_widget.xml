@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+ android:gravity="center_vertical" android:background="#053D39" android:padding="6dp">
+ <ImageView android:src="@mipmap/ic_launcher" android:layout_width="34dp" android:layout_height="34dp" android:contentDescription="@string/app_name"/>
+ <TextView android:id="@+id/field_map" android:text="@string/field_map" android:textColor="#D0FFDC" android:textStyle="bold" android:layout_weight="1" android:layout_width="0dp" android:layout_height="match_parent" android:gravity="center"/>
+ <TextView android:id="@+id/field_gear" android:text="@string/field_gear" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_weight="1" android:layout_width="0dp" android:layout_height="match_parent" android:gravity="center"/>
+</LinearLayout>

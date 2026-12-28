@@ -9,3 +9,13 @@ html[data-native] .beta04 [hidden]{display:none!important}
 .by96 .safety06 summary{list-style:none;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer}
 .by96 .safety06[open]{background:#102822;color:white;border-radius:16px;padding:4px;z-index:4}
 .by96 .safety06 button{display:block;min-height:44px;width:100%}
+#meraMap.coastRC{background:#a4d6df!important}
+#meraMap .offlineAtlasRC{background:#fff;color:#164e48;box-shadow:0 2px 9px #00292830;font:600 12px system-ui;border-radius:14px;min-height:40px;padding:8px 12px;border:0}
+#meraMap .offlineAtlasRC[aria-pressed=true]{background:#004e49;color:white}
+.record221 .style222 p{overflow-wrap:anywhere}
+.rcPlan{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;padding:16px 18px;background:linear-gradient(115deg,#073b3b,#0a5953);color:#fff;border-radius:20px;margin:10px 0;box-shadow:0 6px 22px #0b454516}
+.rcPlan small{grid-column:1/-1;color:#b6e7d4;font:600 11px/1.5 system-ui;letter-spacing:.045em;overflow-wrap:anywhere}
+.rcPlan strong{color:#fff;font:600 32px/1.14 system-ui;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.rcPlan span{font:500 12px system-ui;color:#ebfff7}
+.rcPlan button{grid-column:2;grid-row:2/4;max-width:136px;font:650 13px/1.25 system-ui;border:0;background:#caf5d8;color:#083935;min-height:46px;border-radius:15px;padding:9px}
+@media(prefers-reduced-motion:no-preference){html:not(.calm22):not(.hp53-still) .stage96 img{animation:storyRC .18s ease-out both}@keyframes storyRC{from{opacity:.25;transform:scale(1.015)}to{opacity:1;transform:none}}}

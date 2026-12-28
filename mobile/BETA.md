@@ -2,6 +2,19 @@
 
 Bu dal henüz test kullanıcısına dağıtılmadı. Paket kimliği taslak olarak com.hobidas.pusula seçildi. Kimliği her iki geliştirici hesabında doğrula.
 
+## RC1 · 28 Aralık 2026
+
+- Android deneme paketinin kimliği com.hobidas.pusula.rc1. Önceki test kurulumunu ve verilerini silmez. Mağaza kimliği değişmez.
+- Hesap yedeği için eski uygulamada avı bitir. Ayarlar → Yedekleme → Hesap yedeği bölümünde hesap ve kapsamı doğrula. Özel meralar ve av seansları için geniş kapsamı seç. Bulut yedeğini karşılaştır. RC1'de aynı hesapla giriş yap. Önce karşılaştırıp yalnız boş listeleri al. Yerel GPS izleri ve kapaklar ayrıca korunmalı. Eski uygulamayı silme.
+- Android ana ekran bileşeni Meralar ve Çantam kısayollarını açar. Kilit ekranı koşulları ve saat uygulamaları yok.
+- Standart GPS arka planda durur. Devam eden avda ayrı onayla ekran kilitliyken kayıt denenebilir. Noktalar cihazda kalır. Kayıt durdurma, izin reddi, ekran kilidi ve pil kısıtlamalarını gerçek cihazda dene. Uygulama sonlandırıldıktan sonra kayıt garantisi yok.
+- Mobil istemci bölgesel NOAA verisini doğrudan ister. Gönderilen sınırlar sabittir. Kişisel konum gönderilmez. Son geçerli genel model ve gözlem verileri IndexedDB'de tutulur. METAR sınırı iki saat, Copernicus sınırı 36 saattir.
+- Çevrimdışı harita Natural Earth 1:10m kıyı taslağını kullanır. Ayrıntılı sokak, derinlik veya seyir haritası değildir.
+- Profilde kamış ve makine istatistikleri en az beş dakika süren tamamlanmış avlardan hesaplanır. Boş avlar dahildir.
+- macOS'ta Node 24, Xcode ve kendi Apple hesabını kullan. mobile altında npm ci ve npm run ios çalıştır. Signing & Capabilities altında kendi takımını seç. Ödünç bilgisayarda ayrı kullanıcı profili aç.
+- Fiziksel cihaz, Apple sağlayıcısı, OAuth dönüşü, uzaktan bildirim, hesap silme ve MFA doğrulaması bekliyor. Mağaza dağıtımı yok.
+- Katalogdaki 365 eksik ürünün kullanım izinleri, tüm dip doğrulamaları, dil kapsamı, etiketli balık test kümesi ve yeterli saha sonuçları açık. Sayılar saha doğruluğu anlamına gelmez.
+
 ## Otomatik kontroller
 
 - mobile-v1 güncellemelerinde GitHub Actions iki ayrı derleme çalıştırır. Son commit için iki sonucu ayrı kontrol et.

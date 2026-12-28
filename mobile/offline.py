@@ -32,6 +32,9 @@ with sync_playwright() as p:
   page.wait_for_timeout(1200)
   page.evaluate("document.getElementById('hp53skip')?.click()")
   assert page.evaluate("hpRelease.version==='1.0.0' && !!window.supabase && !!window.L && SPOTS_DB.length>=810")
+  page.evaluate("hpOpen17('PUSULA')")
+  page.locator('.offlineAtlasRC[aria-pressed=true]').wait_for(state='attached',timeout=9000)
+  page.locator('.leaflet-regionalRC-pane path').first.wait_for(state='attached',timeout=9000)
   page.evaluate("hpOpen17('GEAR')")
   page.locator('.offline222').wait_for(timeout=4500)
   page.evaluate("""()=>{

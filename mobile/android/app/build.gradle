@@ -8,7 +8,7 @@ android {
         applicationId "com.hobidas.pusula"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode = hpSigned ? Integer.parseInt(System.getenv('HP_BUILD')) : 1
+        versionCode = hpSigned ? Integer.parseInt(System.getenv('HP_BUILD')) : 2
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -28,6 +28,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            applicationIdSuffix ".rc1"
+            versionNameSuffix "-RC1"
+        }
         release {
             if (hpSigned) {
                 signingConfig signingConfigs.beta

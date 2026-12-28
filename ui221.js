@@ -16,6 +16,7 @@ function profile(p,id){
  const data=read('v5_sessions',[]);
  const rows=(Array.isArray(data)?data:[]).filter(x=>Number.isFinite(x?.start)&&Number.isFinite(x.end)&&x.start<=x.end&&x.end<=Date.now()&&Number.isInteger(x.count)&&x.count>=0);
  window.HP222?.annual(card,rows);
+ window.hpRC?.stats(card,rows);
  function paint(days){
   for(const b of filter.children)b.setAttribute('aria-pressed',String(+b.dataset.period===days));
   body.replaceChildren();

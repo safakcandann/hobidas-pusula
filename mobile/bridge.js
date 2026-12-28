@@ -1,3 +1,7 @@
+import {registerPlugin} from '@capacitor/core';
+import {tracks} from './tracks.mjs';
+import { CapacitorHttp } from '@capacitor/core';
+import { attachMap, stats, publicFeed, outlook } from './rc.mjs';
 import { Network } from '@capacitor/network';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { PushNotifications } from '@capacitor/push-notifications';
@@ -11,7 +15,18 @@ import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
+window.hpRC={attachMap,stats,outlook};
 if (Capacitor.isNativePlatform()) {
+  window.hpRC.track=tracks(registerPlugin('BackgroundGeolocation'),LocalNotifications,Capacitor.getPlatform());
+  window.hpRC.feed=publicFeed(CapacitorHttp);
+  const shortcut=({url}={})=>{
+    const dest={'hobidas-launch://map':'PUSULA','hobidas-launch://gear':'GEAR'}[url];
+    if(dest&&typeof dest==='string'&&!document.querySelector('dialog[open]'))window.hpOpen17?.(dest);
+  };
+  window.addEventListener('load',()=>{
+    App.addListener('appUrlOpen',shortcut);
+    App.getLaunchUrl().then(link=>{if(link)setTimeout(()=>shortcut(link),450)}).catch(()=>{});
+  },{once:true});
   window.hpBeta04=beta({network:Network,local:LocalNotifications,push:PushNotifications,
     configured:Capacitor.getPlatform()==='ios'?IOS_PUSH_TEST:ANDROID_PUSH_TEST});
   // The shared PKCE flow validates the callback before consuming a code.
@@ -33,7 +48,7 @@ if (Capacitor.isNativePlatform()) {
     convert:path=>Capacitor.convertFileSrc(path),impact:window.hpTouchMobile
   });
   App.addListener('pause',()=>{
-    window.HP22?.stop();
+    if(!window.hpRC.track.running)window.HP22?.stop();
     window.hpDevice03.geo.stop();
     window.dispatchEvent(new Event('hp-pause03'));
   });
