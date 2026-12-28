@@ -3,9 +3,13 @@
 const en=localStorage.getItem('hp10_locale')==='en',t=(a,b)=>en?b:a;
 const names={google:'Google',apple:'Apple'},pending='hp19_pending',verifier='hp19_verifier';
 const cfg=window.HP_CLOUD;
-const callback=new URL('auth19.html',location.href).href;
+const native=window.hpOAuth02;
+const flowStore=native?localStorage:sessionStorage;
+const maxAge=native?300000:600000;
+let busy=false,expires,listenerReady=false;
+const callback=native?.callback||new URL('auth19.html',location.href).href;
 const ids=u=>new Set((u?.identities||[]).map(i=>i.provider));
-function clear(){sessionStorage.removeItem(pending);sessionStorage.removeItem(verifier)}
+function clear(){clearTimeout(expires);flowStore.removeItem(pending);flowStore.removeItem(verifier)}
 const fail=()=>{throw Error('unverified')};
 function unwrap(response){
  if(!response||response.error)throw response?.error||Error('no_response');
@@ -23,9 +27,9 @@ async function providers(){
 function temporary(){
  const memory=new Map(),key='hp19-'+crypto.randomUUID();
  const storage={
-  getItem(k){return k===key+'-code-verifier'?sessionStorage.getItem(verifier):memory.get(k)??null},
-  setItem(k,v){if(k===key+'-code-verifier')sessionStorage.setItem(verifier,v);else memory.set(k,v)},
-  removeItem(k){if(k===key+'-code-verifier')sessionStorage.removeItem(verifier);else memory.delete(k)}
+  getItem(k){return k===key+'-code-verifier'?flowStore.getItem(verifier):memory.get(k)??null},
+  setItem(k,v){if(k===key+'-code-verifier')flowStore.setItem(verifier,v);else memory.set(k,v)},
+  removeItem(k){if(k===key+'-code-verifier')flowStore.removeItem(verifier);else memory.delete(k)}
  };
  return window.supabase.createClient(cfg.url,cfg.key,{auth:{storageKey:key,storage,flowType:'pkce',autoRefreshToken:false,detectSessionInUrl:false,persistSession:true}}).auth
 }
@@ -52,15 +56,30 @@ async function start(db,owner,provider,host){
   data=unwrap(await auth.linkIdentity({provider,options}))
  }else data=unwrap(await auth.signInWithOAuth({provider,options}));
  const target=new URL(data.url),allowed=provider==='google'?'https://accounts.google.com':'https://appleid.apple.com';
- if(![new URL(cfg.url).origin,allowed].includes(target.origin)||target.username||target.password||!sessionStorage.getItem(verifier))fail();
+ if(![new URL(cfg.url).origin,allowed].includes(target.origin)||target.username||target.password||!flowStore.getItem(verifier))fail();
  await session(db,owner);
  if(!host.isConnected)fail();
- sessionStorage.setItem(pending,JSON.stringify({owner,provider,at:Date.now()}));
+ flowStore.setItem(pending,JSON.stringify({owner,provider,at:Date.now()}));
+ if(native){
+  expire();
+  await native.open(target.href);
+  return true
+ }
  location.assign(target.href)
+}
+function expire(){
+ clearTimeout(expires);
+ try{
+  const at=JSON.parse(flowStore.getItem(pending)||'null')?.at;
+  const left=at+maxAge-Date.now();
+  if(!Number.isFinite(left)||left<=0||left>maxAge)return clear();
+  expires=setTimeout(clear,left)
+ }catch{clear()}
 }
 function message(e){
  if(['identity_already_exists','email_exists','user_already_exists'].includes(e?.code))return t('Bu kimlik başka bir hesapta. Hesaplar birleştirilmedi. Önce eski giriş yöntemini kullan.','Identity already in use. Accounts were not merged. Use the original sign-in method.');
  if(e?.code==='manual_linking_disabled')return t('Hesap bağlama etkin değil. Mevcut girişin geçerli.','Account linking is disabled. Your existing login still works.');
+ if(native)return t('Bağlantı doğrulanamadı. Mevcut giriş yöntemini kullan veya tekrar dene.','Could not verify. Use your existing sign-in method or retry.');
  return t('Bağlantı doğrulanamadı. Uygulamaya dönüp aynı tarayıcıda yeniden dene.','Could not verify. Return and retry in the same browser.')
 }
 async function panel(root,db,owner){
@@ -79,6 +98,7 @@ async function panel(root,db,owner){
    if(linked.has('email'))add('small',t('E-posta bağlı','Email linked'))
   }
   const external=await providers();if(!host.isConnected)return;
+  if(native&&!listenerReady)fail();
   const buttons=[];
   for(const [provider,name] of Object.entries(names)){
    if(linked.has(provider)){add('small',name+t(' bağlı',' linked'));continue}
@@ -86,10 +106,16 @@ async function panel(root,db,owner){
    const b=add('button',owner?name+t(' bağla',' · Link'):en?'Continue with '+name:name+' ile devam et');
    b.type='button';b.className=provider+'19';buttons.push(b);
    b.onclick=async()=>{
+    if(busy)return;
+    busy=true;
     buttons.forEach(n=>n.disabled=true);
-    try{await start(db,owner,provider,host)}
+    try{
+     if(await start(db,owner,provider,host)){
+      note.textContent=t('Tarayıcıdan uygulamaya dön. Giriş yarıda kaldıysa yeniden deneyebilirsin.','Return from the browser. Retry if interrupted.')
+     }
+    }
     catch(e){clear();note.textContent=message(e)}
-    finally{buttons.forEach(n=>n.disabled=false)}
+    finally{busy=false;buttons.forEach(n=>n.disabled=false)}
    }
   }
   if(!buttons.length){
@@ -100,20 +126,27 @@ async function panel(root,db,owner){
   const link=add('a',t('Gizlilik ve KVKK','Privacy'));link.href='gizlilik.html';link.target='_blank';link.rel='noopener noreferrer'
  }catch{if(owner)note.textContent=t('Bağlı yöntemler alınamadı.','Linked methods unavailable.');else host.remove()}
 }
-async function complete(){
- const out=document.getElementById('result19'),url=new URL(location.href),code=url.searchParams.get('code');
+async function complete(url=new URL(location.href)){
+ const out=native?{set textContent(value){
+  const note=document.querySelector('dialog[open] .auth19 [role=status], #methods19[open] .auth19 [role=status]');
+  if(note)note.textContent=value;
+  window.showToast?.(value)
+ }}:document.getElementById('result19');
+ const code=url.searchParams.get('code');
+ if(!native){
  document.documentElement.lang=en?'en':'tr';
  document.getElementById('back19').textContent=t('Uygulamaya dön','Return to app');
  document.getElementById('title19').textContent=t('Hesabım','My account');
  history.replaceState(null,'',url.pathname);
+ }
  try{
-  const request=JSON.parse(sessionStorage.getItem(pending)||'null');
-  if(!request||!Object.hasOwn(names,request.provider)||!Number.isFinite(request.at)||Date.now()<request.at||Date.now()-request.at>600000)fail();
+  const request=JSON.parse(flowStore.getItem(pending)||'null');
+  if(!request||!Object.hasOwn(names,request.provider)||!Number.isFinite(request.at)||Date.now()<request.at||Date.now()-request.at>maxAge)fail();
   const {owner,provider}=request;
   if(owner!==null&&(!owner||typeof owner!=='string'))fail();
-  if(url.searchParams.has('error')||url.hash||url.searchParams.getAll('code').length!==1||!code||!sessionStorage.getItem(verifier))throw {code:url.searchParams.get('error_code')};
-  sessionStorage.removeItem(pending);
-  const db=window.supabase.createClient(cfg.url,cfg.key,{auth:{detectSessionInUrl:false,autoRefreshToken:false}});
+  if(url.searchParams.has('error')||url.hash||url.searchParams.getAll('code').length!==1||!code||!flowStore.getItem(verifier))throw {code:url.searchParams.get('error_code')};
+  flowStore.removeItem(pending);
+  const db=native?window.hpPushClient:window.supabase.createClient(cfg.url,cfg.key,{auth:{detectSessionInUrl:false,autoRefreshToken:false}});
   await session(db,owner);
   const auth=temporary(),result=unwrap(await auth.exchangeCodeForSession(code));
   const user=unwrap(await auth.getUser()).user;
@@ -129,7 +162,9 @@ async function complete(){
    if(saved.user?.id!==user.id)fail();
    out.textContent=t('Oturum açıldı.','Signed in.')
   }
-  setTimeout(()=>location.replace('./'),1100)
+  if(native){
+   if(!owner)document.querySelector('dialog.pub-dialog[open]')?.close()
+  }else setTimeout(()=>location.replace('./'),1100)
  }catch(e){out.textContent=message(e)}
  finally{clear()}
 }
@@ -156,6 +191,28 @@ function settings(after,db){
  const reset=()=>{d.open=false;d.replaceChildren(summary)};
  d.addEventListener('toggle',()=>{if(d.open)window.addEventListener('hp-session13',reset,{once:true});else window.removeEventListener('hp-session13',reset)})
 }
-if(document.body.classList.contains('return19'))complete();
+async function receive(raw){
+ if(!native||busy||typeof raw!=='string'||raw.length>4096)return;
+ // Match the registered scheme, authority and path exactly, including on cold start.
+ if(!raw.startsWith(callback+'?')||raw.includes('#'))return;
+ let url;try{url=new URL(raw)}catch{return}
+ if(!url.searchParams.has('code')&&!url.searchParams.has('error'))return;
+ if(!flowStore.getItem(pending)||!flowStore.getItem(verifier))return;
+ busy=true;
+ try{
+  await native.close();
+  await complete(url)
+ }finally{busy=false}
+}
+if(native){
+ expire();
+ const connect=async()=>{
+  if(!window.hpPushClient)return;
+  try{await native.listen(receive);listenerReady=true}catch{clear()}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',connect,{once:true});
+ else connect()
+}
+if(!native&&document.body.classList.contains('return19'))complete();
 else window.HP19={login:(p,db)=>panel(p,db,null),linked:panel,settings}
 })();

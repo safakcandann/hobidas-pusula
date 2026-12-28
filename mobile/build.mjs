@@ -46,8 +46,7 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  if(name==='field22.js')content=replace(content,'navigator.vibrate?.(28)','window.hpTouchMobile?.()');
  if(name==='premium17.js')content=replace(content,'Hobidaş Pusula · '+web,'Hobidaş Pusula · '+version);
  if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION)};})();";
- // Native callbacks are not registered in the development build.
- if(name==='auth19.js')content=replace(content,'const external=await providers();','const external={};');
+ if(name==='auth19.js'&&!content.includes('hpOAuth02'))throw Error('Missing mobile auth handler');
  fs.writeFileSync(out+name,content);
 }
 fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'development',web}));

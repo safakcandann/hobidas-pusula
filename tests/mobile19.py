@@ -4,7 +4,9 @@ from pathlib import Path
 from urllib.parse import urlparse,parse_qs
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
-assets=Path(os.environ['TEST_ASSETS'])
+native=os.environ.get('MOBILE02')
+if native:root=root/'mobile'/native
+assets=Path(os.environ.get('TEST_ASSETS','.'))
 home='http://127.0.0.1:8756/'
 auth='https://unit.supabase.co/auth/v1/'
 issued=int(time.time())
@@ -57,6 +59,11 @@ with sync_playwright() as p:
   elif u.startswith('https://appleid.apple.com/'):r.fulfill(body='apple',content_type='text/html')
   else:r.abort()
  t.route('**/*',route)
+ if native:
+  t.add_init_script("""window.hpOAuth02={
+   callback:'com.hobidas.pusula://auth/callback',open:async url=>window.opened02=url,
+   close:async()=>{},listen:async fn=>{window.receive02=fn;if(window.launch02)await fn(window.launch02)}
+  }""")
  def login():
   t.goto(home);t.wait_for_timeout(1000);t.evaluate("document.getElementById('hp53skip')?.click();document.getElementById('hpPubLaunch').click()")
   t.locator('.pub-dialog form input[name=email]').wait_for()
@@ -64,6 +71,49 @@ with sync_playwright() as p:
  assert not t.locator('.google19').count()
  enabled=True;login()
  t.locator('.google19').click()
+ if native:
+  def wait(expr):
+   for _ in range(80):
+    if t.evaluate(expr):return
+    t.wait_for_timeout(100)
+   raise AssertionError((expr,errors,[x[0] for x in calls]))
+  callback='com.hobidas.pusula://auth/callback'
+  def receive(query):
+   t.evaluate("url=>window.receive02(url)",callback+query)
+  wait('!!window.opened02')
+  params=parse_qs(urlparse(t.evaluate('opened02')).query)
+  assert params['redirect_to']==[callback] and params['provider']==['google'] and params['code_challenge']
+  receive('.evil?code=ignore');receive('?code=invalid#access_token=unsafe')
+  assert not calls and t.evaluate('!!localStorage.hp19_pending')
+  t.evaluate("write('gear',[{name:'LRF'}])")
+  t.add_init_script("window.launch02='com.hobidas.pusula://auth/callback?code=first'")
+  t.reload()
+  wait("JSON.parse(localStorage.getItem('sb-unit-auth-token'))?.user?.id==='A'")
+  assert calls[-1][0]=='exchange' and calls[-1][1]['code_verifier']
+  count=len(calls);receive('?code=first')
+  assert count==len(calls) and t.evaluate("!localStorage.hp19_pending&&!localStorage.hp19_verifier")
+  print('Google cold return, wrong URI and replay OK')
+  def begin():
+   t.evaluate("""()=>{document.getElementById('hp53skip')?.click();document.querySelector('dialog[open]')?.close();
+   window.opened02=null;hpOpen17('SETTINGS')}""")
+   t.locator('#methods19 summary').click()
+   t.locator('#methods19 button.apple19').click()
+   wait('!!window.opened02')
+   assert calls[-1][0]=='link' and calls[-1][1]['redirect_to']==[callback]
+  def unchanged():
+   assert t.evaluate("JSON.parse(localStorage.getItem('sb-unit-auth-token')).user.id==='A'&&!localStorage.hp19_pending&&!localStorage.hp19_verifier&&read('gear',[])[0].name==='LRF'")
+  begin();receive('?error=cancelled');unchanged()
+  begin();t.evaluate("localStorage.hp19_pending=JSON.stringify({...JSON.parse(localStorage.hp19_pending),at:Date.now()-310000})")
+  receive('?code=expired');unchanged()
+  assert calls[-1][0]=='link'
+  begin();linked.append('apple');expected='B';receive('?code=mismatch');unchanged()
+  assert 'doğrulanamadı' in t.locator('#methods19 .auth19 [role=status]').inner_text()
+  linked.remove('apple');expected='A';begin();linked.append('apple');receive('?code=linked');unchanged()
+  assert 'bağlandı' in t.locator('#methods19 .auth19 [role=status]').inner_text()
+  assert not errors,errors
+  print('Apple link, cancel, expiry, owner mismatch and local gear retention OK')
+  b.close()
+  raise SystemExit
  t.wait_for_url(auth+'authorize*')
  assert calls[-1][1]['provider']==['google'] and calls[-1][1]['redirect_to']==[home+'auth19.html']
  assert 'code_challenge' in calls[-1][1]

@@ -20,6 +20,31 @@ Playwright kurulu ortamda python offline.py iki uygulamaya kopyalanan dosyaları
 
 - Capacitor App ve Haptics, Android geri tuşu, ön plana dönüş, kamera, mikrofon ve ön plan konum izinleri hazır. Arka planda GPS durur.
 - Harita kitaplığı, simgeler ve Supabase istemcisi yerel. Harita döşemeleri, canlı hava, tanıma ve sosyal içerikler ağ gerektirir.
-- Yerel OAuth geri dönüşü kayıtlı olmadığı için bu geliştirme paketinde sağlayıcı düğmeleri kapalı. Mevcut web girişlerini etkilemez. Google ve Apple ile aynı hesap kimliğini, e-posta maskelemeyi ve şifresiz hesap silmeyi test et.
+- V0.2 Google ve Apple için sistem tarayıcısını ve uygulama dönüşünü kullanır. Sağlayıcı düğmeleri Supabase ayarına bağlıdır.
 - Web Push telefon bildirimi sağlamaz. APNs ve FCM için izin, cihaz kaydı, çıkışta iptal, sunucu gönderimi ve fiziksel cihaz testi bekliyor.
 - Başvuru öncesi gerçek derleme, imza, erişilebilirlik, gizlilik beyanları, kötüye kullanım raporları, engelleme ve hesap silme testleri gerekli.
+
+## V0.2 · Hesap geçişi
+
+Uygulamanın mağaza sürüm numarası 1.0.0 olarak kalır. V0.2 bir geliştirme aşamasıdır.
+
+- 28 Aralık 2026 kontrolünde genel Supabase ayarlarında Google etkin, Apple kapalıydı. Sunucu yapılandırması değiştirilmedi.
+- Uygulama dönüş adresi `com.hobidas.pusula://auth/callback`. Supabase Authentication URL Configuration içindeki Redirect URLs listesinde bu tam adres doğrulanmalı. Mevcut web adresini koru. Sağlayıcı tarafındaki Supabase OAuth adresini değiştirme.
+- Apple sağlayıcısını, manuel hesap bağlamayı ve fiziksel cihaz dönüşünü ayrıca doğrula. Hesap silme formu hâlâ parola istiyor. Apple ile oturum açma ve şifresiz silme doğrulanmadan başvuru yapma.
+- Mevcut üyeler önce eski yöntemle giriş yapar. Ayarlar → Giriş yöntemleri içinden yeni sağlayıcıyı bağlar. Farklı hesap kimlikleri otomatik birleşmez.
+- Ayarlar → Yedekleme ve eşitleme → Hesap yedeği → Karşılaştır. Yalnız boş listeleri al seçeneği çantayı, günlüğü ve tür kayıtlarını kapsar. Geniş yedek seçilirse avlar, özel meralar, favoriler ve takımlar da değerlendirilir. Dolu listeler, fotoğraflar, notlar ve GPS rotaları aktarılmaz. İşlem sonrasında otomatik yükleme durur. Ayrı Buluttan al seçeneği dolu listelerin yerini alabilir.
+- Web hesabını veya tarayıcı verisini aktarılan kayıtları karşılaştırmadan silme.
+
+### İzole test
+
+Proje kökünde Python Playwright ve TEST_CHROME ile çalıştır. Önce mobile dizininde npm ci ve npm run sync çalıştırılmalı.
+
+```sh
+for platform in ios/App/App/public android/app/src/main/assets/public
+do
+  MOBILE02="$platform" python tests/mobile19.py
+  MOBILE02="$platform" python tests/mobile18.py
+done
+```
+
+Testlerde mobil dosyalar gerçek Supabase JS istemcisiyle çalışır. Tarayıcı köprüsü, OAuth sunucuları ve yedek servisleri simüle edilir. Fiziksel cihaz veya canlı kullanıcı testi değildir.

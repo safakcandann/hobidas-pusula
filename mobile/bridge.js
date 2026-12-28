@@ -1,8 +1,20 @@
 import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
 if (Capacitor.isNativePlatform()) {
+  // The shared PKCE flow validates the callback before consuming a code.
+  window.hpOAuth02 = {
+    callback: 'com.hobidas.pusula://auth/callback',
+    open: url => Browser.open({url}),
+    close: () => Browser.close().catch(()=>{}),
+    async listen(receive){
+      await App.addListener('appUrlOpen',event=>receive(event.url));
+      const launch=await App.getLaunchUrl();
+      if(launch?.url)receive(launch.url);
+    }
+  };
   document.documentElement.dataset.native = Capacitor.getPlatform();
   window.hpTouchMobile = () => Haptics.impact({style:ImpactStyle.Light}).catch(()=>{});
   App.addListener('appStateChange',({isActive})=>{

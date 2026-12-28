@@ -206,6 +206,32 @@ window.HPBackup18=function(db){
    if(mode==='check'){
     status.textContent=header+comparison23(remote)+'\n'+(remote?(remote.rev===rev?tr('Bulut sürümü aynı. Yerel içerik farklı olabilir.','Same cloud revision. Local contents may differ.'):tr('Bulut sürümü farklı. Geri yüklemeden önce cihaz yedeğini indir.','Different cloud revision. Export your device data before restoring.')):'');return
    }
+   if(mode==='fill'){
+    if(!remote)error('Bulut yedeği yok.','No cloud backup.');
+    if(get('hp4_v5_live')&&get('hp4_v5_live')!=='null')error('Önce devam eden avı bitir.','Finish your active trip first.');
+    const cloud=checked(old,id,extended).accepted,accepted=new Map(),labels=[];
+    const before=JSON.stringify(hp68Backup.snapshot(true));
+    // Never replace a populated list, even when the cloud list is longer.
+    for(const [key,label] of categories23()){
+     const raw=cloud.get(key);
+     if(!raw)continue;
+     const incoming=JSON.parse(raw),current=JSON.parse(get(key)||'[]');
+     if(!Array.isArray(incoming)||!Array.isArray(current))invalid();
+     if(!incoming.length||current.length)continue;
+     accepted.set(key,raw);labels.push(label+' · '+incoming.length)
+    }
+    if(!accepted.size){status.textContent=tr('Aktarılacak boş liste yok. Geniş yedek seçimini kontrol et.','No empty lists to fill. Check extended backup.');return}
+    await guard();
+    if(!confirm(header+labels.join('\n')+'\n'+tr('Yalnızca bu boş listeler doldurulacak. Fotoğraflar ve saha notları hariç. Otomatik yükleme duracak. Devam edilsin mi?','Only these empty lists will be filled. Excludes photos and field notes. Automatic uploads will pause. Continue?')))return;
+    const fresh=await fetchRow(id);await guard();
+    if(fresh?.owner!==id||fresh.rev!==remote.rev||before!==JSON.stringify(hp68Backup.snapshot(true)))error('Veriler değişti. Tekrar karşılaştır.','Data changed. Compare again.');
+    pause();
+    // A partial restore must not be treated as an exact revision match.
+    del(storage(id));
+    const prior=get(owner);set(owner,id);
+    try{hp68Backup.apply({accepted})}catch(e){if(!prior)del(owner);throw e}
+    location.reload();return
+   }
    if(mode==='get'){
     if(!remote)error('Bulut yedeği yok.','No cloud backup.');
     const decoded=checked(old,id,extended);
@@ -281,13 +307,16 @@ window.HPBackup18=function(db){
  window.addEventListener('storage',e=>{
   if([owner,active,scope].includes(e.key)){epoch++;clearTimeout(timer);display()}
  });
- function comparison23(remote){
-  const cloud=remote?checked(remote.payload,remote.owner,true).accepted:new Map();
-  const labels=[
+ function categories23(){
+  return [
    [base[0],tr('Çanta','Gear')],[base[1],tr('Günlük','Journal')],[base[2],tr('Tür kayıtları','Species logs')],
    ['hp4_v5_sessions',tr('Avlar','Trips')],['hp4_my_spots',tr('Özel meralar','Private spots')],
    ['hp4_v5_favorites',tr('Favoriler','Favourites')],['hp4_v62_kits',tr('Takımlar','Kits')]
   ];
+ }
+ function comparison23(remote){
+  const cloud=remote?checked(remote.payload,remote.owner,true).accepted:new Map();
+  const labels=categories23();
   const lines=[tr('Cihaz / bulut · Karşılaştırma anı','Device / cloud · At time of comparison')];
   for(const [k,name] of labels){
    const a=JSON.parse(get(k)||'[]'),b=JSON.parse(cloud.get(k)||'[]');
@@ -338,7 +367,7 @@ window.HPBackup18=function(db){
   const auto=view.auto=option('auto18',tr('Gönderince otomatik yüklemeyi aç · Fotoğraflar hariç','Enable automatic uploads after sending · Excludes photos'),!!get(active));
   add('small',tr('Seçimler gönderme ve geri yükleme için geçerli. Seçilmeyen eski ekler bulutta kalır. Fotoğraflarda yalnız eksik olanlar eklenir.','Choices apply to upload and restore. Earlier extras remain in the cloud. Only missing photos are added.'));
   const buttons=add('div','');buttons.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:12px 0';
-  for(const [op,name] of [['check',tr('Karşılaştır','Compare')],['put',tr('Buluta gönder','Upload')],['get',tr('Buluttan al','Restore')],['merge',tr('Av geçmişlerini birleştir','Merge trip histories')],['download',tr('Bulut verilerini indir','Download cloud data')],['off',tr('Otomatiği kapat','Turn off auto')],['remove',tr('Bulut yedeğini sil','Delete cloud backup')]]){
+  for(const [op,name] of [['check',tr('Karşılaştır','Compare')],['put',tr('Buluta gönder','Upload')],['fill',tr('Yalnız boş listeleri al','Fill empty lists only')],['get',tr('Buluttan al','Restore')],['merge',tr('Av geçmişlerini birleştir','Merge trip histories')],['download',tr('Bulut verilerini indir','Download cloud data')],['off',tr('Otomatiği kapat','Turn off auto')],['remove',tr('Bulut yedeğini sil','Delete cloud backup')]]){
    const btn=add('button',name,buttons);btn.className='v4btn';btn.type='button';btn.id=op==='check'?'compare20':op+'999';
    btn.onclick=async()=>{
     if(op==='off'){pause();auto.checked=false;display();status.textContent=label();return}

@@ -22,3 +22,13 @@ for(const dir of ['www','ios/App/App/public','android/app/src/main/assets/public
 }
 assert(read('ios/App/App/Info.plist').includes('NSLocationWhenInUseUsageDescription'));
 assert(read('android/app/src/main/AndroidManifest.xml').includes('android.permission.CAMERA'));
+const scheme=conf.appId;
+const manifest=read('android/app/src/main/AndroidManifest.xml');
+const plist=read('ios/App/App/Info.plist');
+assert(manifest.includes('android:scheme="'+scheme+'" android:host="auth" android:path="/callback"'));
+assert(plist.includes('<key>CFBundleURLSchemes</key>') && plist.includes('<string>'+scheme+'</string>'));
+assert(read('www/bridge.js').includes(scheme+'://auth/callback'));
+assert(read('www/auth19.js').includes('const external=await providers()'));
+assert(read('ios/App/CapApp-SPM/Package.swift').includes('CapacitorBrowser'));
+assert(read('android/capacitor.settings.gradle').includes('capacitor-browser'));
+console.log('Native OAuth schemes, browser plugin and provider discovery OK');
