@@ -1,3 +1,7 @@
+import { Network } from '@capacitor/network';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { PushNotifications } from '@capacitor/push-notifications';
+import { beta } from './beta.mjs';
 import { Camera, MediaTypeSelection } from '@capacitor/camera';
 import { Geolocation } from '@capacitor/geolocation';
 import { CapacitorBarcodeScanner, CapacitorBarcodeScannerTypeHint } from '@capacitor/barcode-scanner';
@@ -8,6 +12,8 @@ import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
 if (Capacitor.isNativePlatform()) {
+  window.hpBeta04=beta({network:Network,local:LocalNotifications,push:PushNotifications,
+    configured:Capacitor.getPlatform()==='ios'?IOS_PUSH_TEST:ANDROID_PUSH_TEST});
   // The shared PKCE flow validates the callback before consuming a code.
   window.hpOAuth02 = {
     callback: 'com.hobidas.pusula://auth/callback',

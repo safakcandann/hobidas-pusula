@@ -1,0 +1,11 @@
+html[data-native] .beta04{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:18px;border-radius:22px}
+html[data-native] .beta04 :is(h3,p){margin:0}
+html[data-native] .beta04 :is(button,input){font:inherit;min-height:48px;max-width:100%;box-sizing:border-box;border-radius:15px;padding:10px 14px;background:transparent;color:inherit;border:1px solid currentColor}
+html[data-native] .beta04 button:first-of-type{background:#006658;color:white;border-color:transparent;font-weight:650}
+html[data-native] .beta04 small{opacity:.85}
+html[data-native] .beta04 summary{padding-block:12px;overflow-wrap:anywhere}
+html[data-native] .beta04 [hidden]{display:none!important}
+.by96 .safety06{position:relative;margin-inline-start:auto;flex:none}
+.by96 .safety06 summary{list-style:none;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer}
+.by96 .safety06[open]{background:#102822;color:white;border-radius:16px;padding:4px;z-index:4}
+.by96 .safety06 button{display:block;min-height:44px;width:100%}

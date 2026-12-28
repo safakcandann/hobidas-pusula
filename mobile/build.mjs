@@ -18,7 +18,12 @@ copy('@fortawesome/fontawesome-free/css/all.min.css','css/all.min.css');
 copy('@fortawesome/fontawesome-free/webfonts','webfonts');
 copy('@fortawesome/fontawesome-free/LICENSE.txt','fontawesome-LICENSE.txt');
 copy('@supabase/supabase-js/dist/umd/supabase.js','supabase.js');
-await build({entryPoints:['bridge.js'],bundle:true,minify:true,outfile:out+'bridge.js',platform:'browser',target:'es2020'});
+fs.copyFileSync('beta.css',out+'beta.css');
+const define={
+ IOS_PUSH_TEST:String(process.env.HP_PUSH_TEST==='ios'),
+ ANDROID_PUSH_TEST:String(process.env.HP_PUSH_TEST==='android'&&fs.existsSync('android/app/google-services.json'))
+};
+await build({define,entryPoints:['bridge.js'],bundle:true,minify:true,outfile:out+'bridge.js',platform:'browser',target:'es2020'});
 function replace(s,a,b){
  if(!s.includes(a))throw Error('Missing web integration point: '+a);
  return s.replace(a,b)
@@ -40,7 +45,7 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  }
  if(name==='index.html'){
   content=replace(content,'name="hp-release" content="'+web+'"','name="hp-release" content="'+version+'"');
-  content=replace(content,'</head>','<script src="bridge.js"></script></head>');
+  content=replace(content,'</head>','<link rel="stylesheet" href="beta.css"><script src="bridge.js"></script></head>');
  }
  if(name==='app-features.js')content=replace(content,"if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)",'');
  if(name==='field22.js')content=replace(content,'navigator.vibrate?.(28)','window.hpTouchMobile?.()');

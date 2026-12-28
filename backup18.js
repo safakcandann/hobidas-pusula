@@ -12,6 +12,7 @@ window.HPBackup18=function(db){
   if(queued()&&navigator.onLine)window.hpSync999()
  }
  window.addEventListener('online',resume);
+ window.addEventListener('hp-reconnect05',resume);
  window.addEventListener('hp-verified20',resume);
  window.addEventListener('pageshow',resume);
  let pending=false,lock=false,timer,epoch=0,view,lastUser;

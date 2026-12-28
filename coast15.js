@@ -43,7 +43,19 @@ function offline(p,s){
   node(line,'span',time.slice(5).replace('T',' '));
   node(line,'strong',(hazard?'⚠ ':'')+(Number.isFinite(wind)?wind+' km/h':'—')+(s.fresh?'':Number.isFinite(wave)?' · '+wave+' m':' · —'))
  }
+ return d
 }
+window.hpSavedForecasts=parent=>{
+ const list=SPOTS_DB.filter(s=>s.id&&!s.personal&&!s.custom&&s.id!=='custom_spot'&&
+  localStorage.getItem('hp4_'+keyFor(s))).map(s=>({s,v:read(keyFor(s),null)}))
+  .filter(({v})=>Number.isFinite(v?.at)).sort((a,b)=>b.v.at-a.v.at);
+ const dest=node(parent,'section');
+ for(const {s} of list){
+  const row=offline(dest,s);
+  if(row)row.querySelector('summary').textContent=s.name
+ }
+ if(!dest.childElementCount)node(dest,'small',t('Son 24 saatte kaydedilmiş mera tahmini yok.','No forecasts saved in the last 24 hours.'))
+};
 function favoriteNames(){const a=read('v5_favorites',[]);return Array.isArray(a)?a:[]}
 function favorites(){
  const d=sheet(t('Favori meralar','Favourite spots'));
