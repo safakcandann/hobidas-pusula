@@ -32,6 +32,23 @@ for(const dir of ['www','android/app/src/main/assets/public','ios/App/App/public
  const map=JSON.parse(readFileSync(dir+'/coast-rc.json'));
  assert(map.coordinates.length>30);
  assert(map.coordinates.flat(2).every(([x,y])=>x>=24&&x<=46&&y>=34&&y<=44));
- assert.equal(JSON.parse(readFileSync(dir+'/version.json')).stage,'RC1')
+ assert.equal(JSON.parse(readFileSync(dir+'/version.json')).stage,'RC2')
 }
 console.log('RC regional atlas, NOAA filtering, gear stats, GPS cancellation and denied permission OK');
+const {bindBars}=await import('./bars.mjs');
+let change,night=false,rendered,icons,painted;
+global.MutationObserver=class {constructor(f){change=f}observe(){}};
+for(const native of [null,{paint:async({dark})=>{painted=dark}}]){
+ const meta={};
+ const root={classList:{contains:()=>night},style:{setProperty:(_,v)=>rendered=v}};
+ bindBars(root,meta,{setStyle:async({style})=>{icons=style}},native,{addEventListener(){}});
+ for(const dark of [false,true,false]){
+  night=dark;change();
+  assert.equal(rendered,dark?'#000000':'#ffffff');
+  assert.equal(meta.content,rendered);
+  assert.equal(icons,dark?'DARK':'LIGHT');
+  if(native)assert.equal(painted,dark);
+ }
+}
+assert(readFileSync('www/coast11.css','utf8').includes('49vh,540px)!important;height:clamp(265px,49dvh'));
+console.log('Theme transitions, icon contrast and legacy WebView map height OK');

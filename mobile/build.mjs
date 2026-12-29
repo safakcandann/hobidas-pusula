@@ -34,6 +34,13 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  const name=ref.slice(2).split('?')[0];
  if(!/^[\w.-]+\.(js|html|css|png|webmanifest|svg|json)$/.test(name))throw Error(name);
  const src='../'+name;
+ if(name.endsWith('.css')){
+  // Android WebView 99 ignores an entire declaration containing dvh.
+  const css=read(src).replace(/([\w-]+\s*:[^{};]*?\d+dvh[^{};]*)(?=[;}])/gi,
+   rule=>rule.replace(/dvh/gi,'vh')+';'+rule);
+  fs.writeFileSync(out+name,css);
+  continue
+ }
  if(!/\.(html|js)$/.test(name)){fs.copyFileSync(src,out+name);continue}
  let content=read(src);
  if(name.endsWith('.html')){
@@ -52,11 +59,11 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  if(name==='app-features.js')content=replace(content,"if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)",'');
  if(name==='field22.js')content=replace(content,'navigator.vibrate?.(28)','window.hpTouchMobile?.()');
  if(name==='premium17.js')content=replace(content,'Hobidaş Pusula · '+web,'Hobidaş Pusula · '+version);
- if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' RC1')};})();";
+ if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' RC2')};})();";
  if(name==='auth19.js'&&!content.includes('hpOAuth02'))throw Error('Missing mobile auth handler');
  fs.writeFileSync(out+name,content);
 }
-fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'RC1',web}));
+fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'RC2',web}));
 const logo='../logo-512.png',bg='#ffffff';
 async function png(file,size,ratio=1){
  fs.mkdirSync(path.dirname(file),{recursive:true});

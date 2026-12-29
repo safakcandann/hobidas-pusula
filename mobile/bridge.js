@@ -1,3 +1,12 @@
+import {bindBars} from './bars.mjs';
+import {SystemBars} from '@capacitor/core';
+if(typeof AbortSignal.timeout!=='function'){
+  AbortSignal.timeout=ms=>{
+    const controller=new AbortController();
+    setTimeout(()=>controller.abort(new DOMException('Timed out','TimeoutError')),ms);
+    return controller.signal;
+  };
+}
 import {registerPlugin} from '@capacitor/core';
 import {tracks} from './tracks.mjs';
 import { CapacitorHttp } from '@capacitor/core';
@@ -41,6 +50,13 @@ if (Capacitor.isNativePlatform()) {
     }
   };
   document.documentElement.dataset.native = Capacitor.getPlatform();
+  const root=document.documentElement;
+  try{
+    const mode=localStorage.getItem('hp999theme');
+    root.classList.toggle('night999',mode==='dark'||(mode==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));
+  }catch{}
+  bindBars(root,document.querySelector('meta[name=theme-color]'),SystemBars,
+    Capacitor.getPlatform()==='android'?registerPlugin('BarSurface'):null,window);
   window.hpTouchMobile = () => Haptics.impact({style:ImpactStyle.Light}).catch(()=>{});
   window.hpDevice03=device03({
     camera:Camera,gps:Geolocation,scanner:CapacitorBarcodeScanner,

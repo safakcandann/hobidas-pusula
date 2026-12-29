@@ -19,3 +19,19 @@ html[data-native] .beta04 [hidden]{display:none!important}
 .rcPlan span{font:500 12px system-ui;color:#ebfff7}
 .rcPlan button{grid-column:2;grid-row:2/4;max-width:136px;font:650 13px/1.25 system-ui;border:0;background:#caf5d8;color:#083935;min-height:46px;border-radius:15px;padding:9px}
 @media(prefers-reduced-motion:no-preference){html:not(.calm22):not(.hp53-still) .stage96 img{animation:storyRC .18s ease-out both}@keyframes storyRC{from{opacity:.25;transform:scale(1.015)}to{opacity:1;transform:none}}}
+
+/* One continuous surface behind the app header, tab bar and system insets. */
+html[data-native]{--hp-bars:#fff;background-color:var(--hp-bars)!important}
+html[data-native][class] body[data-hp54page]>header,
+html[data-native] body[data-hp54page]>header,
+html[data-native] body[data-hp54page] nav.hp53-nav:not([hidden]){
+ background:var(--hp-bars)!important;
+ border-inline:0!important;
+ border-radius:0!important
+}
+html[data-native] body[data-hp54page]>header{border-top:0!important}
+html[data-native] body[data-hp54page] nav.hp53-nav:not([hidden]){border-bottom:0!important}
+html[data-native] .offline222:not([hidden]){
+ top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
+ pointer-events:none;max-width:calc(100vw - 28px);text-align:center
+}

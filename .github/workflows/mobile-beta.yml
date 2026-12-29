@@ -82,47 +82,47 @@ jobs:
           xcrun simctl terminate "$device" com.hobidas.pusula
 
       - name: Verify and seal requested Android test package
-        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-rc1]')
+        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-rc2]')
         run: |
           set -eu
-          apk=Hobidas-Pusula-1.0.0-RC1.apk
+          apk=Hobidas-Pusula-1.0.0-RC2.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$tools" verify --verbose "$apk"
-          "$(dirname "$tools")/aapt" dump badging "$apk" | grep "^package: name='com.hobidas.pusula.rc1'"
+          "$(dirname "$tools")/aapt" dump badging "$apk" | grep "^package: name='com.hobidas.pusula.rc2'"
           sha256sum "$apk"
           cat > "$RUNNER_TEMP/recipient.pem" <<'CERT'
           -----BEGIN CERTIFICATE-----
-          MIIEKTCCApGgAwIBAgIUAyBa9LoKGKbMUSuuTRRVBeiL+wkwDQYJKoZIhvcNAQEL
-          BQAwJDEiMCAGA1UEAwwZSG9iaWRhcyBSQzEgdGVzdCB0cmFuc2ZlcjAeFw0yNjEy
-          MjgxMzEyMTJaFw0yNzAxMDQxMzEyMTJaMCQxIjAgBgNVBAMMGUhvYmlkYXMgUkMx
-          IHRlc3QgdHJhbnNmZXIwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCq
-          57WC5ggWPjLxuR4LgfmIR/6mI8GsQBTquqjMqCM3FpfuNgy53IFDldUOvS+xGMhR
-          hNvC3uzNSnY4cWPwKw227LDtBTbz5uaaI4plp4nwHkWOWBZmd0Q6siM+dYE1TR1y
-          HFT3VgKntxUxAaNwj9doh5ARp6L5kkDAZwUHNDHxG9se2wozMut+zOHfw8doO+zr
-          rnDkQ/QbRyrXuLKFaCj/qhU7iwNHgIjiAeWiH2K1krsVFPimkcxnrEXRVdRlIiPh
-          8tFxeMIudS2SIjPFofxVwU/jnm9+U+UbF87XZaqVNKPReiYBPHFa/gWWS4mflbB/
-          3gDZQUQB5QRwQRGJY2ZeU6754t9BEia7Wj4wJg18x7ASZ1fduubU7dLW23SUK1yL
-          OHKl2rx6pZuvY3pFNgvdMocITO9Frgr2A96X5w9vldnFsifrsxL+mj80YninPCec
-          9oAAJur55lmZj+4+EGfVRkwLXgwlZwUNBFK+n3N2yYPYgKS6+zL6RUykGYkDSQUC
-          AwEAAaNTMFEwHQYDVR0OBBYEFIAbEEbDiz8vst5eZHKwA8U/5mdfMB8GA1UdIwQY
-          MBaAFIAbEEbDiz8vst5eZHKwA8U/5mdfMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI
-          hvcNAQELBQADggGBABNFV3TAsf6wqu941Va4dNI6kmvlM4HvsWFQwhyJ/68rUDCS
-          62tsHp1zIGQ+8dbm/dvvvMhdG37nPqsIBcQFmi1QQOA7kUavjmbsoYh7GmwGeaVW
-          NrR5njTrtERFBvChOXy1EcVcMaZrabKRnhm56OHg8MYXTKViB3Q65wrCXTvJOr5y
-          nXGnf+7GZgmqsjkMwR0Xb8usJkvqM/PJ3CXDpNNVdO678oCJq/zK+la5vL53cA09
-          iKPZ1MZTbgbKFvXJZqMsSPW/yLv1QQzJyP25+bXOp8xIlMp23LIMpq80yyqRUEau
-          wEj5WAvYG05aqbJq7YYOLuwCS8qlkDxfVjex/DMETgAF+BF2oYs24gvrzqUOducC
-          Cazda8VhVDcgffp7dKbsGoZfzk1CXctBENGF30+oYBEvy4PqUe1+hbMOdevDb8pA
-          ZvKgAIHwcUY7axl2oTWXWVkNgaf6C1q7TrQpiA5CZvYY4STUC3PO4vTp61VfmjGW
-          9EXO5HU2ZZGHyCm1SA==
+          MIIEKTCCApGgAwIBAgIUJBBrUN/9cwI92UQYmF+SzGp0DfEwDQYJKoZIhvcNAQEL
+          BQAwJDEiMCAGA1UEAwwZSG9iaWRhcyBSQzIgdGVzdCB0cmFuc2ZlcjAeFw0yNjEy
+          MjkwNTI1NDFaFw0yNzAxMDUwNTI1NDFaMCQxIjAgBgNVBAMMGUhvYmlkYXMgUkMy
+          IHRlc3QgdHJhbnNmZXIwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQC9
+          MTvwEIBfFKrYOeg/9CtXygZMDzeaUFrO0JSBU/5bdTKlSCdZtwRtVYSFAnv2i5Vr
+          UiaY6HJ/HrvZSiISaM+GEleVs6Aze7oHQiUVxlH7OrWaXEKlFZ03fNjFzA/Iudjo
+          tbrl/k7UNbX11T/EO5KdBiXTY9/EB3VlK2duE+MMHe852ieYDxgUTtDbjMsg5QRi
+          3OruZspN3SahzLx355qj1suo7Y4aLBoLdQv13dbtLiXBHoAP9joJib1chRxv9dNc
+          3ta2u4hGQMTAucJ4f8CS1xTEnzAbOrq3GSsxguIJIUc4j0ZzhZKgCUowVZkr5+E5
+          UXdROaQseIN3n3O9z1x9EV6j2OeXmMv1Z4aimFrEf349XW9Bwjjwzylssx0qOxRp
+          NmHMPlRovqJgcVe/krLJAuqPhxrWVHIWAfzBJOhekCjZW4OEA01c1ReR+chwK0qE
+          ROHJEqG21NmlqB8fdF537ldk+usS0qX9fXdgEx54XTszapDi9171Kl6aS3A7XB8C
+          AwEAAaNTMFEwHQYDVR0OBBYEFKkc4Ray3cD0Hz42FxRlBCekrZMSMB8GA1UdIwQY
+          MBaAFKkc4Ray3cD0Hz42FxRlBCekrZMSMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI
+          hvcNAQELBQADggGBAIOFSPWxXcHQRa9IxDK/596yQonR+/VEIG4XWEDxo7MtvWLs
+          78zAeV4GvWMRKdRsgz8S+vxrSfRFkkWfkshkEhaL9DfuXwXjZcuxNq7U8XAp3HnZ
+          nedUF2K3tdvQHPZ0eLSHl9jJLY1EwEFsf1Q4MSkXz/j5luLeEcAeMpnD/COgkYg3
+          yO8+4srI0mWU6q+PJBviynzXWip04IMFmJ78Vt1rqXf4AHcHeHLLw2hFqaeDr8WN
+          BwdO/6WdJoHsMtTKPM5mkGlckaGsh12zEmGcutaxVG6fMXzGGOS1PGpKDCe2huXy
+          70MVUL4YFVR2smfmxovz2jWQFKCBlPfyNobGzg8kqWJIroPU+O5atjXOdRjJZmpF
+          TWKldA3Ve6tptAOROrLMrP+2gKojvTKd3PaZd50OZmd2MuxK1GW7jz/3EAdIGCD1
+          fbG3KOJQzQKhLsya2AqRKVpCXLZOoV3UC0veWjcHfv5/7SlNnOsEBPzZTzKCQBwu
+          vSSmS4m6hTAcCyFdfg==
           -----END CERTIFICATE-----
           CERT
           openssl cms -encrypt -binary -aes-256-cbc -in "$apk" -outform DER -out "$apk.cms" "$RUNNER_TEMP/recipient.pem"
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-rc1]')
+        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-rc2]')
         with:
-          name: Hobidas-RC1-sealed
-          path: mobile/Hobidas-Pusula-1.0.0-RC1.apk.cms
+          name: Hobidas-RC2-sealed
+          path: mobile/Hobidas-Pusula-1.0.0-RC2.apk.cms
           retention-days: 1
           if-no-files-found: error
