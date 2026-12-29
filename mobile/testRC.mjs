@@ -40,12 +40,14 @@ let change,night=false,rendered,icons,painted;
 global.MutationObserver=class {constructor(f){change=f}observe(){}};
 for(const native of [null,{paint:async({dark})=>{painted=dark}}]){
  const meta={};
- const root={classList:{contains:()=>night},style:{setProperty:(_,v)=>rendered=v}};
+ const nav={style:{setProperty:(k,v)=>{nav.color=v}}};
+ const root={querySelectorAll:()=>[nav],classList:{contains:()=>night},style:{setProperty:(_,v)=>rendered=v}};
  bindBars(root,meta,{setStyle:async({style})=>{icons=style}},native,{addEventListener(){}});
  for(const dark of [false,true,false]){
   night=dark;change();
   assert.equal(rendered,dark?'#000000':'#ffffff');
   assert.equal(meta.content,rendered);
+  assert.equal(nav.color,rendered);
   assert.equal(icons,dark?'DARK':'LIGHT');
   if(native)assert.equal(painted,dark);
  }

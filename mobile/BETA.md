@@ -2,6 +2,10 @@
 
 Bu dal henüz test kullanıcısına dağıtılmadı. Paket kimliği taslak olarak com.hobidas.pusula seçildi. Kimliği her iki geliştirici hesabında doğrula.
 
+## RC2 · 29 Aralık 2026
+
+Android test kimliği com.hobidas.pusula.rc2, sürüm kodu 4. Her GitHub test makinesinin geçici imzası farklı olabilir. Kaldırmadan önce yerel verileri ve hesap yedeğini karşılaştır. Kod, iOS ve Android üzerinde açık tema için beyaz, koyu tema için siyah kenar yüzeyleri kullanır. Android WebView 99 için harita kapsayıcısı ve istek zaman aşımı desteği eklendi. Gerçek iPhone görünümü ayrıca doğrulanmalı.
+
 ## RC1 · 28 Aralık 2026
 
 - Android deneme paketinin kimliği com.hobidas.pusula.rc1. Önceki test kurulumunu ve verilerini silmez. Mağaza kimliği değişmez.

@@ -22,7 +22,6 @@ html[data-native] .beta04 [hidden]{display:none!important}
 
 /* One continuous surface behind the app header, tab bar and system insets. */
 html[data-native]{--hp-bars:#fff;background-color:var(--hp-bars)!important}
-html[data-native][class] body[data-hp54page]>header,
 html[data-native] body[data-hp54page]>header,
 html[data-native] body[data-hp54page] nav.hp53-nav:not([hidden]){
  background:var(--hp-bars)!important;
@@ -34,4 +33,11 @@ html[data-native] body[data-hp54page] nav.hp53-nav:not([hidden]){border-bottom:0
 html[data-native] .offline222:not([hidden]){
  top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
  pointer-events:none;max-width:calc(100vw - 28px);text-align:center
+}
+
+/* Explicit parent height when the old WebView drops :has() selectors. */
+@supports not selector(:has(*)){
+ html[data-native] body[data-hp54page] #pusulaView[data-panel]>.map11:not(.expanded16){
+  height:clamp(240px,42vh,490px)!important
+ }
 }
