@@ -1,5 +1,14 @@
 export const reminderId=23004;
-export async function schedule(local,at,now=Date.now()){
+const reminders=[
+ ['Av hazırlığı','Trip preparation','Yola çıkmadan güncel koşulları kontrol et.','Check the latest conditions before leaving.'],
+ ['Ekipman bakımı','Gear care','Takımını temizleyip kontrol et.','Clean and inspect your gear.'],
+ ['Dönüş saati','Return time','Dönüş planını kontrol et.','Check your return plan.']
+];
+export function reminderTarget(id){
+ return id===reminderId+1?'gear':id===reminderId||id===reminderId+2?'map':null
+}
+export async function schedule(local,at,now=Date.now(),index=0){
+  if(!Number.isInteger(index)||!reminders[index])throw Error('type');
   if(!Number.isFinite(+at)||+at<now+60000)throw Error('time');
   let p=await local.checkPermissions();
   if(p.display==='prompt'||p.display==='prompt-with-rationale')p=await local.requestPermissions();
@@ -7,8 +16,8 @@ export async function schedule(local,at,now=Date.now()){
   if(+at<=Date.now())throw Error('time');
   const en=document.documentElement.lang==='en';
   await local.schedule({notifications:[{
-    id:reminderId,title:'Hobidaş Pusula',
-    body:en?'Check the latest conditions before leaving.':'Yola çıkmadan güncel koşulları kontrol et.',
+    id:reminderId+index,title:'Hobidaş Pusulam',
+    body:reminders[index][en?3:2],
     schedule:{at}
   }]});
 }
@@ -56,9 +65,12 @@ export function beta({local,push,network,configured}){
       const n=document.createElement(tag);
       n.textContent=label;if(id)n.id=id;box.append(n);return n
     }
-    add('small','HOBİDAŞ PUSULA  ·  1.0.0 RC2');
+    add('small','HOBİDAŞ PUSULAM  ·  1.0.0 Beta 1');
     add('h3',t('Av hatırlatıcısı','Fishing reminder'));
     add('small',t('Tek seferlik · Cihaz saati · İnternetsiz çalışır','One time · Device time · Works offline'));
+    const kind=add('select','');
+    kind.setAttribute('aria-label',t('Hatırlatma türü','Reminder type'));
+    reminders.forEach(([tr,en],i)=>kind.add(new Option(t(tr,en),String(i))));
     const date=add('input','');
     date.type='datetime-local';date.setAttribute('aria-label',t('Hatırlatma zamanı','Reminder time'));
     const status=add('p','','hpPushStatus');
@@ -77,18 +89,29 @@ export function beta({local,push,network,configured}){
       };
       return b
     }
+    let request=0;
     async function pending(){
-      const item=(await local.getPending()).notifications.find(n=>n.id===reminderId);
+      const ticket=++request;
+      const items=(await local.getPending()).notifications;
+      if(ticket!==request)return;
+      const item=items.find(n=>n.id===reminderId+Number(kind.value));
       cancel.hidden=!item;
       const at=new Date(item?.schedule?.at);
-      status.textContent=item?t('Planlandı','Scheduled')+(isFinite(+at)?' · '+at.toLocaleString():''):t('Planlı hatırlatma yok','No reminder scheduled');
+      const count=items.filter(n=>reminderTarget(n.id)).length;
+      status.textContent=(item?t('Planlandı','Scheduled')+(isFinite(+at)?' · '+at.toLocaleString():''):
+        t('Bu tür için plan yok','No reminder of this type'))+t(' · Toplam ',' · Total ')+count;
     }
-    action(t('Saati kaydet','Set time'),async()=>{await schedule(local,new Date(date.value));await pending()});
-    const cancel=action(t('Hatırlatmayı kaldır','Cancel reminder'),async()=>{
-      await local.cancel({notifications:[{id:reminderId}]});await pending()
+    action(t('Saati kaydet','Set time'),async()=>{
+      await schedule(local,new Date(date.value),Date.now(),Number(kind.value));await pending()
     });
-    cancel.hidden=true;
-    pending().catch(()=>{status.textContent=t('Plan okunamadı','Schedule unavailable')});
+    const cancel=action(t('Seçili hatırlatmayı kaldır','Cancel selected reminder'),async()=>{
+      await local.cancel({notifications:[{id:reminderId+Number(kind.value)}]});await pending()
+    });
+    kind.onchange=()=>{
+      cancel.hidden=true;date.value='';status.textContent='…';
+      pending().catch(()=>{status.textContent=t('Plan okunamadı','Schedule unavailable')});
+    };
+    kind.onchange();
     if(configured)action(t('Push kaydını test et','Test push registration'),async()=>{
       await probe(push);status.textContent=t('Cihaz anahtarı alındı. Teslimat test edilmedi.','Token received. Delivery untested.')
     });

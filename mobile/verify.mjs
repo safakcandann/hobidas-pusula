@@ -5,6 +5,13 @@ const read=f=>fs.readFileSync(f,'utf8');
 const conf=JSON.parse(read('capacitor.config.json'));
 assert.equal(conf.appId,'com.hobidas.pusula');
 assert(!conf.server?.url);
+assert.equal(conf.appName,'Hobidaş Pusulam');
+for(const variant of ['debug','main']){
+ const strings=read('android/app/src/'+variant+'/res/values/strings.xml');
+ assert(strings.includes('name="app_name">'+conf.appName+'</string>'));
+}
+assert(read('ios/App/App/Info.plist').includes('<string>'+conf.appName+'</string>'));
+assert(read('www/premium17.js').includes(conf.appName+' · 1.0.0'));
 for(const dir of ['www','ios/App/App/public','android/app/src/main/assets/public']){
  const page=read(dir+'/index.html');
  assert.equal(JSON.parse(read(dir+'/version.json')).version,'1.0.0');

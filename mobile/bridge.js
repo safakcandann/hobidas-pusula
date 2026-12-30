@@ -14,7 +14,7 @@ import { attachMap, stats, publicFeed, outlook } from './rc.mjs';
 import { Network } from '@capacitor/network';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { beta } from './beta.mjs';
+import { beta, reminderTarget } from './beta.mjs';
 import { Camera, MediaTypeSelection } from '@capacitor/camera';
 import { Geolocation } from '@capacitor/geolocation';
 import { CapacitorBarcodeScanner, CapacitorBarcodeScannerTypeHint } from '@capacitor/barcode-scanner';
@@ -33,6 +33,10 @@ if (Capacitor.isNativePlatform()) {
     if(dest&&typeof dest==='string'&&!document.querySelector('dialog[open]'))window.hpOpen17?.(dest);
   };
   window.addEventListener('load',()=>{
+    LocalNotifications.addListener('localNotificationActionPerformed',event=>{
+      const target=reminderTarget(event.notification?.id);
+      if(target)shortcut({url:'hobidas-launch://'+target});
+    }).catch(()=>{});
     App.addListener('appUrlOpen',shortcut);
     App.getLaunchUrl().then(link=>{if(link)setTimeout(()=>shortcut(link),450)}).catch(()=>{});
   },{once:true});

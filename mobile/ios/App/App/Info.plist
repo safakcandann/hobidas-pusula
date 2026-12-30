@@ -30,7 +30,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Hobidaş Pusula</string>
+        <string>Hobidaş Pusulam</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -47,7 +47,20 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>UIApplicationSceneManifest</key>
+	<key>UIApplicationShortcutItems</key>
+    <array>
+      <dict>
+        <key>UIApplicationShortcutItemType</key><string>com.hobidas.pusula.map</string>
+        <key>UIApplicationShortcutItemTitle</key><string>Meralar</string>
+        <key>UIApplicationShortcutItemIconType</key><string>UIApplicationShortcutIconTypeLocation</string>
+      </dict>
+      <dict>
+        <key>UIApplicationShortcutItemType</key><string>com.hobidas.pusula.gear</string>
+        <key>UIApplicationShortcutItemTitle</key><string>Çantam</string>
+        <key>UIApplicationShortcutItemIconSymbolName</key><string>bag</string>
+      </dict>
+    </array>
+    <key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
     <false/>

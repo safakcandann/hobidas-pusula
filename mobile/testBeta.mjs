@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {schedule,reminderId,probe} from './beta.mjs';
+import {schedule,reminderId,probe,reminderTarget} from './beta.mjs';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 global.document={documentElement:{lang:'tr'}};
@@ -16,6 +16,14 @@ await schedule(local,date);
 assert.equal(saved.id,reminderId);
 assert.equal(saved.schedule.at,date);
 assert.equal(asked,1);
+assert.equal(saved.title,'Hobidaş Pusulam');
+for(const [i,target] of ['map','gear','map'].entries()){
+ await schedule(local,date,Date.now(),i);
+ assert.equal(saved.id,reminderId+i);
+ assert.equal(reminderTarget(saved.id),target);
+}
+assert.equal(reminderTarget(42),null);
+await assert.rejects(schedule(local,date,Date.now(),3),/type/);
 const events=new Map();
 const push={checkPermissions:async()=>({receive:'granted'}),
  addListener:async(k,f)=>{events.set(k,f);return {remove:()=>events.delete(k)}},

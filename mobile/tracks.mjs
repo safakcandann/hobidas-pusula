@@ -18,7 +18,7 @@ export function tracks(plugin,notifications,platform){
    if(active!==record||document.hidden)throw Error('inactive');
    const en=document.documentElement.lang==='en';
    const id=await plugin.addWatcher({
-    backgroundTitle:'Hobidaş Pusula',
+    backgroundTitle:'Hobidaş Pusulam',
     backgroundMessage:en?'Trip route recording. Open the app to stop.':'Av rotası kaydediliyor. Durdurmak için uygulamayı aç.',
     stale:false,distanceFilter:10,requestPermissions:true
    },(loc,err)=>{

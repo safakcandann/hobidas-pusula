@@ -41,7 +41,7 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
   fs.writeFileSync(out+name,css);
   continue
  }
- if(!/\.(html|js)$/.test(name)){fs.copyFileSync(src,out+name);continue}
+ if(!/\.(html|js|webmanifest)$/.test(name)){fs.copyFileSync(src,out+name);continue}
  let content=read(src);
  if(name.endsWith('.html')){
   content=content.replace(/<link [^>]*https:\/\/(fonts\.|cdn\.jsdelivr)[^>]*>/g,'')
@@ -59,11 +59,13 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  if(name==='app-features.js')content=replace(content,"if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)",'');
  if(name==='field22.js')content=replace(content,'navigator.vibrate?.(28)','window.hpTouchMobile?.()');
  if(name==='premium17.js')content=replace(content,'Hobidaş Pusula · '+web,'Hobidaş Pusula · '+version);
- if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' RC2')};})();";
+ if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' Beta1')};})();";
  if(name==='auth19.js'&&!content.includes('hpOAuth02'))throw Error('Missing mobile auth handler');
+ content=content.replace(/Hobidaş Pusula(?![a-z])/g,'Hobidaş Pusulam')
+                .replace(/HOBİDAŞ PUSULA(?![A-Z])/g,'HOBİDAŞ PUSULAM');
  fs.writeFileSync(out+name,content);
 }
-fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'RC2',web}));
+fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'Beta1',web}));
 const logo='../logo-512.png',bg='#ffffff';
 async function png(file,size,ratio=1){
  fs.mkdirSync(path.dirname(file),{recursive:true});
@@ -81,4 +83,4 @@ for(const [dpi,size] of Object.entries({mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxh
  await png(prefix+'_foreground.png',size*2.25,.6);
 }
 for(const dir of fs.readdirSync(res).filter(s=>s==='drawable'||/^drawable-(port|land)-/.test(s)))await png(res+dir+'/splash.png',1024,.24);
-console.log('Hobidaş Pusula',version,'· web',web,'· local assets ready');
+console.log('Hobidaş Pusulam',version,'· web',web,'· local assets ready');

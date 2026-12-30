@@ -1,6 +1,15 @@
-# Hobidaş Pusula 1.0.0 · Kapalı beta hazırlığı
+# Hobidaş Pusulam 1.0.0 · Kapalı beta hazırlığı
 
 Bu dal henüz test kullanıcısına dağıtılmadı. Paket kimliği taslak olarak com.hobidas.pusula seçildi. Kimliği her iki geliştirici hesabında doğrula.
+
+## Beta 1 adayı · 30 Aralık 2026
+
+Derleme 5. Android deneme kimliği com.hobidas.pusula.beta1. RC2 cihazda ayrı kalır. Yerel kayıtlar kendiliğinden taşınmaz.
+Aynı hesapla girişten sonra yedeği karşılaştır ve yalnız boş listeleri doldur. GPS izlerini ayrıca koru.
+İki test uygulaması aynı OAuth dönüşünü dinler. Android sorarsa yeni uygulamayı seç.
+Simgeye basılı tutup Meralar ve Çantam açılışlarını hem soğuk hem sıcak başlatmada dene.
+Av hazırlığı, ekipman bakımı ve dönüş saati için ayrı hatırlatma kur. Birini silince diğerleri kalmalı.
+Sistem bildirimleri gecikebilir. Dönüş için bağımsız alarm kullan.
 
 ## RC2 · 29 Aralık 2026
 

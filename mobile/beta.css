@@ -1,6 +1,6 @@
 html[data-native] .beta04{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:18px;border-radius:22px}
 html[data-native] .beta04 :is(h3,p){margin:0}
-html[data-native] .beta04 :is(button,input){font:inherit;min-height:48px;max-width:100%;box-sizing:border-box;border-radius:15px;padding:10px 14px;background:transparent;color:inherit;border:1px solid currentColor}
+html[data-native] .beta04 :is(button,input,select){font:inherit;min-height:48px;max-width:100%;box-sizing:border-box;border-radius:15px;padding:10px 14px;background:transparent;color:inherit;border:1px solid currentColor}
 html[data-native] .beta04 button:first-of-type{background:#006658;color:white;border-color:transparent;font-weight:650}
 html[data-native] .beta04 small{opacity:.85}
 html[data-native] .beta04 summary{padding-block:12px;overflow-wrap:anywhere}
