@@ -225,7 +225,7 @@
   host.replaceChildren();
   const total=mod.querySelector('.hp91-hero p');
   if(total)total.textContent=gear.length+' kayıt · '+gear.reduce((n,g)=>n+(g.qty??1),0)+' parça';
-  window.Calm14?.stock(host,records);window.HP17?.inventory(host,records,product10,brief);
+  window.hp3.inventory(host,gear,records);window.Calm14?.stock(host,records);window.HP17?.inventory(host,records,product10,brief);
   if(!records.length){const box=node('div','hp91-empty',gear.length?'Bu filtreye uyan ekipman yok. Filtreleri temizleyebilirsin.':'Çantan henüz boş. Katalogdan ilk ekipmanını ekle.');host.append(box);return}
   const sections=invSort==='recent'?[{name:'Son eklenenler',items:[...records].reverse()}]:groups.map(g=>({name:g.name,items:records.filter(r=>g.keys.includes(r.c))})).filter(s=>s.items.length);
   for(const section of sections){const h=node('div','hp91-group-title');h.append(node('span','',section.name),node('small','hp91-muted',`${section.items.length} kayıt`));host.append(h);
@@ -288,8 +288,9 @@
   function show(n){[s1,s2,s3].forEach((s,i)=>s.hidden=i+1!==n);[...steps.children].forEach((x,i)=>{x.classList.toggle('done',i+1<n);if(i+1===n)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});if(n===2){updateSub();refresh()}if(n===3)renderSelected()}
   function startGroup(i){group=i;subtype=groups[i].keys.length===1?groups[i].keys[0]:'all';category.value=groups[i].keys[0];search.value='';lo.value=hi.value='';hp56brand='';mode='all';limit=24;selected=null;hp56change();updateSub();show(2)}
   groups.forEach((g,i)=>{const b=button('',()=>startGroup(i),'hp91-category');b.append(picture(g.art),node('strong','',g.name),node('small','',`${groupCounts[i]} kayıt`));b.setAttribute('aria-label',g.name+' · '+g.hint+' · '+groupCounts[i]+' katalog kaydı');grid.append(b)});
-  function pick(x){selected=x;fillProduct(x,form);group=groupOf(x.category);subtype=x.category;updateSub();show(3)}
-  function renderCard(item){const x=item.p,row=node('article','hp91-product'),b=button('',()=>pick(x),'hp91-select'),copy=node('span','hp91-copy');copy.append(node('b','',productTitle(x)),node('small','',specs(x)),node('small','',`${HP_GC[x.category]?.[0]||''} · ${brandLabel(x)}`));if(sample12(x))copy.append(node('small','',document.documentElement.lang==='en'?'Example photo · Generic accessory':'Örnek fotoğraf · Markasız aksesuar'));const badge=node('span','brand221',x.brand||brandLabel(x));copy.prepend(badge);b.append(product10(x),copy);const f=button(fav(item.key)?'★':'☆',()=>{toggleFav(item.key);if(mode==='favorites')refresh();else{f.textContent=fav(item.key)?'★':'☆';pressed(f,fav(item.key));f.setAttribute('aria-label',fav(item.key)?'Favoriden çıkar':'Favoriye ekle')}},'hp91-fav');pressed(f,fav(item.key));f.setAttribute('aria-label',fav(item.key)?'Favoriden çıkar':'Favoriye ekle');row.append(b,f);return row}
+  function pick(x){category.value=x.category;selected=x;fillProduct(x,form);group=groupOf(x.category);subtype=x.category;updateSub();show(3)}
+  const compare3=window.hp3.comparison(results,{title:productTitle,range:productRange,photo:photoUrl10,picture:product10,pick,spec:specs,sample:sample12});
+  function renderCard(item){const x=item.p,row=node('article','hp91-product'),b=button('',()=>pick(x),'hp91-select'),copy=node('span','hp91-copy');copy.append(node('b','',productTitle(x)),node('small','',specs(x)),node('small','',`${HP_GC[x.category]?.[0]||''} · ${brandLabel(x)}`));if(sample12(x))copy.append(node('small','',document.documentElement.lang==='en'?'Example photo · Generic accessory':'Örnek fotoğraf · Markasız aksesuar'));const badge=node('span','brand221',x.brand||brandLabel(x));copy.prepend(badge);b.append(product10(x),copy);const f=button(fav(item.key)?'★':'☆',()=>{toggleFav(item.key);if(mode==='favorites')refresh();else{f.textContent=fav(item.key)?'★':'☆';pressed(f,fav(item.key));f.setAttribute('aria-label',fav(item.key)?'Favoriden çıkar':'Favoriye ekle')}},'hp91-fav');pressed(f,fav(item.key));f.setAttribute('aria-label',fav(item.key)?'Favoriden çıkar':'Favoriye ekle');row.append(b,f);compare3.add(item,row);return row}
   function refresh(){
    const keys=subtype==='all'?groups[group].keys:[subtype];const base=indexed.filter(x=>keys.includes(x.p.category));
    const brands=new Map();for(const x of base)if(x.brand&&!brands.has(x.brand))brands.set(x.brand,x.p.brand);
@@ -306,7 +307,7 @@
     return (productRange(a.p)?.[0]??Infinity)-(productRange(b.p)?.[0]??Infinity)||title()
    });
    count.textContent=invalid?'Alt sınır üst sınırdan büyük olamaz.':`${matches.length} sonuç · ${matches.filter(x=>photoUrl10(x.p)).length} fotoğraflı${matches.length>limit?' · '+Math.min(limit,matches.length)+' gösteriliyor':''}${unknown?' · '+unknown+' gramajı belirsiz':''}`;
-   window.HP17?.gallery(results);results.replaceChildren();for(const x of matches.slice(0,limit))results.append(renderCard(x));more.hidden=matches.length<=limit;
+   window.HP17?.gallery(results);results.replaceChildren();for(const x of matches.slice(0,limit))results.append(renderCard(x));compare3.paint();more.hidden=matches.length<=limit;
    if(!matches.length)results.append(node('div','hp91-empty',invalid?'Gram aralığını düzelt.':mode==='favorites'?'Bu kategoride favori ürün yok. Yıldızla ürün ekleyebilirsin.':mode==='recent'?'Bu kategoriden henüz ürün kaydetmedin.':'Aramana uygun kayıt bulunamadı. Filtreleri temizle veya manuel ekle.'));
   }
   sub.onchange=()=>{subtype=sub.value;category.value=subtype==='all'?groups[group].keys[0]:subtype;hp56brand='';limit=24;selected=null;hp56selected=null;refresh()};brand.onchange=()=>{hp56brand=brand.value;limit=24;refresh()};search.oninput=()=>{limit=24;refresh()};lo.oninput=hi.oninput=()=>{limit=24;refresh()};search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();refresh()}};

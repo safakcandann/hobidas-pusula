@@ -129,7 +129,7 @@ function render(box,r){
  }
  if(r.main){window.HPCoast?.recommend(box,r.ranked,day);window.HP16?.home(box,r.main);window.HP17?.home(box,r.main,day);window.HP221?.home(box);
  box.querySelector('.start17')?.addEventListener('click',()=>{if(!read('v5_live',null))remember(box)},{capture:true})}
- window.HP222?.home(box);
+ window.HP222?.home(box);window.hp3.home(box,r);
  const ask=askHtml();if(ask)box.insertAdjacentHTML('afterbegin',ask);
 }
 function draw(box,r){

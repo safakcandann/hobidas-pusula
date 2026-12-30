@@ -8,7 +8,7 @@ HP6_FISH.forEach(([id,n,latin,fresh,hab,tech])=>{species[id]=[n,hab,tech];if(fre
 let page='PUSULA', forecastDay=0, target='istavrit', data=null, serial=0, gear=read('gear',[]), reports=read('reports',[]), plans=read('plans',[]), profile=read('profile',{name:'Hobidaş',private:true}), notes=read('spots',{}), customBearing=read('bearing',180);
 const fmt=(v,u='')=>Number.isFinite(v)?`${Math.round(v*10)/10}${u}`:'—';
 const fishOptions=()=>Object.entries(species).map(([k,v])=>`<option value="${k}" ${target===k?'selected':''}>${v[0]}</option>`).join('');
-const hero=(k,t,d)=>`<div class="v4hero"><span class="v4badge">HOBİDAŞ PUSULA / ${k}</span><h2>${t}</h2><p>${d}</p></div>`;
+const hero=(k,t,d)=>`<div class="v4hero"><span class="v4badge">HOBİDAŞ PUSULAM / ${k}</span><h2>${t}</h2><p>${d}</p></div>`;
 const card=(t,c)=>`<div class="v4card"><h3>${t}</h3>${c}</div>`;
 const metric=(n,v)=>`<div class="v4card"><div class="v4muted">${n}</div><div class="v4num">${v}</div></div>`;
 const spot=()=>state.selectedSpot||SPOTS_DB[0];
@@ -157,8 +157,8 @@ function privacyCard() {
         ['Boğazda Olta', 'Oyun, bu tarayıcıdaki Çantam kayıtlarından uyumlu kamış ve yemleri listeler. Oyun tercihleri, tür rekorları ve son 50 sanal av bu cihazda tutulur. Gerçek av günlüğüne, topluluğa veya bulut yedeğine eklenmez. Site verilerini silmek oyun geçmişini de temizler.'],
         ['Telefon bildirimleri', 'Bildirimleri açtığında cihazın bildirim aboneliği ve seçtiğin konular Supabase’e kaydedilir. Bildirimler tarayıcının bildirim servisi üzerinden gelir. Aboneliği sonlandırmak için Ayarlar → Telefon bildirimleri → Bu cihazda kapat seçeneğine dokun.'],
         ['Videolar ve dış hizmetler', 'Eğitim videosunu başlattığında YouTube’a bağlanırsın. Yazı tipleri ve bazı uygulama dosyaları Google Fonts, cdnjs ve jsDelivr üzerinden yüklenir. Bu hizmetler bağlantı sırasında IP adresini görebilir.'],
-        ['iPhone’da izinleri kapat', 'Konum için Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri bölümünde Hobidaş Pusula veya Safari Web Siteleri’ni seçip Asla’ya dokun. Safari’de bu siteyi açıp sayfa menüsünden web sitesi ayarlarına girerek kamera ve konumu reddedebilirsin. Ana ekran uygulamasının bildirimlerini Ayarlar → Bildirimler → Hobidaş Pusula’dan kapatabilirsin.'],
-        ['Android’de izinleri kapat', 'Chrome’da Hobidaş Pusula’yı aç. Adres çubuğundaki site bilgileri simgesine, ardından İzinler’e dokun. Konum, kamera veya bildirimleri engelle. Uygulama olarak yüklediysen telefonun Ayarlar → Uygulamalar → Hobidaş Pusula bölümünü de kontrol et.']
+        ['iPhone’da izinleri kapat', 'Konum için Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri bölümünde Hobidaş Pusulam veya Safari Web Siteleri’ni seçip Asla’ya dokun. Safari’de bu siteyi açıp sayfa menüsünden web sitesi ayarlarına girerek kamera ve konumu reddedebilirsin. Ana ekran uygulamasının bildirimlerini Ayarlar → Bildirimler → Hobidaş Pusulam’dan kapatabilirsin.'],
+        ['Android’de izinleri kapat', 'Chrome’da Hobidaş Pusulam’ı aç. Adres çubuğundaki site bilgileri simgesine, ardından İzinler’e dokun. Konum, kamera veya bildirimleri engelle. Uygulama olarak yüklediysen telefonun Ayarlar → Uygulamalar → Hobidaş Pusulam bölümünü de kontrol et.']
     ];
     const sections = topics.map(([title, body]) =>
         `<details><summary style="cursor:pointer;padding:12px 0;font-weight:600">${title}</summary>
