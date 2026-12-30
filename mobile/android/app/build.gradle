@@ -12,7 +12,7 @@ android {
         applicationId "com.hobidas.pusula"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode = hpSigned ? Integer.parseInt(System.getenv('HP_BUILD')) : 5
+        versionCode = hpSigned ? Integer.parseInt(System.getenv('HP_BUILD')) : 6
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -33,8 +33,8 @@ android {
     }
     buildTypes {
         debug {
-            applicationIdSuffix ".beta1"
-            versionNameSuffix "-Beta1"
+            applicationIdSuffix ".beta2"
+            versionNameSuffix "-Beta2"
         }
         release {
             if (hpSigned) {

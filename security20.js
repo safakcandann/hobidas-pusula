@@ -76,8 +76,9 @@ window.hpSecurity20=function(after,db){
    }
    const {data,error}=await db.rpc('hp20_sessions');
    if(n!==seq)return;
-   if(error?.code==='PGRST202')return;
-   if(error||!Array.isArray(data)||!data.some(r=>r.this_session===true))throw Error();
+   const unavailable=error?.code==='PGRST202';
+   if(unavailable)render(sessions,'p',t('Oturum listesi sunucuda etkin değil.','Session list unavailable on this server.'));
+   if(!unavailable&&(error||!Array.isArray(data)||!data.some(r=>r.this_session===true)))throw Error();
    await valid();
    for(const f of factors.filter(x=>x.factor_type==='totp')){
     const remove=action(t('Doğrulayıcıyı kaldır','Remove authenticator')+' · '+(f.friendly_name||f.id.slice(-6)),async()=>{
@@ -109,6 +110,7 @@ window.hpSecurity20=function(after,db){
     });
     setup.id='setup20'
    }
+   if(unavailable)return;
    render(sessions,'h4',t('Kayıtlı oturumlar','Recorded sessions'));
    render(sessions,'small',t('Son 50 oturum. Aynı cihaz birden fazla görünebilir. Tarih son yenilemeyi veya açılışı gösterir.','Up to 50 sessions. Devices can repeat. Date shows last refresh or start.'));
    for(const row of data.slice(0,50)){

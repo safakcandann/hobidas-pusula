@@ -21,7 +21,12 @@ copy('@fortawesome/fontawesome-free/webfonts','webfonts');
 copy('@fortawesome/fontawesome-free/LICENSE.txt','fontawesome-LICENSE.txt');
 copy('@supabase/supabase-js/dist/umd/supabase.js','supabase.js');
 fs.copyFileSync('beta.css',out+'beta.css');
+const services=new Set((process.env.HP_MOBILE_SERVICES||'').split(','));
+if(services.has('android')&&!fs.existsSync('android/app/google-services.json'))throw Error('Firebase config missing');
 const define={
+ EMAIL_CLOSE:String(services.has('close')),
+ ANDROID_REMOTE:String(services.has('android')),
+ IOS_REMOTE:String(services.has('ios')),
  IOS_PUSH_TEST:String(process.env.HP_PUSH_TEST==='ios'),
  ANDROID_PUSH_TEST:String(process.env.HP_PUSH_TEST==='android'&&fs.existsSync('android/app/google-services.json'))
 };
@@ -59,13 +64,13 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  if(name==='app-features.js')content=replace(content,"if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)",'');
  if(name==='field22.js')content=replace(content,'navigator.vibrate?.(28)','window.hpTouchMobile?.()');
  if(name==='premium17.js')content=replace(content,'Hobidaş Pusula · '+web,'Hobidaş Pusula · '+version);
- if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' Beta1')};})();";
+ if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' Beta2')};})();";
  if(name==='auth19.js'&&!content.includes('hpOAuth02'))throw Error('Missing mobile auth handler');
  content=content.replace(/Hobidaş Pusula(?![a-z])/g,'Hobidaş Pusulam')
                 .replace(/HOBİDAŞ PUSULA(?![A-Z])/g,'HOBİDAŞ PUSULAM');
  fs.writeFileSync(out+name,content);
 }
-fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'Beta1',web}));
+fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'Beta2',web}));
 const logo='../logo-512.png',bg='#ffffff';
 async function png(file,size,ratio=1){
  fs.mkdirSync(path.dirname(file),{recursive:true});

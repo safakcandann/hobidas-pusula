@@ -8,7 +8,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
+        window?.rootViewController = FieldController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
@@ -34,5 +34,61 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
+    }
+}
+
+import MetricKit
+
+final class FieldController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        bridge?.registerPluginInstance(FieldHealth())
+    }
+}
+
+@objc(FieldHealth)
+public final class FieldHealth: CAPPlugin, CAPBridgedPlugin, MXMetricManagerSubscriber {
+    public let identifier = "FieldHealth"
+    public let jsName = "FieldHealth"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "snapshot", returnType: CAPPluginReturnPromise)
+    ]
+    private let counters = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)
+        .first?.appendingPathComponent("hp-health2.json")
+
+    public override func load() {
+        MXMetricManager.shared.add(self)
+    }
+    deinit { MXMetricManager.shared.remove(self) }
+
+    private func history() -> [String:Int] {
+        guard let url = counters, let data = try? Data(contentsOf: url),
+              let result = try? JSONDecoder().decode([String:Int].self, from: data) else { return [:] }
+        return result
+    }
+
+    public func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        let crashes = payloads.reduce(0) { $0 + ($1.crashDiagnostics?.count ?? 0) }
+        let hangs = payloads.reduce(0) { $0 + ($1.hangDiagnostics?.count ?? 0) }
+        DispatchQueue.main.async {
+            guard let url = self.counters else { return }
+            var totals = self.history()
+            totals["crashes", default: 0] += crashes
+            totals["hangs", default: 0] += hangs
+            try? JSONEncoder().encode(totals).write(to: url, options: .atomic)
+        }
+    }
+
+    @objc public func snapshot(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let device = UIDevice.current
+            let wasEnabled = device.isBatteryMonitoringEnabled
+            device.isBatteryMonitoringEnabled = true
+            var output: [String:Any] = self.history()
+            output["battery"] = Int((device.batteryLevel * 100).rounded())
+            output["charging"] = device.batteryState != .unplugged
+            device.isBatteryMonitoringEnabled = wasEnabled
+            call.resolve(output)
+        }
     }
 }

@@ -2,6 +2,27 @@
 
 Bu dal henüz test kullanıcısına dağıtılmadı. Paket kimliği taslak olarak com.hobidas.pusula seçildi. Kimliği her iki geliştirici hesabında doğrula.
 
+## Beta 2 · 30 Aralık 2026
+
+Derleme 6. Android deneme kimliği com.hobidas.pusula.beta2. Beta 1'i silmez. Her iki test uygulaması aynı dönüş şemasını kullanır. Girişte Beta 2'yi seç.
+Dağıtım ve gerçek kullanıcı denemesi yapılmadı. Yerel sayaçlar sunucuya gitmez.
+
+- Yeni cihazda aynı hesapla giriş yap. Bulut listesi uyarısını kontrol et. Hesap yedeğinde karşılaştırıp yalnız boş listeleri doldur.
+- Otomatik yüklemeyi açıkça etkinleştir. Uçak modunda günlük kaydet. Ağı aç ve tek yükleme yapıldığını doğrula. İkinci cihaz değişiklik yaptıysa otomatik yükleme durmalı.
+- Bildirim merkezinde Cihaz tanılama panelini aç. Android 11 ve üzerinde son 32 süreç kapanışı taranır. iOS MetricKit raporları geldikçe sayılır. Eksik rapor sıfır değildir.
+- Fiziksel test için şarjı çıkar. Başlangıç pilini ve saati kaydet. Av başlatıp kilitli rota kaydını seç. Ekranı kilitle, güvenli bir güzergâhta 30 dakika yürü. Kilidi aç, GPS kaydını durdur. Süre, nokta, arka plan sayısı ve pil değişimini kontrol et. GPS kapalı eşdeğer bir ölçümle karşılaştır. Toplam pil tüketimini uygulamaya mal etme.
+- Aynı testi konum izni reddi, kayıt sırasında durdurma ve pil tasarrufu ile tekrarla. Fiziksel cihaz sonuçları bekliyor.
+
+### Yalnız test ortamı
+
+1. Üretim verisi içermeyen ayrı bir Supabase projesini yapılandır. İstemcinin HP_CLOUD hedefini mutlaka doğrula. Mevcut hp_admin_roles ve kullanıcı tabloları gereklidir.
+2. services/schema.sql dosyasını test ortamında uygula. services/hp-mobile2 klasörünü supabase/functions altına kopyala. JWT doğrulamasını açık bırak. Fonksiyonu yalnız test projesine dağıt.
+3. Google ve Apple sağlayıcılarını, manuel kimlik bağlamayı ve com.hobidas.pusula://auth/callback adresini test projesinde ayarla. Apple gizli adresiyle ikinci profil oluşturma. Mevcut oturumdan bağla.
+4. Yalnız silinebilir deneme hesabı kullan. E-posta şablonunda {{ .Token }} gerekli. Sunucuda HP_ALLOW_CLOSE=yes ve derlemede HP_MOBILE_SERVICES=close kullan. Yönetici ve eksik ikinci adım reddedilmeli. Silmeden önce bağlı dosyalar, sağlayıcı iptalleri ve veri saklama kurallarını incele.
+5. Android için doğru paket kimliğine ait google-services.json dosyasını mobile/android/app içine yerel olarak koy. FCM_SERVICE_ACCOUNT yalnız Edge Function gizlisidir. iOS için Apple Push Notifications yetkili profil ve APNS_TEAM_ID, APNS_KEY_ID, APNS_P8, APNS_MODE gerekir. Geliştirmede sandbox, TestFlight için production kullan. İmzalı arşivde aps-environment değerini doğrula.
+6. HP_MOBILE_SERVICES=android,ios,close ile yalnız hazır hizmetleri derle. iOS cihaz denemesinde Push.entitlements dosyasını imzaya ekle. archive.mjs bunu iOS bayrağıyla yapar. Her değişiklikten sonra npm run sync çalıştır. Dağıtılan varsayılan deneme paketinde uzaktan kayıt ve kodla silme kapalıdır.
+7. Her iki telefonda izin reddini, deneme bildirimini, kayıt iptalini ve çıkıştan sonra oturum kaydının silinmesini kontrol et. Yalnız kendi cihazına sabit test bildirimi desteklenir. Mesaj/davet olayları için sunucu tetikleyicisi bağlı değildir.
+
 ## Beta 1 adayı · 30 Aralık 2026
 
 Derleme 5. Android deneme kimliği com.hobidas.pusula.beta1. RC2 cihazda ayrı kalır. Yerel kayıtlar kendiliğinden taşınmaz.

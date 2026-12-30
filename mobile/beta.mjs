@@ -30,17 +30,17 @@ export async function probe(push){
   try{
     let finish;
     const result=new Promise(resolve=>{finish=resolve});
-    handles.push(await push.addListener('registration',r=>finish(!!r.value)));
+    handles.push(await push.addListener('registration',r=>finish(r.value)));
     handles.push(await push.addListener('registrationError',()=>finish(false)));
     timer=setTimeout(()=>finish(false),15000);
     await push.register();
-    if(!await result)throw Error('registration');
+    const token=await result;if(!token)throw Error('registration');return token;
   }finally{
     clearTimeout(timer);
     await Promise.allSettled(handles.map(h=>h.remove()));
   }
 }
-export function beta({local,push,network,configured}){
+export function beta({local,push,network,configured,alerts,health}){
   const t=(a,b)=>document.documentElement.lang==='en'?b:a;
   let connected,seq=0;
   function update(status){
@@ -65,7 +65,7 @@ export function beta({local,push,network,configured}){
       const n=document.createElement(tag);
       n.textContent=label;if(id)n.id=id;box.append(n);return n
     }
-    add('small','HOBİDAŞ PUSULAM  ·  1.0.0 Beta 1');
+    add('small','HOBİDAŞ PUSULAM  ·  1.0.0 Beta 2');
     add('h3',t('Av hatırlatıcısı','Fishing reminder'));
     add('small',t('Tek seferlik · Cihaz saati · İnternetsiz çalışır','One time · Device time · Works offline'));
     const kind=add('select','');
@@ -115,10 +115,10 @@ export function beta({local,push,network,configured}){
     if(configured)action(t('Push kaydını test et','Test push registration'),async()=>{
       await probe(push);status.textContent=t('Cihaz anahtarı alındı. Teslimat test edilmedi.','Token received. Delivery untested.')
     });
-    add('small',t('Uzaktan bildirimler henüz kapalı.','Remote alerts are not enabled yet.'));
+    if(alerts)alerts(box);else add('small',t('Uzaktan bildirimler henüz kapalı.','Remote alerts are not enabled yet.'));
     add('h3',t('Saha kayıtları','Field records'));
     add('p','…','connection05').setAttribute('role','status');
-    window.hpSavedForecasts?.(box);
+    window.hpSavedForecasts?.(box);health?.panel(box);
     setTimeout(refresh,0);
     return box
   }

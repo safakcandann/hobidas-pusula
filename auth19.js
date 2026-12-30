@@ -41,9 +41,17 @@ async function session(db,expected){
 async function start(db,owner,provider,host){
  const current=await session(db,owner);
  if(!host.isConnected||!Object.hasOwn(names,provider))fail();
+ if(native&&flowStore.getItem(pending)){
+  expire();
+  if(flowStore.getItem(pending)&&!confirm(t('Önceki giriş denemesi iptal edilsin mi?','Cancel the previous sign-in attempt?')))return
+ }
  if(owner){
   const user=unwrap(await db.auth.getUser()).user;
   if(user.id!==owner||ids(user).has(provider))fail();
+  if(user.factors?.some(f=>f.status==='verified')){
+   const level=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(level.error||level.data?.currentLevel!=='aal2')throw {code:'second_step'}
+  }
   if(!confirm((user.email||user.id)+'\n'+names[provider]+t(' bu hesaba bağlansın mı? Yalnızca kendine ait hesabı seç.',' will be linked to this account. Continue only with your own identity.')))return
  }else if(!confirm(t('Mevcut üyeysen önce e-posta ve parolanla gir. Profilinden hesabını bağla. Farklı adres yeni hesap oluşturabilir. Devam edilsin mi?','Existing member? Sign in with your password first and link from your profile. A different email can create a new account. Continue?')))return;
  clear();
@@ -77,6 +85,7 @@ function expire(){
  }catch{clear()}
 }
 function message(e){
+ if(e?.code==='second_step')return t('Önce Hesap güvenliği bölümünde ikinci adımı doğrula.','Verify your second step in Account security first.');
  if(['identity_already_exists','email_exists','user_already_exists'].includes(e?.code))return t('Bu kimlik başka bir hesapta. Hesaplar birleştirilmedi. Önce eski giriş yöntemini kullan.','Identity already in use. Accounts were not merged. Use the original sign-in method.');
  if(e?.code==='manual_linking_disabled')return t('Hesap bağlama etkin değil. Mevcut girişin geçerli.','Account linking is disabled. Your existing login still works.');
  if(native)return t('Bağlantı doğrulanamadı. Mevcut giriş yöntemini kullan veya tekrar dene.','Could not verify. Use your existing sign-in method or retry.');
@@ -155,6 +164,8 @@ async function complete(url=new URL(location.href)){
   if(owner){
    const check=unwrap(await db.auth.getUser()).user;
    if(check.id!==owner||!ids(check).has(provider))fail();
+   const methods=document.querySelector('#methods19[open]');
+   if(methods)await methods.ontoggle();
    out.textContent=names[provider]+t(' mevcut hesabına bağlandı.',' linked to your account.')
   }else{
    const {access_token,refresh_token}=result.session;
@@ -184,7 +195,7 @@ function settings(after,db){
    }
    await panel(content,db,current.user.id);
    const note=document.createElement('p');
-   note.textContent=t('Özel kayıtlar için Hesap yedeğini ayrıca kontrol et. Hesap silme parola ister. Parolan yoksa giriş ekranındaki Parolamı unuttum seçeneğini kullan.','Check your account backup separately. Deletion requires a password. If needed, use Forgot password on the sign-in screen.');
+   note.textContent=window.hpClose2?t('Hesap silme için e-posta kodu seçeneğini kullanabilirsin.','You can delete your account with an email code.'):t('Özel kayıtlar için Hesap yedeğini ayrıca kontrol et. Hesap silme parola ister. Parolan yoksa giriş ekranındaki Parolamı unuttum seçeneğini kullan.','Check your account backup separately. Deletion requires a password. If needed, use Forgot password on the sign-in screen.');
    content.append(note)
   }catch{content.textContent=t('Oturum doğrulanamadı.','Session unavailable.')}
  };

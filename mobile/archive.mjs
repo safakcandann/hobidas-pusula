@@ -8,7 +8,7 @@ const env=process.env;
 const platform=process.argv[2],num=env.HP_BUILD;
 function check(ok,message){if(!ok){console.error(message);process.exit(1)}}
 check(['ios','android'].includes(platform),'Specify ios or android');
-check(/^[1-9]\d{0,8}$/.test(num)&&Number(num)>=5,'Set HP_BUILD to 5 or higher');
+check(/^[1-9]\d{0,8}$/.test(num)&&Number(num)>=6,'Set HP_BUILD to 6 or higher');
 check(!env.HP_PUSH_TEST,'Disable HP_PUSH_TEST before archiving');
 const ios=platform==='ios';
 const signing=['HP_KEYSTORE','HP_STORE_PASSWORD','HP_KEY_ALIAS','HP_KEY_PASSWORD'];
@@ -36,7 +36,8 @@ if(ios){
   mkdirSync('archives',{recursive:true});
   run('xcodebuild',['-project','ios/App/App.xcodeproj','-scheme','App','-configuration','Release',
     '-destination','generic/platform=iOS','-archivePath',output,'DEVELOPMENT_TEAM='+env.HP_TEAM_ID,
-    'CURRENT_PROJECT_VERSION='+num,'archive']);
+    'CURRENT_PROJECT_VERSION='+num,
+    ...((env.HP_MOBILE_SERVICES||'').split(',').includes('ios')?['CODE_SIGN_ENTITLEMENTS=App/Push.entitlements']:[]),'archive']);
   check(existsSync(output+'/Products/Applications/App.app'),'App archive missing');
   const app=output+'/Products/Applications/App.app';
   run('codesign',['--verify','--deep','--strict',app]);

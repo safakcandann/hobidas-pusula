@@ -11,6 +11,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle state) {
         registerPlugin(BarSurface.class);
+        registerPlugin(FieldHealth.class);
         super.onCreate(state);
         ShortcutManager shortcuts = getSystemService(ShortcutManager.class);
         if (shortcuts != null && !shortcuts.isRateLimitingActive() && shortcuts.getMaxShortcutCountPerActivity() >= 2) {
