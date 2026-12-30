@@ -1,0 +1,91 @@
+html[data-native] .beta04{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:18px;border-radius:22px}
+html[data-native] .beta04 :is(h3,p){margin:0}
+html[data-native] .beta04 :is(button,input,select){font:inherit;min-height:48px;max-width:100%;box-sizing:border-box;border-radius:15px;padding:10px 14px;background:transparent;color:inherit;border:1px solid currentColor}
+html[data-native] .beta04 button:first-of-type{background:#006658;color:white;border-color:transparent;font-weight:650}
+html[data-native] .beta04 small{opacity:.85}
+html[data-native] .beta04 summary{padding-block:12px;overflow-wrap:anywhere}
+html[data-native] .beta04 [hidden]{display:none!important}
+.by96 .safety06{position:relative;margin-inline-start:auto;flex:none}
+.by96 .safety06 summary{list-style:none;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer}
+.by96 .safety06[open]{background:#102822;color:white;border-radius:16px;padding:4px;z-index:4}
+.by96 .safety06 button{display:block;min-height:44px;width:100%}
+#meraMap.coastRC{background:#a4d6df!important}
+#meraMap .offlineAtlasRC{background:#fff;color:#164e48;box-shadow:0 2px 9px #00292830;font:600 12px system-ui;border-radius:14px;min-height:40px;padding:8px 12px;border:0}
+#meraMap .offlineAtlasRC[aria-pressed=true]{background:#004e49;color:white}
+.record221 .style222 p{overflow-wrap:anywhere}
+.rcPlan{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;padding:16px 18px;background:linear-gradient(115deg,#073b3b,#0a5953);color:#fff;border-radius:20px;margin:10px 0;box-shadow:0 6px 22px #0b454516}
+.rcPlan small{grid-column:1/-1;color:#b6e7d4;font:600 11px/1.5 system-ui;letter-spacing:.045em;overflow-wrap:anywhere}
+.rcPlan strong{color:#fff;font:600 32px/1.14 system-ui;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.rcPlan span{font:500 12px system-ui;color:#ebfff7}
+.rcPlan button{grid-column:2;grid-row:2/4;max-width:136px;font:650 13px/1.25 system-ui;border:0;background:#caf5d8;color:#083935;min-height:46px;border-radius:15px;padding:9px}
+@media(prefers-reduced-motion:no-preference){html:not(.calm22):not(.hp53-still) .stage96 img{animation:storyRC .18s ease-out both}@keyframes storyRC{from{opacity:.25;transform:scale(1.015)}to{opacity:1;transform:none}}}
+
+/* One continuous surface behind the app header, tab bar and system insets. */
+html[data-native]{--hp-bars:#fff;background-color:var(--hp-bars)!important}
+html[data-native] body[data-hp54page]>header,
+html[data-native] body[data-hp54page] nav.hp53-nav:not([hidden]){
+ background:var(--hp-bars)!important;
+ border-inline:0!important;
+ border-radius:0!important
+}
+html[data-native] body[data-hp54page]>header{border-top:0!important}
+html[data-native] body[data-hp54page] nav.hp53-nav:not([hidden]){border-bottom:0!important}
+html[data-native] .offline222:not([hidden]){
+ top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
+ pointer-events:none;max-width:calc(100vw - 28px);text-align:center
+}
+
+/* Explicit parent height when the old WebView drops :has() selectors. */
+@supports not selector(:has(*)){
+ html[data-native] body[data-hp54page] #pusulaView[data-panel]>.map11:not(.expanded16){
+  height:clamp(240px,42vh,490px)!important
+ }
+}
+
+/* Beta 3 · Home and field kit */
+:root{--b3-ink:#103d38;--b3-fill:#edf5f1;--b3-surface:#fff;--b3-edge:#c8dfd7;--b3-muted:#44665e;--b3-accent:#006356}
+html.night999{--b3-ink:#effff9;--b3-fill:#10221e;--b3-surface:#050b09;--b3-edge:#284d43;--b3-muted:#accac1;--b3-accent:#80e6ca}
+html body>header .offline222:not([hidden]){position:static!important;inset:auto!important;margin:4px auto 2px!important;max-width:100%;text-align:center;font:600 12px/1.35 system-ui;padding:5px 14px;background:#ffedc4;color:#664008;border-radius:14px}
+html.night999 body>header .offline222:not([hidden]){background:#332510;color:#ffe0a0}
+.b3weather,.b3dialog,.b3tray,.b3rail{font:500 14px/1.4 system-ui;color:var(--b3-ink);min-width:0}
+.b3row,.b3tray{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.b3weather{margin:10px 0;padding:4px 14px 14px;background:var(--b3-fill);border-radius:20px;font-variant-numeric:tabular-nums}
+.b3weather .b3row strong{font-size:13px;color:var(--b3-ink)}
+.b3metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:10px 3px}
+.b3metrics>div{display:grid;gap:2px}
+.b3metrics b{color:var(--b3-ink);font:650 21px/1.15 system-ui;letter-spacing:-.03em}
+.b3metrics :is(small,span),.b3product small{font:550 12px/1.4 system-ui;color:var(--b3-muted)}
+.b3warn{grid-column:1/-1;background:#ffe6dc;color:#812612;padding:8px;border-radius:10px}
+.b3rail{display:flex;gap:7px;overflow-x:auto;position:relative;scroll-snap-type:x proximity;max-width:100%;grid-column:1/-1;padding:6px 0;scrollbar-width:thin}
+.b3rail button{flex:none;scroll-snap-align:start}
+.b3fav{margin-top:10px}
+html body :is(.b3button,.b3pick,.b3link){font:650 13px/1.25 system-ui;border:1px solid var(--b3-edge);background:var(--b3-surface);color:var(--b3-ink);min-height:44px;border-radius:14px;padding:8px 12px}
+html body :is(.b3button,.b3pick)[aria-pressed=true],html .b3dialog .b3button,html .b3tray .b3button{background:#006356;border-color:#006356;color:white}
+html body .b3link{background:transparent;color:var(--b3-accent);border:0;padding:6px}
+html body :is(.b3button,.b3pick):disabled{opacity:.55}
+#hpToday .style222 .rail222{flex-wrap:wrap;gap:6px}
+#hpToday .style222 .rail222 button{min-height:44px}
+#hpToday .b3times{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+#hpToday .b3times summary{display:none!important}
+#hp53home .coast95{box-shadow:0 7px 18px #00362e18!important}
+#hp53home .hp-today-wait{padding:18px;border-radius:16px;background:var(--b3-fill);color:var(--b3-muted)}
+html .hp91-product .b3pick{grid-column:1/-1;align-self:end;width:100%;margin-top:auto;background:var(--b3-fill)}
+html body .hp91-product{border-radius:18px!important;overflow:hidden}
+html .b3tray:not([hidden]){position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:7;background:var(--b3-surface);border:1px solid var(--b3-edge);border-radius:18px;padding:7px 12px;box-shadow:0 6px 20px #002f2817;margin:9px 0}
+.b3tray[hidden]{display:none!important}
+html body dialog.b3dialog{background:var(--b3-surface)!important;color:var(--b3-ink);border:1px solid var(--b3-edge);border-radius:26px;box-sizing:border-box;width:min(96vw,660px);max-height:83vh;overflow:auto;margin:auto;padding:12px 14px 20px}
+.b3dialog::backdrop{background:rgba(0,22,19,.62)}
+.b3dialog h2{font:700 18px/1.2 system-ui;color:inherit}
+.b3cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:9px 0}
+.b3product{display:flex;flex-direction:column;flex:1 0 max(130px,43%);gap:7px;overflow-wrap:anywhere;scroll-snap-align:start;background:var(--b3-fill);border-radius:18px;padding:10px;box-sizing:border-box}
+.b3product :is(strong,p,b){font-size:14px;color:inherit;margin:0}
+.b3product p{font-size:13px;margin-bottom:auto}
+.b3photo{height:106px;background:white;border-radius:14px;display:grid;place-items:center}
+.b3photo :is(img,svg){height:96px!important;width:100%!important;object-fit:contain}
+@media(min-width:600px){.b3product{flex-basis:28%}}
+.b3hint{display:block;margin-top:4px;line-height:1.5;color:var(--b3-muted);font-size:12px;font-weight:500}
+.b3product:not(.b3example) .b3photo:has(img) + .b3caption{display:none}
+#hpToday .style222 .rail222 button{padding-inline:10px;font-size:13px}
+#hpToday .style222 .rail222 button:last-child{border-color:transparent}
+html.night999 .b3dialog header{background:#061813!important;color:#fff!important}
+.b3dialog .b3product .b3button{width:100%}

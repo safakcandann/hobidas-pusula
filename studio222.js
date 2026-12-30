@@ -63,12 +63,12 @@ function editor(f,x,{choose,pick,compress,photoOk,place,catchText}){
  const intro=add(holder,'div',null,'intro223');
  add(intro,'small','HOBİDAŞ  /  PUSULA');
  add(intro,'h2',t('Hikâyen','Your story'));
- const shutter=icon(holder,'camera',t('Fotoğraf çek','Take photo'),()=>camera.click());
+ const shutter=icon(holder,'camera',t('Fotoğraf çek','Take photo'),()=>pick03(camera));
  shutter.classList.add('shutter223');
  const bottom=add(holder,'div',null,'sourceActions223');
  const hint=add(bottom,'p',t('Fotoğraf çek veya galeriden seç','Take a photo or pick from your gallery'));
  hint.setAttribute('role','status');
- icon(bottom,'image',t('Galeriden seç','Choose from gallery'),()=>file.click(),true);
+ icon(bottom,'image',t('Galeriden seç','Choose from gallery'),()=>pick03(file),true);
  const sheet=add(f,'section',null,'share223');
  const back=icon(sheet,'back',t('Düzenle','Edit'),()=>{sheet.hidden=true;pane.hidden=false;draw() },true);
  const preview=add(sheet,'img');preview.alt=t('Hikâye önizlemesi','Story preview');
@@ -86,7 +86,7 @@ function editor(f,x,{choose,pick,compress,photoOk,place,catchText}){
   const canvas=add(stage,'canvas'),W=canvas.width=720,H=canvas.height=1280,c=canvas.getContext('2d');
  canvas.setAttribute('aria-label',t('Fotoğraf üzerindeki etiketleri sürükle','Drag stickers on the photo'));
  const foot=add(pane,'div',null,'foot223');
- icon(foot,'image',t('Fotoğraf değiştir','Replace photo'),()=>file.click());
+ icon(foot,'image',t('Fotoğraf değiştir','Replace photo'),()=>pick03(file));
  const note=add(foot,'small',t('İki parmakla yakınlaştır','Pinch to zoom'));
  const next=icon(foot,'next',t('İleri','Next'),()=>{
   try{if(!row.hidden)writeText();panel('');preview.src=render();pane.hidden=true;sheet.hidden=false;back.focus({preventScroll:true})}catch(e){alert(e.message)}
@@ -193,8 +193,17 @@ function editor(f,x,{choose,pick,compress,photoOk,place,catchText}){
   draw()
  };
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(points.delete(e.pointerId)&&points.size)begin();if(!points.size)dock.style.visibility=''};
- file.onchange=camera.onchange=async e=>{
-  const source=e.currentTarget,photo=source.files[0];if(!photo)return;source.value='';
+ async function pick03(source){
+  if(!window.hpDevice03)return source.click();
+  try{
+   const photo=await window.hpDevice03.picture(source===camera);
+   if(photo&&pane.isConnected&&dialog.open)await open03(photo)
+  }catch(e){if(pane.isConnected)alert(e.message)}
+ }
+ file.onchange=camera.onchange=e=>{
+  const source=e.currentTarget,photo=source.files[0];if(!photo)return;source.value='';return open03(photo)
+ };
+ async function open03(photo){
   if(image&&!confirm(t('Fotoğrafı değiştirip düzenlemeleri silmek istiyor musun?','Replace photo and clear edits?')))return;
   const n=++seq;hint.textContent=t('Hazırlanıyor…','Preparing…');next.disabled=true;
   try{const im=new Image();im.src=await compress(photo);await im.decode();if(n!==seq||!pane.isConnected||!dialog.open)return;

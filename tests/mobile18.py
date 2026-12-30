@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
+if os.environ.get('MOBILE02'):root=root/'mobile'/os.environ['MOBILE02']
 assets=Path(os.environ.get('TEST_ASSETS','.'))
 fake="""window.user18={id:'owner-A',email:'test@example.invalid'};
 window.fake18={
@@ -88,6 +89,15 @@ with sync_playwright() as p:
  assert t.evaluate("read('gear',[])[0].name==='LRF'&&read('my_spots',[])[0].name==='Koy'&&read('v5_favorites',[]).length===2")
  assert t.evaluate("async()=> (await HP15.photos()).length===1")
  print('Account switch and extended restore with private spot and photo OK')
+ t.evaluate("write('gear',[{name:'existing'}]);write('my_spots',[]);write('v5_favorites',['keep'])")
+ before=row()
+ click('more18')
+ with t.expect_navigation():t.locator('#fill999').click()
+ settings()
+ assert t.evaluate("read('gear',[])[0].name==='existing'&&read('my_spots',[])[0].name==='Koy'&&read('v5_favorites',[]).join()==='keep'")
+ assert row()==before and t.evaluate("!localStorage.hp10_sync_owner&&!localStorage['hp999_sync_owner-A']")
+ print('Only empty categories restored, local entries and cloud untouched')
+ t.evaluate("write('v5_favorites',['A','B']);localStorage['hp999_sync_owner-A']=JSON.parse(sessionStorage.row18).rev")
  t.evaluate("""()=>{const r=JSON.parse(sessionStorage.row18);delete r.payload.backup18;r.payload.hp4_gear='[{"name":"old"}]';sessionStorage.row18=JSON.stringify(r)}""")
  with t.expect_navigation():t.locator('#get999').click()
  settings()

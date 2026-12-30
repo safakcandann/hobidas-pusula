@@ -61,9 +61,11 @@ function home(box,{s,p,w,rows},day){
   $('hp62Start')?.click()
  },'start17');
  const strip=add(null,'div',null,'strip17');
+ const graded=[];
  const from=day?HP94.parseTime(w.start.slice(0,10)+'T00:00'):base();
  for(const x of rows){
   const at=HP94.parseTime(x.time),c=HPForecast.conditions(x,s);if(!Number.isFinite(at)||at<from||at>=from+24*hour)continue;
+  graded.push({time:x.time,c});
   const b=button(strip,'',()=>HP16.opportunities(s,p.id,0,false,at),'slot17');
   add(b,'small',x.time.slice(11,16));add(b,'b',c?.hazard?t('Risk','Risk'):Number.isFinite(c?.n)?String(Math.round(c.n)):'—');
   if(c?.hazard)b.classList.add('danger17');
@@ -71,6 +73,7 @@ function home(box,{s,p,w,rows},day){
  }
  strip.setAttribute('aria-label',t('Saatlik koşul puanı','Hourly conditions score'));
  (plan||actions).before(bar,strip);
+ if(!day&&!ongoing)window.hpRC?.outlook(bar,graded,s,w);
  const full=actions.querySelector('.hoursGo16');if(full)bar.append(full);
  if(day&&!ongoing)actions.querySelector('[data-today="open"]')?.setAttribute('hidden','');
  const lead=strip.querySelector('.best17');if(lead)requestAnimationFrame(()=>{strip.scrollLeft=lead.offsetLeft-strip.offsetLeft-strip.clientWidth*.34});

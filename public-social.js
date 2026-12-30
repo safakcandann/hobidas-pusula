@@ -292,6 +292,23 @@ function decorate13(x,m,form,rows,nodes,hidden){
  const target=rows.find(y=>y.id===m.reply13);q.disabled=!target||hidden.has(m.reply13);
  q.textContent=hidden.has(m.reply13)?'Gizlenen mesaj':target?quote13(target):'Önceki mesaj · Eski mesajları yükle'
 }
+function safety06(parent,target,kind,id){
+ const owner=auth(),stamp=epoch,seq=dialogSeq;
+ if(!owner||!target||target===owner||!id)return;
+ const valid=()=>stamp===epoch&&owner===auth()&&active96(seq)&&parent.isConnected;
+ const en=document.documentElement.lang==='en';
+ parent.append(task(en?'Report':'Bildir',async()=>{
+  const reason=prompt(en?'What happened? Do not include private information.':'Ne oldu? Özel bilgi yazma.')?.trim();
+  if(!reason||!valid()||!await ensurePublicProfile()||!valid())return;
+  await query(table('flags').insert({target,reason:(kind+' #'+id+' · '+reason).slice(0,500)}));
+  if(valid())status(en?'Report received.':'Bildirim alındı.')
+ }),task(en?'Block':'Engelle',async()=>{
+  if(!valid()||!confirm(en?'End friendship and block messages and public posts?':'Arkadaşlık sona erecek. Özel mesajlar ve gönderiler engellensin mi?'))return;
+  if(!await ensurePublicProfile()||!valid())return;
+  await query(table('blocks').insert({target}));
+  if(valid()){d.close();renderPublic()}
+ }))
+}
 function actions10(x,m,form,key,hidden){
  const menu=el96('details','actions10',x),summary=el96('summary','',menu);summary.textContent='•••';summary.setAttribute('aria-label','Mesaj seçenekleri');
  const close=()=>menu.open=false;
@@ -301,6 +318,7 @@ function actions10(x,m,form,key,hidden){
  try{await query(db.rpc('hp_change16',{mid:m.id,msg,remove_msg}));form.sync16()}catch(e){alert(e.message)}}
  if(!m.has_media&&!m.story_origin)menu.append(button('Düzenle',()=>change(false)));
  menu.append(button('Herkesten sil',()=>change(true)))}
+ if(!m.removed16)safety06(menu,m.sender,'Mesaj',m.id);
  const reply=()=>{close();form.reply(m)};
  swipe13(x,reply);
  const reacts=el96('div','react13',menu);
@@ -1239,7 +1257,7 @@ async function viewStory(id,stack=[{id}],idx=0){
  const delta=now-prev;prev=now;
  if(!active96(s))return;if(Date.now()>=expires){go(1);return}
  frame=requestAnimationFrame(progress);
- if(document.querySelector('.zoom14[open]')||held||paused||document.hidden||foot.contains(document.activeElement)||!img.complete)return;
+ if(document.querySelector('.zoom14[open]')||held||paused||info.querySelector('.safety06[open]')||document.hidden||foot.contains(document.activeElement)||!img.complete)return;
  elapsed+=Math.min(200,delta);bar.children[idx].style.setProperty('--progress',Math.min(100,elapsed/80)+'%');if(elapsed>=8000)go(1)}
  frame=requestAnimationFrame(progress);
  cleanup96=()=>cancelAnimationFrame(frame);
@@ -1253,6 +1271,10 @@ async function viewStory(id,stack=[{id}],idx=0){
  if(hearts.length)line(detail,'Beğenenler · '+hearts.map(z=>memberName(z.owner)).join(', '));if(!seen.length)line(detail,'Henüz kimse görmedi.','small');
  for(const uid of seen)detail.append(person(uid));for(const z of m)detail.append(mini96(z.owner,z.body,()=>chat96(z.owner)))
  }else{
+ const safety=el96('details','safety06',info);
+ const more=el96('summary','',safety);more.textContent='•••';
+ more.setAttribute('aria-label',document.documentElement.lang==='en'?'Story options':'Hikâye seçenekleri');
+ safety06(safety,x.owner,'Hikâye',id);
  const fast=el96('div','fast16',foot);for(const emoji of ['❤️','👏','🔥'])fast.append(button(emoji,()=>{if(f.elements[0].value)return;f.elements[0].value=emoji;f.requestSubmit()}));const f=el96('form','write96',foot);f.innerHTML='<input aria-label="Hikâye yanıtı" maxlength="400" placeholder="Özel yanıt yaz…" required><button class="pub-primary">Gönder</button>';
  f.onsubmit=e=>{e.preventDefault();const body=f.elements[0].value.trim();if(!body)return;action(f.elements[1],async()=>{await query(table('replies').insert({story:id,body}));f.reset();f.elements[0].blur();status('Yanıt gönderildi.')})};
  let heart=!!await query(table('hearts').select('owner').eq('story',id).eq('owner',auth()).maybeSingle());

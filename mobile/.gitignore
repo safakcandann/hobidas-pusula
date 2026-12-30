@@ -1,0 +1,18 @@
+www/
+android/local.properties
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist
+*.jks
+*.keystore
+*.mobileprovision
+*.p12
+*.p8
+# Generated with npm run sync from the existing Hobidas logo
+android/app/src/main/res/*/*.png
+ios/App/App/Assets.xcassets/*/*.png
+archives/
+*.xcarchive/
+*.ipa
+*.aab
+*.apk
+key.properties

@@ -1,0 +1,105 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.util.jar.JarFile
+
+apply plugin: 'com.android.application'
+
+def hpSigned = project.findProperty('hpSignedBeta') == 'true'
+android {
+    namespace = "com.hobidas.pusula"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.hobidas.pusula"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode = hpSigned ? Integer.parseInt(System.getenv('HP_BUILD')) : 7
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (hpSigned) {
+            beta {
+                storeFile file(System.getenv('HP_KEYSTORE'))
+                storePassword System.getenv('HP_STORE_PASSWORD')
+                keyAlias System.getenv('HP_KEY_ALIAS')
+                keyPassword System.getenv('HP_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix ".beta3"
+            versionNameSuffix "-Beta3"
+        }
+        release {
+            if (hpSigned) {
+                signingConfig signingConfigs.beta
+            }
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+
+// Compare both release artifacts to the selected private keystore, without printing secrets.
+if (hpSigned) {
+    tasks.register("verifyBetaSigner") {
+        dependsOn "assembleRelease", "bundleRelease"
+        doLast {
+            def key = KeyStore.getInstance(file(System.getenv("HP_KEYSTORE")), System.getenv("HP_STORE_PASSWORD").toCharArray())
+            def certificate = key.getCertificate(System.getenv("HP_KEY_ALIAS"))
+            if (certificate == null) throw new GradleException("Missing signing certificate")
+            def apk = file("build/outputs/apk/release/app-release.apk")
+            def verifier = new File(android.sdkDirectory, "build-tools/${android.buildToolsVersion}/apksigner")
+            def verification = providers.exec {
+                commandLine verifier.absolutePath, "verify", "--print-certs", apk.absolutePath
+            }
+            def reportText = verification.standardOutput.asText.get()
+            def fingerprint = MessageDigest.getInstance("SHA-256").digest(certificate.encoded).encodeHex().toString()
+            if (!reportText.contains("certificate SHA-256 digest: " + fingerprint)) {
+                throw new GradleException("Unexpected APK signer")
+            }
+            def bundle = file("build/outputs/bundle/release/app-release.aab")
+            new JarFile(bundle, true).withCloseable { jar ->
+                def entry = jar.getJarEntry("base/manifest/AndroidManifest.xml")
+                jar.getInputStream(entry).withCloseable { stream -> stream.transferTo(OutputStream.nullOutputStream()) }
+                if (!entry.certificates?.contains(certificate)) throw new GradleException("Unexpected bundle signer")
+            }
+        }
+    }
+}

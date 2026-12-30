@@ -48,6 +48,21 @@ function issue(text){
 }
 async function start(){
  reset();const ticket=seq;
+ if(window.hpDevice03){
+  video.hidden=guide.hidden=snap.hidden=true;
+  const en=document.documentElement.lang==='en';
+  out.textContent=en?'Opening camera…':'Kamera açılıyor…';
+  let url;
+  try{
+   const file=await window.hpDevice03.picture(true);
+   if(ticket!==seq||e.hidden)return;
+   if(!file)return issue(en?'Capture cancelled.':'Çekim iptal edildi.');
+   const source=new Image();url=URL.createObjectURL(file);source.src=url;await source.decode();
+   if(ticket===seq&&!e.hidden)preview03(source,source.width,source.height)
+  }catch(err){if(ticket===seq&&!e.hidden)issue(err.message)}
+  finally{if(url)URL.revokeObjectURL(url)}
+  return
+ }
  out.textContent='Kamera açılıyor…';
  try{
   if(!navigator.mediaDevices?.getUserMedia)return issue('Kamera için uygulamayı HTTPS üzerinden aç.');
@@ -79,10 +94,13 @@ torch.onclick=()=>option('torch',torch.getAttribute('aria-pressed')!=='true');
 zoom.onchange=()=>option('zoom',Number(zoom.value));
 snap.onclick=()=>{
  if(!stream||!video.videoWidth||!video.videoHeight)return;
- const c=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(video.videoWidth,video.videoHeight));
- c.width=Math.round(video.videoWidth*scale);c.height=Math.round(video.videoHeight*scale);
+ preview03(video,video.videoWidth,video.videoHeight)
+};
+function preview03(source,width,height){
+ const c=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(width,height));
+ c.width=Math.round(width*scale);c.height=Math.round(height*scale);
  try{
-  c.getContext('2d').drawImage(video,0,0,c.width,c.height);
+  c.getContext('2d').drawImage(source,0,0,c.width,c.height);
   let uri=c.toDataURL('image/jpeg',.82);
   if(uri.length>1799000)uri=c.toDataURL('image/jpeg',.58);
   if(uri.length>1799000||!uri.startsWith('data:image/jpeg;base64,'))throw Error();
@@ -97,5 +115,5 @@ q('.hp54-close').onclick=close;
 e.onclick=x=>{if(x.target===e)close()};
 document.addEventListener('keydown',x=>{if(x.key==='Escape'&&!e.hidden)close()});
 window.addEventListener('pagehide',close);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!e.hidden&&!photo){seq++;issue('Kamera duraklatıldı.')}});
+document.addEventListener('visibilitychange',()=>{if(!window.hpDevice03&&document.hidden&&!e.hidden&&!photo){seq++;issue('Kamera duraklatıldı.')}});
 btn.onclick=async()=>{if(!photo||!consent.checked||busy)return;if(!navigator.onLine){out.textContent='Analiz için internet bağlantısı gerekiyor.';return}const ticket=++seq;busy=true;retry.disabled=true;update();out.textContent='Balığın görünür özellikleri inceleniyor…';try{const db=window.hpPushClient;if(!db)throw Error('Bağlantı yok.');const {data:s}=await db.auth.getSession();if(ticket!==seq||!photo||!consent.checked)return;if(!s?.session)throw Error('Önce Topluluk bölümünden giriş yap.');const r=await db.functions.invoke('hp-fish-ai',{body:{image:photo,mime:'image/jpeg'}});if(ticket!==seq)return;if(r.error){let msg='Analiz servisine ulaşılamadı. Bağlantını kontrol et.';try{msg=(await r.error.context.json()).error||msg}catch{}throw Error(msg)}const a=r.data;if(a.error)throw Error(a.error);out.replaceChildren();const h=document.createElement('h3');h.textContent=a.unknown?'Tür belirlenemedi':(a.name||'Muhtemel tür');out.append(h);for(const t of [a.scientific_name,a.confidence?'Tahmini güven: '+a.confidence:'',...(a.features||[]),a.alternatives?.length?'Benzer türler: '+a.alternatives.join(', '):'',a.note,'Kalan deneme: '+a.remaining])if(t){const p=document.createElement('p');p.textContent=t;out.append(p)}window.HP222?.feedback(out,a);out.tabIndex=-1;out.focus({preventScroll:true});out.scrollIntoView({block:'nearest'})}catch(err){if(ticket===seq)out.textContent=err.message||'Analiz yapılamadı.'}finally{if(ticket===seq){busy=false;retry.disabled=false;update()}}};})();

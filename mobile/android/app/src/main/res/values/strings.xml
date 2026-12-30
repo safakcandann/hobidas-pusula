@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hobidaş Pusulam</string>
+    <string name="title_activity_main">Hobidaş Pusulam</string>
+    <string name="package_name">com.hobidas.pusula</string>
+    <string name="custom_url_scheme">com.hobidas.pusula</string>
+</resources>

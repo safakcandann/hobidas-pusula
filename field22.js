@@ -36,6 +36,18 @@ function settings(p){
  select.value=String(prefs().alarm||0);select.onchange=()=>save('alarm',Number(select.value));
  const tone=node(d,'div',null,'row22');
  for(const [key,name] of [['green',t('Kıyı yeşili','Coastal green')],['blue',t('Derin mavi','Deep blue')]])button(tone,name,()=>save('tone',key));
+ if(window.hpDevice03){
+  const panel=node(d,'section',null,'field22'),label=node(panel,'p');label.setAttribute('role','status');
+  const states={granted:t('Açık','Allowed'),denied:t('Kapalı','Denied'),prompt:t('İstenmedi','Not requested'),'prompt-with-rationale':t('İzin gerekli','Permission needed'),limited:t('Sınırlı','Limited')};
+  async function inspect(){
+   const status=await window.hpDevice03.permissions();
+   label.textContent=[['camera',t('Kamera','Camera')],['photos',t('Galeri','Photos')],['location',t('Konum','Location')]].map(([k,name])=>name+' · '+(states[status[k]]||t('Kullanılamıyor','Unavailable'))).join(' / ')
+  }
+  node(panel,'small',t('İzinleri telefon ayarlarından değiştirebilirsin. GPS rotası yalnızca ön planda kaydedilir.','Change permissions in phone settings. GPS tracks are recorded only in the foreground.'));
+  button(panel,t('İzinleri kontrol et','Check permissions'),inspect).id='permissions03';
+  button(panel,t('Titreşimi dene','Test haptics'),()=>window.hpDevice03.impact());
+  d.addEventListener('toggle',()=>{if(d.open)inspect()})
+ }
  button(d,t('Kayıtlı rotalar','Saved tracks'),routes)
 }
 function syncQuiet(){
@@ -47,22 +59,25 @@ const load=id=>{try{return JSON.parse(localStorage.getItem(routeKey(id)))||[]}ca
 let watch=null,owner=0,generation=0,status,paint;
 function stop(){
  generation++;
- if(watch!=null)navigator.geolocation?.clearWatch(watch);
+ window.hpRC?.track?.stop();
+ if(watch!=null)(window.hpDevice03?.geo||navigator.geolocation)?.clearWatch(watch);
  watch=null;owner=0;document.getElementById('gpsStop22')?.remove();paint?.()
 }
 window.addEventListener('pagehide',stop);
 window.addEventListener('hp-session13',stop);
 window.addEventListener('storage',e=>{if(!e.key||e.key==='hp4_v5_live'&&read('v5_live',{})?.start!==owner||e.key===routeKey(owner))stop()});
-function start(id){
- if(!navigator.geolocation?.watchPosition){status.textContent=t('GPS kullanılamıyor','GPS unavailable');return}
- if(!confirm(t('Hassas konumlar bu tarayıcıda kalır. Aynı cihazı kullananlar görebilir. Uygulama açıkken rota kaydedilsin mi?','Exact points stay in this browser and are visible on shared devices. Record while the app is open?')))return;
+function start(id,background=false){
+ if(!(window.hpDevice03?.geo||navigator.geolocation)?.watchPosition){status.textContent=t('GPS kullanılamıyor','GPS unavailable');return}
+ if(background){
+  if(!window.hpRC?.track||!confirm(t('Ekran kilitliyken de hassas konum kaydedilsin mi? Rota bu cihazda kalır. Pil tüketimi artabilir. Avı bitirerek veya GPS durdur ile kapat.','Record precise location even when locked? Tracks remain on this device. Battery use may increase. Stop GPS or finish your trip to end recording.')))return
+ }else if(!confirm(t('Hassas konumlar bu tarayıcıda kalır. Aynı cihazı kullananlar görebilir. Uygulama açıkken rota kaydedilsin mi?','Exact points stay in this browser and are visible on shared devices. Record while the app is open?')))return;
  stop();owner=id;
  const stopBtn=button(document.body,t('● GPS durdur','● Stop GPS'),stop);stopBtn.id='gpsStop22';
  const observe=()=>{if(owner!==id)return;const btn=document.getElementById('track22'),r=btn?.getBoundingClientRect();stopBtn.hidden=!!r&&r.width>0&&r.top>55&&r.bottom<innerHeight-80;setTimeout(observe,900)};observe();
  const n=generation,eco=prefs().eco;
  const fail=()=>{if(generation!==n)return;stop();status.textContent=t('GPS alınamadı. İzin ve sinyali kontrol et.','GPS unavailable. Check permission and signal.')};
  try{
-  watch=navigator.geolocation.watchPosition(pos=>{
+  const point=pos=>{
    if(n!==generation)return;
    if(read('v5_live',{})?.start!==id){stop();return}
    const {latitude:y,longitude:x,accuracy:a}=pos.coords,at=pos.timestamp;
@@ -75,7 +90,9 @@ function start(id){
     if(rows.length>=3000)throw Error();
     rows.push([x,y,at,Math.ceil(a)]);localStorage.setItem(routeKey(id),JSON.stringify(rows));paint()
    }catch{stop();status.textContent=t('Rota sınırı veya depolama dolu.','Track or storage limit reached.')}
-  },fail,{enableHighAccuracy:!eco,timeout:45000,maximumAge:0});
+  };
+  if(background)window.hpRC.track.start(point,fail);
+  else watch=(window.hpDevice03?.geo||navigator.geolocation).watchPosition(point,fail,{enableHighAccuracy:!eco,timeout:45000,maximumAge:0});
   paint()
  }catch{fail()}
 }
@@ -124,13 +141,15 @@ function live(p,a){
  if(owner&&owner!==a.start)stop();
  const panel=document.createElement('div');panel.className='field22 track22';p.querySelector('.hp62-counters').after(panel);
  const toggle=button(panel,'',()=>owner===a.start?stop():start(a.start));toggle.id='track22';
+ const bg=window.hpRC?.track?button(panel,t('Ekran kilitliyken de kaydet','Record when locked'),()=>start(a.start,true)):null;
  button(panel,t('Rotam','Track'),()=>detail(a.start));button(panel,t('Boy ölç','Measure'),measure);
  status=node(panel,'small');status.setAttribute('role','status');
  paint=()=>{
   const rows=load(a.start),on=owner===a.start;
+  if(bg)bg.hidden=on;
   toggle.textContent=on?t('GPS durdur','Stop GPS'):t('GPS başlat','Start GPS');
   toggle.setAttribute('aria-pressed',String(on));
-  status.textContent=(on?t('Kayıtta','Recording'):t('Cihazda','On device'))+' · '+rows.length+t(' nokta',' points')+(rows.length?' · ±'+rows.at(-1)[3]+' m':'')+(!navigator.onLine?t(' · Çevrimdışı',' · Offline'):'')
+  status.textContent=(on?(window.hpRC?.track?.running?t('Arka plan GPS açık','Background GPS on'):t('Kayıtta','Recording')):t('Cihazda','On device'))+' · '+rows.length+t(' nokta',' points')+(rows.length?' · ±'+rows.at(-1)[3]+' m':'')+(!navigator.onLine?t(' · Çevrimdışı',' · Offline'):'')
  };paint()
 }
 function measure(){

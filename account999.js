@@ -13,6 +13,7 @@ settingsSections.set('account',()=>{const root=document.createElement('section')
  const b=root.querySelector('#theme999'),label=()=>b.textContent=document.documentElement.classList.contains('night999')?'Açık temaya geç':'Koyu temaya geç';label();
  b.onclick=()=>{localStorage.setItem('hp999theme',localStorage.getItem('hp999theme')==='dark'?'light':'dark');theme();label()};
  root.querySelector('#copy999').onclick=backupAll;
+ window.hpClose2?.(root.querySelector('form'),db,storage);
  root.querySelector('form').onsubmit=async e=>{
  e.preventDefault();const f=e.target;
  if(f.elements[1].value!=='HESABIMI SİL'||!confirm('Sunucudaki hesabın kalıcı olarak silinsin mi?'))return;

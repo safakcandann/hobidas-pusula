@@ -128,8 +128,8 @@ function locate(){
  const id=++request;gps.disabled=true;
  status.textContent=t('GPS aranıyor…','Locating…');
  const fail=()=>{if(id===request){cancelGPS();status.textContent=t('GPS alınamadı. Haritadan seç veya koordinat gir.','GPS unavailable. Tap the map or enter coordinates.')}};
- if(!navigator.geolocation)return fail();
- navigator.geolocation.getCurrentPosition(p=>{
+ if(!(window.hpDevice03?.geo||navigator.geolocation))return fail();
+ (window.hpDevice03?.geo||navigator.geolocation).getCurrentPosition(p=>{
   if(id!==request||!dialog.open)return;
   const c=p.coords;
   if(!Number.isFinite(p.timestamp)||Math.abs(Date.now()-p.timestamp)>90000||!Number.isFinite(c.accuracy)||c.accuracy<=0)return fail();

@@ -43,7 +43,19 @@ function offline(p,s){
   node(line,'span',time.slice(5).replace('T',' '));
   node(line,'strong',(hazard?'⚠ ':'')+(Number.isFinite(wind)?wind+' km/h':'—')+(s.fresh?'':Number.isFinite(wave)?' · '+wave+' m':' · —'))
  }
+ return d
 }
+window.hpSavedForecasts=parent=>{
+ const list=SPOTS_DB.filter(s=>s.id&&!s.personal&&!s.custom&&s.id!=='custom_spot'&&
+  localStorage.getItem('hp4_'+keyFor(s))).map(s=>({s,v:read(keyFor(s),null)}))
+  .filter(({v})=>Number.isFinite(v?.at)).sort((a,b)=>b.v.at-a.v.at);
+ const dest=node(parent,'section');
+ for(const {s} of list){
+  const row=offline(dest,s);
+  if(row)row.querySelector('summary').textContent=s.name
+ }
+ if(!dest.childElementCount)node(dest,'small',t('Son 24 saatte kaydedilmiş mera tahmini yok.','No forecasts saved in the last 24 hours.'))
+};
 function favoriteNames(){const a=read('v5_favorites',[]);return Array.isArray(a)?a:[]}
 function favorites(){
  const d=sheet(t('Favori meralar','Favourite spots'));
@@ -280,7 +292,18 @@ function finder(parent,indexed,renderCard,normal,pick,title){
  input.oninput=()=>{pending='';note.textContent='';hits.replaceChildren()};
  search.oninput=show;action(barcode,t('Bul','Find'),lookup);
  for(const f of [search,input])f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f===input?lookup():show()}};
- if(window.BarcodeDetector){
+ if(window.hpDevice03){
+  const scan=action(barcode,t('Kamerayla tara','Scan with camera'),async()=>{
+   scan.disabled=true;
+   try{
+    const code=await window.hpDevice03.scan();
+    if(!scan.isConnected||!code)return;
+    if(!barcodeValid(code)){note.textContent=t('Geçerli ürün barkodu bulunamadı.','No valid product barcode.');return}
+    input.value=code;window.HP22?.feedback();lookup()
+   }catch{note.textContent=t('Tarama tamamlanmadı. Elle girebilirsin.','Scan incomplete. Enter the code manually.')}
+   finally{scan.disabled=false}
+  });scan.id='scan03'
+ }else if(window.BarcodeDetector){
   const photo=node(node(barcode,'label',t('Etiketi tara','Scan label')),'input');photo.type='file';photo.accept='image/*';photo.setAttribute('capture','environment');
   photo.onchange=async()=>{
    const file=photo.files[0];if(!file)return;

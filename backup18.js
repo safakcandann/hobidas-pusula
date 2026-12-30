@@ -12,8 +12,18 @@ window.HPBackup18=function(db){
   if(queued()&&navigator.onLine)window.hpSync999()
  }
  window.addEventListener('online',resume);
+ window.addEventListener('hp-reconnect05',resume);
  window.addEventListener('hp-verified20',resume);
  window.addEventListener('pageshow',resume);
+ window.addEventListener('hp-resume03',resume);
+ let retry=0,retryTimer;
+ function stopRetry(){clearTimeout(retryTimer);retry=0}
+ function later(stamp){
+  clearTimeout(retryTimer);
+  if(!queued()||stamp!==epoch)return;
+  const delay=Math.min(300000,5000*2**Math.min(retry++,6));
+  retryTimer=setTimeout(()=>{if(stamp===epoch)resume()},delay)
+ }
  let pending=false,lock=false,timer,epoch=0,view,lastUser;
  const error=(a,b)=>{throw Error(tr(a,b))};
  const account=async()=>{
@@ -23,7 +33,7 @@ window.HPBackup18=function(db){
  };
  const uid=async()=>(await account()).id;
  function pause(){
-  clearTimeout(timer);epoch++;pending=false;del(active);del(scope);del(queue)
+  stopRetry();clearTimeout(timer);epoch++;pending=false;del(active);del(scope);del(queue)
  }
  window.hpPause18=pause;
  const own=id=>!(get(owner)||get(active))||(get(owner)||get(active))===id;
@@ -32,6 +42,7 @@ window.HPBackup18=function(db){
  };
  const query=async q=>{
   const result=await q;
+  if(result.error&&[0,408,429,500,502,503,504].includes(result.status))throw Error('retry');
   if(result.error)error('Bulut işlemi doğrulanamadı. Bağlantıyı ve bulut sürümünü tekrar kontrol et.','Cloud operation could not be verified. Check connectivity and the cloud revision.');
   return result.data
  };
@@ -206,6 +217,32 @@ window.HPBackup18=function(db){
    if(mode==='check'){
     status.textContent=header+comparison23(remote)+'\n'+(remote?(remote.rev===rev?tr('Bulut sürümü aynı. Yerel içerik farklı olabilir.','Same cloud revision. Local contents may differ.'):tr('Bulut sürümü farklı. Geri yüklemeden önce cihaz yedeğini indir.','Different cloud revision. Export your device data before restoring.')):'');return
    }
+   if(mode==='fill'){
+    if(!remote)error('Bulut yedeği yok.','No cloud backup.');
+    if(get('hp4_v5_live')&&get('hp4_v5_live')!=='null')error('Önce devam eden avı bitir.','Finish your active trip first.');
+    const cloud=checked(old,id,extended).accepted,accepted=new Map(),labels=[];
+    const before=JSON.stringify(hp68Backup.snapshot(true));
+    // Never replace a populated list, even when the cloud list is longer.
+    for(const [key,label] of categories23()){
+     const raw=cloud.get(key);
+     if(!raw)continue;
+     const incoming=JSON.parse(raw),current=JSON.parse(get(key)||'[]');
+     if(!Array.isArray(incoming)||!Array.isArray(current))invalid();
+     if(!incoming.length||current.length)continue;
+     accepted.set(key,raw);labels.push(label+' · '+incoming.length)
+    }
+    if(!accepted.size){status.textContent=tr('Aktarılacak boş liste yok. Geniş yedek seçimini kontrol et.','No empty lists to fill. Check extended backup.');return}
+    await guard();
+    if(!confirm(header+labels.join('\n')+'\n'+tr('Yalnızca bu boş listeler doldurulacak. Fotoğraflar ve saha notları hariç. Otomatik yükleme duracak. Devam edilsin mi?','Only these empty lists will be filled. Excludes photos and field notes. Automatic uploads will pause. Continue?')))return;
+    const fresh=await fetchRow(id);await guard();
+    if(fresh?.owner!==id||fresh.rev!==remote.rev||before!==JSON.stringify(hp68Backup.snapshot(true)))error('Veriler değişti. Tekrar karşılaştır.','Data changed. Compare again.');
+    pause();
+    // A partial restore must not be treated as an exact revision match.
+    del(storage(id));
+    const prior=get(owner);set(owner,id);
+    try{hp68Backup.apply({accepted})}catch(e){if(!prior)del(owner);throw e}
+    location.reload();return
+   }
    if(mode==='get'){
     if(!remote)error('Bulut yedeği yok.','No cloud backup.');
     const decoded=checked(old,id,extended);
@@ -222,6 +259,12 @@ window.HPBackup18=function(db){
     pause();hp68Backup.apply(decoded);set(owner,id);set(storage(id),remote.rev);
     location.reload();return
    }
+   if(auto&&remote&&remote.rev!==rev&&ticket&&ticket===get(queue)&&get('hp2_write')===id+':'+remote.rev+':'+ticket){
+    // The server committed the last write before its response was lost.
+    set(storage(id),remote.rev);del('hp2_write');stopRetry();del(queue);
+    if(base.some(k=>old[k]!==get(k))||(extended&&JSON.stringify(old.backup18?.extra)!==JSON.stringify(extra())))pending=true;
+    return
+   }
    if(auto&&remote?.rev!==rev){
     pause();error('Bulut sürümü değişti. Otomatik yükleme durdu. Önce yedekleri karşılaştır.','Cloud revision changed. Automatic upload paused. Compare backups first.')
    }
@@ -237,7 +280,7 @@ window.HPBackup18=function(db){
     error('Bulutta bu cihazda olmayan kayıtlar var. Önce karşılaştır ve bulut yedeğini al.','Cloud records are missing here. Compare and restore first.')
    }
    const unchanged=base.every(k=>old?.[k]===local[k])&&(!extended||JSON.stringify(old?.backup18?.extra)===JSON.stringify(meta.extra));
-   if(auto&&unchanged){if(ticket===get(queue))del(queue);return}
+   if(auto&&unchanged){stopRetry();del('hp2_write');if(ticket===get(queue))del(queue);return}
    await guard();
    if(!auto){
     const warn=remote&&remote.rev!==rev?tr('Bulut başka bir sürümde. Üzerine yazılacak.','Cloud revision differs. It will be overwritten.'):'';
@@ -249,21 +292,26 @@ window.HPBackup18=function(db){
    if(auto&&(get(active)!==id||get(storage(id))!==rev))return;
    if(!auto&&(base.some(k=>get(k)!==local[k])||extended&&JSON.stringify(meta.extra)!==JSON.stringify(extra())))error('Yerel kayıtlar değişti. Yeniden dene.','Local data changed. Please retry.');
    const next=crypto.randomUUID(),table=db.from('hp_sync999');
+   if(auto)set('hp2_write',id+':'+next+':'+ticket);
    const saved=await query((remote?table.update({payload,rev:next}).eq('owner',id).eq('rev',remote.rev):table.insert({owner:id,payload,rev:next})).select('rev').single());
    await guard();if(saved?.rev!==next)invalid();
-   set(owner,id);set(storage(id),next);if(ticket===get(queue))del(queue);
+   stopRetry();del('hp2_write');set(owner,id);set(storage(id),next);if(ticket===get(queue))del(queue);
    if(!auto){
     if(options.auto){set(scope,extended?'more':'basic');set(active,id)}else pause()
    }
    status.textContent=tr('Son yükleme · ','Last upload · ')+new Date().toLocaleString(tr('tr-TR','en-GB'))
   }catch(e){if(epoch!==stamp&&get(active))return;
-   if(auto&&!navigator.onLine){status.textContent=tr('Bağlantı gelince tekrar denenecek.','Will retry when online.');return}
-   if(auto&&epoch===stamp)pause();status.textContent=e.message}
+   if(epoch!==stamp)return;
+   if(auto&&(!navigator.onLine||e.message==='retry'||e.name==='AbortError'||e.name==='TimeoutError'||e.name==='TypeError'&&/network|fetch|load failed/i.test(e.message))){
+    if(navigator.onLine)later(stamp);
+    status.textContent=tr('Bağlantı gelince tekrar denenecek.','Will retry when online.');return}
+   if(auto&&epoch===stamp)pause();status.textContent=e.message==='retry'?tr('Bağlantı kesildi. Tekrar dene.','Connection interrupted. Retry.'):e.message}
   finally{lock=false;display();if(pending){pending=false;window.hpSync999()}}
  }
  window.hpSync999=k=>{
   if(!get(active))return;
-  if(k&&!['gear','v94_av_results'].includes(k)&&(get(scope)!=='more'||!hp68Backup.tracked(k)))return;
+  if(k&&k!==JOURNAL_STORAGE_KEY&&'hp4_'+k!==JOURNAL_STORAGE_KEY&&!['gear','v94_av_results'].includes(k)&&(get(scope)!=='more'||!hp68Backup.tracked(k)))return;
+  if(!k&&queued()){clearTimeout(timer);timer=setTimeout(()=>sync('auto'),250);return}
   try{set(queue,get(active)+':'+crypto.randomUUID())}
   catch{pause();status.textContent=tr('Yerel kayıt korundu. Yükleme kuyruğu için alan yok.','Local data kept. No space for upload queue.');display();return}
   display();
@@ -275,19 +323,37 @@ window.HPBackup18=function(db){
    if(get(active)&&!get(owner))set(owner,get(active));
    pause();status.textContent=''
   }
-  if(id&&id===get(active)&&event==='INITIAL_SESSION')resume();
+  if(id&&id===get(active)&&['INITIAL_SESSION','SIGNED_IN'].includes(event))resume();
+  if(id&&id!==lastUser&&window.hpOAuth02&&own(id)&&!get(storage(id))){
+   const stamp=epoch;
+   setTimeout(async()=>{
+    try{
+     if(stamp!==epoch||!navigator.onLine||!own(id)||get(storage(id))||await uid()!==id)return;
+     const remote=await fetchRow(id);
+     if(!remote||remote.owner!==id||await uid()!==id||stamp!==epoch||!own(id)||get(storage(id)))return;
+     const cloud=checked(remote.payload,id,true).accepted;
+     const missing=categories23().filter(([k])=>!JSON.parse(get(k)||'[]').length&&JSON.parse(cloud.get(k)||'[]').length);
+     if(!missing.length)return;
+     const msg=tr('Bulutta bu cihazda olmayan listeler var. Ayarlar → Hesap yedeği → Yalnız boş listeleri al.','Cloud lists available. Settings → Account backup → Fill empty lists only.');
+     status.textContent=msg;window.showToast?.(msg)
+    }catch{/* Never change the local account or backup on discovery failure. */}
+   },800)
+  }
   lastUser=id;display();if(view?.user)view.user.textContent=id?(own(id)?session.user.email||id:tr('Bu cihaz başka hesaba bağlı.','Backup tied to another account.')):''
  });
  window.addEventListener('storage',e=>{
   if([owner,active,scope].includes(e.key)){epoch++;clearTimeout(timer);display()}
  });
- function comparison23(remote){
-  const cloud=remote?checked(remote.payload,remote.owner,true).accepted:new Map();
-  const labels=[
+ function categories23(){
+  return [
    [base[0],tr('Çanta','Gear')],[base[1],tr('Günlük','Journal')],[base[2],tr('Tür kayıtları','Species logs')],
    ['hp4_v5_sessions',tr('Avlar','Trips')],['hp4_my_spots',tr('Özel meralar','Private spots')],
    ['hp4_v5_favorites',tr('Favoriler','Favourites')],['hp4_v62_kits',tr('Takımlar','Kits')]
   ];
+ }
+ function comparison23(remote){
+  const cloud=remote?checked(remote.payload,remote.owner,true).accepted:new Map();
+  const labels=categories23();
   const lines=[tr('Cihaz / bulut · Karşılaştırma anı','Device / cloud · At time of comparison')];
   for(const [k,name] of labels){
    const a=JSON.parse(get(k)||'[]'),b=JSON.parse(cloud.get(k)||'[]');
@@ -338,7 +404,7 @@ window.HPBackup18=function(db){
   const auto=view.auto=option('auto18',tr('Gönderince otomatik yüklemeyi aç · Fotoğraflar hariç','Enable automatic uploads after sending · Excludes photos'),!!get(active));
   add('small',tr('Seçimler gönderme ve geri yükleme için geçerli. Seçilmeyen eski ekler bulutta kalır. Fotoğraflarda yalnız eksik olanlar eklenir.','Choices apply to upload and restore. Earlier extras remain in the cloud. Only missing photos are added.'));
   const buttons=add('div','');buttons.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:12px 0';
-  for(const [op,name] of [['check',tr('Karşılaştır','Compare')],['put',tr('Buluta gönder','Upload')],['get',tr('Buluttan al','Restore')],['merge',tr('Av geçmişlerini birleştir','Merge trip histories')],['download',tr('Bulut verilerini indir','Download cloud data')],['off',tr('Otomatiği kapat','Turn off auto')],['remove',tr('Bulut yedeğini sil','Delete cloud backup')]]){
+  for(const [op,name] of [['check',tr('Karşılaştır','Compare')],['put',tr('Buluta gönder','Upload')],['fill',tr('Yalnız boş listeleri al','Fill empty lists only')],['get',tr('Buluttan al','Restore')],['merge',tr('Av geçmişlerini birleştir','Merge trip histories')],['download',tr('Bulut verilerini indir','Download cloud data')],['off',tr('Otomatiği kapat','Turn off auto')],['remove',tr('Bulut yedeğini sil','Delete cloud backup')]]){
    const btn=add('button',name,buttons);btn.className='v4btn';btn.type='button';btn.id=op==='check'?'compare20':op+'999';
    btn.onclick=async()=>{
     if(op==='off'){pause();auto.checked=false;display();status.textContent=label();return}

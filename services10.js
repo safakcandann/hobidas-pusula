@@ -80,13 +80,15 @@ function feeds(){
  if(!cache||Date.now()>expires){
   expires=Date.now()+600000;
   const saved=fetch('./conditions10.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  const live=window.HP_CLOUD?fetch(window.HP_CLOUD.url+'/functions/v1/hp-stations10',{
+  const live=!window.hpRC?.feed&&window.HP_CLOUD?fetch(window.HP_CLOUD.url+'/functions/v1/hp-stations10',{
    credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:window.HP_CLOUD.key},signal:AbortSignal.timeout(10000)
   }).then(r=>r.ok?r.json():null).catch(()=>null):null;
   const snapshot=fetch('https://raw.githubusercontent.com/safakcandann/hobidas-pusula/conditions-v12/conditions10.json',{
    cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(11000)
   }).then(r=>r.ok?r.json():null).catch(()=>null);
-  cache=Promise.all([saved,live,snapshot]).then(values=>{
+  cache=window.hpRC?.feed?window.hpRC.feed(saved,snapshot,combine12).then(data=>{
+   if(!data.stations.length)expires=Math.min(expires,Date.now()+60000);return data
+  }):Promise.all([saved,live,snapshot]).then(values=>{
    const data=combine12(values);
    if(!data.stations.length)expires=Math.min(expires,Date.now()+60000);
    return data
@@ -160,7 +162,7 @@ async function observations(p,s){
     add(d,'p','Copernicus Marine · Météo-France / Open-Meteo · '+row.time.replace('T',' ')+tr11(' TSİ',' UTC+3'));
     add(d,'p',tr11('Yüzey ','Surface ')+fmt(row.sea,' °C')+tr11(' · Akıntı ',' · Current ')+fmt(row.current,tr11(' km/sa',' km/h'))+tr11(' · Yön ',' · Direction ')+fmt(row.currentDir,'°')+tr11(' · Dalga ',' · Waves ')+fmt(row.wave,' m'))
    }
-   if(sea)add(d,'p',tr11('Copernicus Marine · Günlük açık deniz modeli · ','Copernicus Marine · Daily offshore model · ')+stamp(sea)+' · '+sea.temp+' °C · Tuzluluk '+sea.salt+tr11(' PSU · Akıntı ',' PSU · Current ')+sea.speed+' m/s'+(Number.isFinite(sea.direction)&&sea.direction>=0&&sea.direction<360?' · '+sea.direction+'°':''));
+   if(sea)add(d,'p',tr11('Copernicus Marine · Günlük açık deniz modeli · ','Copernicus Marine · Daily offshore model · ')+stamp(sea)+' · '+sea.temp+' °C · '+tr11('Tuzluluk ','Salinity ')+sea.salt+tr11(' PSU · Akıntı ',' PSU · Current ')+sea.speed+' m/s'+(Number.isFinite(sea.direction)&&sea.direction>=0&&sea.direction<360?' · '+sea.direction+'°':''));
    if(!sea)add(d,'p',tr11('Doğrudan Marine · Son 36 saatte 10 km içinde kayıt yok.','Direct Marine · No records within 10 km in the last 36 hours.'))
   }
   const health=fold(d,tr11('Kaynak güncelliği','Feed freshness'));

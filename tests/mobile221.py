@@ -2,6 +2,8 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os
 root=Path(__file__).resolve().parents[1]
+mobile=os.getenv('MOBILE03')
+if mobile:root=root/'mobile'/mobile
 assets=Path(os.environ.get('TEST_ASSETS','.'))
 
 with sync_playwright() as p:
@@ -48,6 +50,17 @@ with sync_playwright() as p:
  t.add_init_script('''Object.defineProperty(navigator,'standalone',{value:true});
  navigator.geolocation.watchPosition=(cb)=>{window.fix12=cb;return 1};
  navigator.geolocation.clearWatch=()=>window.stop12=true;''')
+ if mobile:
+  t.add_init_script('''window.pics03=[];window.impacts03=0;
+  window.hpDevice03={
+   geo:navigator.geolocation,permissions:async()=>({location:'granted',camera:'prompt',photos:'limited'}),
+   scan:async()=>window.code03,
+   impact:()=>window.impacts03++,
+   picture:async take=>{
+    pics03.push(take);const blob=await (await fetch('logo-192.png')).blob();
+    return new File([blob],'photo.png',{type:'image/png'})
+   }
+  };window.hpTouchMobile=hpDevice03.impact;''')
  t.goto('http://127.0.0.1:8756/');t.wait_for_timeout(1700)
  t.set_default_timeout(6000)
  t.evaluate('document.getElementById("hp53skip").click()')
@@ -93,8 +106,24 @@ with sync_playwright() as p:
  t.locator('#sort221').select_option('brand')
  t.locator('.hp91-select').first.evaluate('n=>n.scrollIntoView({block:"start"})')
  snap('grid')
+ if mobile:
+  t.evaluate("document.getElementById('scan03').closest('details').open=true;window.code03='4006381333932'")
+  click('#scan03')
+  assert not t.locator('[placeholder="EAN / UPC / GTIN"]').first.input_value()
+  t.evaluate("window.code03='4006381333931';write('prefs22',{touch:true})")
+  click('#scan03')
+  assert t.locator('[placeholder="EAN / UPC / GTIN"]').first.input_value()=='4006381333931'
+  assert t.evaluate("impacts03===1")
+  t.evaluate('hpFishAI.open()')
+  t.locator('.hp61-preview').wait_for()
+  assert t.locator('.decision10 button').first.is_disabled()
+  t.evaluate('hpFishAI.close()')
  assert t.locator('#sort221').input_value()=='brand'
  go('SETTINGS')
+ if mobile:
+  t.evaluate("document.getElementById('permissions03').closest('details').open=true")
+  click('#permissions03')
+  assert t.evaluate("document.getElementById('permissions03').parentElement.querySelector('[role=status]').textContent.includes('Galeri')")
  t.evaluate("""()=>{
  write('v5_sessions',[{area:'test',start:Date.now()-7200000,end:Date.now()-1000,count:2,released:1}]);
  const d=document.createElement('dialog');d.className='sheet17';document.body.append(d);d.innerHTML='<div class="pub-profile">Test</div>';d.showModal();HP221.profile(d,'test');
@@ -135,7 +164,13 @@ with sync_playwright() as p:
  assert not t.locator('.compose223 .pub-primary').is_visible()
  assert t.locator('.source223').bounding_box()['x']>=0
  assert t.locator('.shutter223').is_visible()
- t.locator('.pub-dialog input[type=file]').first.set_input_files(root/'logo-192.png')
+ if mobile:
+  click('.shutter223')
+  t.locator('.studio222 canvas').wait_for()
+  click('.foot223 button')
+  assert t.evaluate("JSON.stringify(pics03)==='[true,true,false]'")
+  print('Camera, consent, gallery, GPS, permissions, haptic and barcode UI OK')
+ else:t.locator('.pub-dialog input[type=file]').first.set_input_files(root/'logo-192.png')
  t.locator('.studio222 canvas').wait_for()
  def tool(name):t.locator('.studio222 button').filter(has_text=name).first.click()
  assert t.locator('.studio222 canvas').bounding_box()['width']>=300

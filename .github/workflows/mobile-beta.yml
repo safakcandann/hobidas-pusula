@@ -1,0 +1,141 @@
+name: Mobile beta checks
+on:
+  push:
+    branches: [mobile-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-beta-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(contains(github.event.head_commit.message, '[ios-only]') && '["macos-26-intel"]' || '["ubuntu-latest","macos-26-intel"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        if: runner.os == 'Linux'
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --no-audit --no-fund
+      - run: npm run sync && npm test
+      - if: runner.os == 'Linux'
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
+      - name: Test release signing with disposable credentials
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          export HP_BUILD=7 HP_KEY_ALIAS=ci HP_KEYSTORE="$RUNNER_TEMP/test.p12"
+          export HP_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export HP_KEY_PASSWORD="$HP_STORE_PASSWORD"
+          trap 'rm -f "$HP_KEYSTORE"' EXIT
+          keytool -genkeypair -storetype PKCS12 -keystore "$HP_KEYSTORE" -alias ci -keyalg RSA -keysize 2048 \
+            -validity 2 -dname "CN=CI local test only" -storepass:env HP_STORE_PASSWORD -noprompt
+          node archive.mjs android
+      - name: Compile iOS Simulator app
+        if: runner.os == 'macOS'
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Derived" CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" build
+          app="$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator/App.app"
+          test -s "$app/public/index.html"
+          test -s "$app/public/bridge.js"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.hobidas.pusula
+      - name: Compile unsigned iPhone release
+        if: runner.os == 'macOS'
+        run: |
+          set -eo pipefail
+          xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Derived" \
+            CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/Derived/Build/Products/Release-iphoneos/App.app"
+          test -s "$app/public/index.html"
+          test -s "$app/public/bridge.js"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.hobidas.pusula
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = 'Hobidaş Pusulam'
+          test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = 7
+          xcrun lipo "$app/App" -verify_arch arm64
+          echo 'Unsigned iPhone arm64 release verified'
+      - name: Launch on an available iPhone simulator
+        if: runner.os == 'macOS' && contains(github.event.head_commit.message, '[ios-launch]')
+        timeout-minutes: 8
+        run: |
+          set -eo pipefail
+          device=$(xcrun simctl list devices available -j | node -e '
+            const devices=JSON.parse(require("fs").readFileSync(0,"utf8")).devices;
+            const phone=Object.entries(devices).filter(([k])=>k.includes(".iOS-"))
+              .sort(([a],[b])=>b.localeCompare(a,"en",{numeric:true}))
+              .flatMap(([,v])=>v).find(d=>d.name.startsWith("iPhone"));
+            if(!phone)throw Error("No iPhone simulator");
+            console.error(phone.name);console.log(phone.udid)')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator/App.app"
+          result=$(xcrun simctl launch "$device" com.hobidas.pusula)
+          echo "$result"
+          sleep 10
+          kill -0 "${result##* }"
+          xcrun simctl terminate "$device" com.hobidas.pusula
+
+      - name: Verify and seal requested Android test package
+        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta3]')
+        run: |
+          set -eu
+          apk=Hobidas-Pusulam-1.0.0-Beta3.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify --verbose "$apk"
+          "$(dirname "$tools")/aapt" dump badging "$apk" | grep "^package: name='com.hobidas.pusula.beta3'"
+          sha256sum "$apk"
+          cat > "$RUNNER_TEMP/recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEIzCCAougAwIBAgIUCvV7FGVD6CqkG50n+2kDWH/0rhMwDQYJKoZIhvcNAQEL
+          BQAwITEfMB0GA1UEAwwWSG9iaWRhcyBiZXRhMyB0cmFuc2ZlcjAeFw0yNjEyMzAx
+          MjA0MTdaFw0yNzAxMDYxMjA0MTdaMCExHzAdBgNVBAMMFkhvYmlkYXMgYmV0YTMg
+          dHJhbnNmZXIwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCdQ9QN3ZVY
+          WepCcTVMAw58panO+/kRcQBr9p2um4+AR/OaR+gJE7bldHjhsM/5oLIkUWUnhqgK
+          HjPq3jTAQceel3vMQckinBK72CmgBnAYIFBDtkuPfO260xGTSgl9p+Rar0hlK0jT
+          wNirHDy+5XgrcTwOdKmdJL0MMTKGUBeQObxTbGXSlBOhW8uZ08ic/6SK/h4E6AdP
+          k6CaTDmyGy1lMtTdy/aEsvPE/n47TyhoRx6ag4Ze418G4AgPiMkrpmj9kF3ivadR
+          KwBlgwhBwAbVAxxw3RAmgDYrWXZuQFLW/U4amJUshG1b+GhTKOvrL6Crji552Zc5
+          XiIBkeYXQ3+A1eC/AML9oOYBvmt3UIwWHIS4xeEAYr4e1XB90+y1R6vio3tHUi9G
+          6DNbmNwdTefB8sheGlMmC1FoRVzCYAieMFO/FAzGeryyCG/TilAuMq11TIraXMa4
+          XmSQvWma8a3+gi3Mx1kFf/KkB7I/CYkZQgvJk2/ls7jQrtnBPjlsA8ECAwEAAaNT
+          MFEwHQYDVR0OBBYEFArbBKvS4O5ZK2MGQ+nU8H3Ez30dMB8GA1UdIwQYMBaAFArb
+          BKvS4O5ZK2MGQ+nU8H3Ez30dMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL
+          BQADggGBAB5MGc1GvvrnnLm+G46TNd8lZs1fbacjWB3hTnO4X++24CkFQtbZxVWo
+          JC07nPzidFM89LJyu6Wc5kEGTD1QNyTuFLQYLiXfnjLaY5gseVwPES+ICzlnGT6s
+          7IYPC8ReR4B2n7o6IgWHulXI/IoYYIBWp7B4lO5Y2PG0bW4UH3Ke9j4O9cGn5MSq
+          hpDUJGl+hATKxwZz9hkwwIX+NaFWsaDlAC6OR/yOPtXSFOoN9ySyDOqCTiao0WIZ
+          wj8yILNuVz6Ktsp2wMaxcOxxVFnAxZkrPDAEMLDSe2FHbgxYrJL07KYYNvKIcK6H
+          KlwKBnTpAaqE10Pgr29CAKBIBZ8YwTvDpzCHoCEGrjFmWXaxRFSM13cTMqc0b77l
+          oKnqY5wSkVsJenGijY9UaeMMrbm4U67nexgI/J6DtQGmtxjsARrLvT44quTdGchF
+          bUkPwn6lpB6avXzJ5cIJh9EV5Pso2f/jDKrB/yOVJ1sVR+YSERZZdIVGhOawFZTX
+          XcWkpyn+QA==
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes-256-cbc -in "$apk" -outform DER -out "$apk.cms" "$RUNNER_TEMP/recipient.pem"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta3]')
+        with:
+          name: Hobidas-Beta3-sealed
+          path: mobile/Hobidas-Pusulam-1.0.0-Beta3.apk.cms
+          retention-days: 1
+          if-no-files-found: error
