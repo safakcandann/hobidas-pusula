@@ -1,14 +1,14 @@
 // Build locally with credentials already provisioned by the owner. No upload.
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdirSync} from 'node:fs';
-import {isAbsolute,resolve} from 'node:path';
+import {existsSync,mkdirSync,realpathSync,statSync} from 'node:fs';
+import {isAbsolute,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const env=process.env;
 const platform=process.argv[2],num=env.HP_BUILD;
 function check(ok,message){if(!ok){console.error(message);process.exit(1)}}
 check(['ios','android'].includes(platform),'Specify ios or android');
-check(/^[1-9]\d{0,8}$/.test(num),'Set HP_BUILD to a positive build number');
+check(/^[1-9]\d{0,8}$/.test(num)&&Number(num)>=5,'Set HP_BUILD to 5 or higher');
 check(!env.HP_PUSH_TEST,'Disable HP_PUSH_TEST before archiving');
 const ios=platform==='ios';
 const signing=['HP_KEYSTORE','HP_STORE_PASSWORD','HP_KEY_ALIAS','HP_KEY_PASSWORD'];
@@ -26,6 +26,8 @@ if(ios){
 }else{
   for(const k of signing)check(env[k],'Missing '+k);
   check(isAbsolute(env.HP_KEYSTORE)&&existsSync(env.HP_KEYSTORE),'Set an absolute keystore path');
+  const file=realpathSync(env.HP_KEYSTORE);
+  check(statSync(file).isFile()&&!file.startsWith(realpathSync('..')+sep),'Keep the signing key outside the repository');
   check(env.ANDROID_HOME||env.ANDROID_SDK_ROOT||existsSync('android/local.properties'),'Android SDK required');
 }
 run('npm',['run','sync']);
@@ -36,12 +38,20 @@ if(ios){
     '-destination','generic/platform=iOS','-archivePath',output,'DEVELOPMENT_TEAM='+env.HP_TEAM_ID,
     'CURRENT_PROJECT_VERSION='+num,'archive']);
   check(existsSync(output+'/Products/Applications/App.app'),'App archive missing');
+  const app=output+'/Products/Applications/App.app';
+  run('codesign',['--verify','--deep','--strict',app]);
+  for(const [key,value] of Object.entries({CFBundleIdentifier:'com.hobidas.pusula',CFBundleDisplayName:'Hobidaş Pusulam',CFBundleVersion:num})){
+    const r=spawnSync('plutil',['-extract',key,'raw',app+'/Info.plist'],{encoding:'utf8'});
+    check(r.status===0&&r.stdout.trim()===value,'Invalid archive '+key);
+  }
   console.log(output);
 }else{
-  run('sh',['gradlew','--no-daemon','-PhpSignedBeta=true','bundleRelease'],'android',true);
+  run('sh',['gradlew','--no-daemon','-PhpSignedBeta=true','bundleRelease','assembleRelease','verifyBetaSigner'],'android',true);
   const bundle=resolve('android/app/build/outputs/bundle/release/app-release.aab');
   check(existsSync(bundle),'Bundle missing');
   const result=spawnSync('jarsigner',['-J-Duser.language=en','-verify',bundle],{encoding:'utf8'});
   check(result.status===0&&result.stdout.includes('jar verified.'),'AAB signature not confirmed');
-  console.log(bundle);
+  const apk=resolve('android/app/build/outputs/apk/release/app-release.apk');
+  check(existsSync(apk),'Release APK missing');
+  console.log(bundle,apk);
 }

@@ -35,7 +35,7 @@ Android test kimliği com.hobidas.pusula.rc2, sürüm kodu 4. Her GitHub test ma
 - mobile altında npm ci, npm run sync ve npm test çalıştır. Playwright ile python offline.py çalıştır.
 - Çevrimdışı testte telefon bildirimleri ve ağ durumu taklit edilir. Harita döşemeleri indirilmez.
 - Son 24 saatin genel mera tahminleri bildirim merkezinde bulunur. Bunlar canlı ölçüm değildir.
-- Av kartı cihaz saatinde tek yerel hatırlatma planlar. Aynı kimlikte yeni hatırlatma öncekinin yerini alır.
+- Av kartı her tür için bir yerel hatırlatma planlar. Aynı kimlikte yeni hatırlatma öncekinin yerini alır.
 - Uzak teslimat kapalıdır. APNs için yetki ve profil, Android için Firebase yapılandırması gerekir.
 - Sadece test derlemesinde HP_PUSH_TEST=ios veya HP_PUSH_TEST=android ile npm run sync çalıştırılabilir.
 - Android için android/app/google-services.json gerekir. Kayıt denemesi anahtarı göstermez, kaydetmez veya uygulama sunucusuna göndermez.
@@ -63,13 +63,16 @@ Canlı kullanıcı verisiyle silme veya moderasyon testi yapma. Mevcut hesapla e
 
 ## İmzalı aday oluşturma
 
-mobile altında Node 24 kullan. HP_BUILD değerini her yüklemede artır. HP_PUSH_TEST ayarını kaldır.
+mobile altında Node 24 kullan. HP_BUILD en az 5 olmalı. Her yüklemede artır. HP_PUSH_TEST ayarını kaldır.
 Anahtarları, profilleri veya parolaları depoya ekleme. Gizli değerleri yerel güvenli ortamdan sağla.
 
 - iOS için Mac üzerinde Xcode hesabını ve imzalama profilini hazırla. HP_TEAM_ID ve HP_BUILD tanımlayıp node archive.mjs ios çalıştır.
 - Oluşan archives dizinindeki xcarchive dosyasını Xcode Organizer ile doğrula. TestFlight grubuna geçmeden önce kayıt ve test notlarını gözden geçir.
 - Android için JDK 21 ve Android SDK kullan. HP_BUILD, HP_KEYSTORE, HP_STORE_PASSWORD, HP_KEY_ALIAS ve HP_KEY_PASSWORD tanımla.
 - HP_KEYSTORE depo dışındaki mutlak yol olmalı. macOS veya Linux üzerinde node archive.mjs android çalıştır.
-- android/app/build/outputs/bundle/release/app-release.aab için imza sahibini ayrıca doğrula. Play Console kapalı test grubunu kontrol et.
+- Android çıktıları android/app/build/outputs altında apk/release/app-release.apk ve bundle/release/app-release.aab dosyalarıdır.
+- İki çıktının imzası seçtiğin sertifikayla karşılaştırılır. Anahtarı yedekle. Sonraki yerel sürümlerde aynı anahtarı kullan.
+- Kalıcı imzalı APK mağaza kimliğini kullanır. Geçici Beta 1 APK’sından ayrı kurulur. Test hesaplarını ve kayıtlarını önce karşılaştır.
+- Play Console kapalı test grubunu kontrol et.
 
 İki komut da yerelde kalır. Gizlilik beyanları, destek adresi, test hesabı, testçi listesi ve dağıtım onayı ayrıca bekleniyor.

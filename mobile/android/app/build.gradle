@@ -1,3 +1,7 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.util.jar.JarFile
+
 apply plugin: 'com.android.application'
 
 def hpSigned = project.findProperty('hpSignedBeta') == 'true'
@@ -69,4 +73,33 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+
+// Compare both release artifacts to the selected private keystore, without printing secrets.
+if (hpSigned) {
+    tasks.register("verifyBetaSigner") {
+        dependsOn "assembleRelease", "bundleRelease"
+        doLast {
+            def key = KeyStore.getInstance(file(System.getenv("HP_KEYSTORE")), System.getenv("HP_STORE_PASSWORD").toCharArray())
+            def certificate = key.getCertificate(System.getenv("HP_KEY_ALIAS"))
+            if (certificate == null) throw new GradleException("Missing signing certificate")
+            def apk = file("build/outputs/apk/release/app-release.apk")
+            def verifier = new File(android.sdkDirectory, "build-tools/${android.buildToolsVersion}/apksigner")
+            def verification = providers.exec {
+                commandLine verifier.absolutePath, "verify", "--print-certs", apk.absolutePath
+            }
+            def reportText = verification.standardOutput.asText.get()
+            def fingerprint = MessageDigest.getInstance("SHA-256").digest(certificate.encoded).encodeHex().toString()
+            if (!reportText.contains("certificate SHA-256 digest: " + fingerprint)) {
+                throw new GradleException("Unexpected APK signer")
+            }
+            def bundle = file("build/outputs/bundle/release/app-release.aab")
+            new JarFile(bundle, true).withCloseable { jar ->
+                def entry = jar.getJarEntry("base/manifest/AndroidManifest.xml")
+                jar.getInputStream(entry).withCloseable { stream -> stream.transferTo(OutputStream.nullOutputStream()) }
+                if (!entry.certificates?.contains(certificate)) throw new GradleException("Unexpected bundle signer")
+            }
+        }
+    }
 }

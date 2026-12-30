@@ -17,7 +17,8 @@ with sync_playwright() as p:
      adapter=(base/'beta.mjs').read_text().replace('export ','')
      mock="""let pending=[];
      const local={getPending:async()=>({notifications:pending}),checkPermissions:async()=>({display:'granted'}),
-       schedule:async p=>pending=p.notifications,cancel:async()=>pending=[]};
+       schedule:async p=>{for(const n of p.notifications)pending=pending.filter(old=>old.id!==n.id).concat(n)},
+       cancel:async p=>pending=pending.filter(n=>!p.notifications.some(c=>c.id===n.id))};
      const network={getStatus:async()=>({connected:false}),addListener:async(k,f)=>window.reconnect=f};
      window.hpBeta04=beta({local,network,configured:false});
      """
@@ -51,8 +52,15 @@ with sync_playwright() as p:
   panel=page.locator('.beta04')
   panel.locator('input').fill('2099-01-02T12:00')
   panel.locator('button').first.click(timeout=4000)
+  panel.locator('select').first.select_option('1')
+  panel.locator('input').fill('2099-01-02T13:00')
+  panel.locator('button').first.click(timeout=4000)
+  assert panel.locator('#hpPushStatus').inner_text().endswith('2')
   panel.locator('button').nth(1).click(timeout=4000)
   assert panel.locator('button').nth(1).is_hidden()
+  panel.locator('select').first.select_option('0')
+  assert panel.locator('button').nth(1).is_visible()
+  assert panel.locator('#hpPushStatus').inner_text().endswith('1')
   page.evaluate("reconnect({connected:true})")
   assert page.locator('#connection05').inner_text() in ['Ağa bağlı','Connected']
   assert not errors,errors

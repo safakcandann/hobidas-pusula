@@ -35,6 +35,17 @@ jobs:
       - run: npm run sync && npm test
       - if: runner.os == 'Linux'
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
+      - name: Test release signing with disposable credentials
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          export HP_BUILD=5 HP_KEY_ALIAS=ci HP_KEYSTORE="$RUNNER_TEMP/test.p12"
+          export HP_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export HP_KEY_PASSWORD="$HP_STORE_PASSWORD"
+          trap 'rm -f "$HP_KEYSTORE"' EXIT
+          keytool -genkeypair -storetype PKCS12 -keystore "$HP_KEYSTORE" -alias ci -keyalg RSA -keysize 2048 \
+            -validity 2 -dname "CN=CI local test only" -storepass:env HP_STORE_PASSWORD -noprompt
+          node archive.mjs android
       - name: Compile iOS Simulator app
         if: runner.os == 'macOS'
         run: |
