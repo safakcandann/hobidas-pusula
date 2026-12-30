@@ -1,4 +1,4 @@
-# Hobidaş Pusula 23.1.0 · 30 Aralık 2026
+# Hobidaş Pusulam 23.1.0 · 30 Aralık 2026
 
 Web sürümü mobil Beta 3 ile aynı saatlik tahmin kartını, favori mera kısayollarını, stok filtrelerini ve ürün karşılaştırmasını kullanır.
 Telefon uygulamalarının dalı mobile-v1 olarak kaldı. PWA kimliği, yedek anahtarları, hesap servisleri ve Supabase şeması değişmedi.
