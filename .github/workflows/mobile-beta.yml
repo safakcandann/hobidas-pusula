@@ -70,7 +70,7 @@ jobs:
           test -s "$app/public/index.html"
           test -s "$app/public/bridge.js"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.hobidas.pusula
-          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = 'Hobidaş Pusula'
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = 'Hobidaş Pusulam'
           test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = 7
           xcrun lipo "$app/App" -verify_arch arm64
           echo 'Unsigned iPhone arm64 release verified'
@@ -98,7 +98,7 @@ jobs:
         if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta3]')
         run: |
           set -eu
-          apk=Hobidas-Pusula-1.0.0-Beta3.apk
+          apk=Hobidas-Pusulam-1.0.0-Beta3.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$tools" verify --verbose "$apk"
@@ -136,6 +136,6 @@ jobs:
         if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta3]')
         with:
           name: Hobidas-Beta3-sealed
-          path: mobile/Hobidas-Pusula-1.0.0-Beta3.apk.cms
+          path: mobile/Hobidas-Pusulam-1.0.0-Beta3.apk.cms
           retention-days: 1
           if-no-files-found: error

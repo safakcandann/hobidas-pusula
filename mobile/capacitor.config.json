@@ -1,6 +1,6 @@
 {
   "appId": "com.hobidas.pusula",
-  "appName": "Hobidaş Pusula",
+  "appName": "Hobidaş Pusulam",
   "webDir": "www",
   "ios": { "contentInset": "never" },
   "android": { "allowMixedContent": false, "useLegacyBridge": true }

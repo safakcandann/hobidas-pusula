@@ -16,7 +16,7 @@ document.documentElement.lang='en';
 assert.equal(metrics({wind:0},false)[0].unit,'km/h');
 for(const root of ['www','android/app/src/main/assets/public','ios/App/App/public']){
  const read=f=>readFileSync(root+'/'+f,'utf8');
- assert(read('index.html').includes('>Pusula</span></h1>'));
+ assert(read('index.html').includes('>Pusulam</span></h1>'));
  assert(read('services10.js').includes('window.hp3.marine'));
  assert(read('today-card.js').includes('window.hp3.home'));
  assert(read('gear-simple.js').includes('compare3.paint()'));

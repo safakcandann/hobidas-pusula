@@ -41,7 +41,7 @@ if(ios){
   check(existsSync(output+'/Products/Applications/App.app'),'App archive missing');
   const app=output+'/Products/Applications/App.app';
   run('codesign',['--verify','--deep','--strict',app]);
-  for(const [key,value] of Object.entries({CFBundleIdentifier:'com.hobidas.pusula',CFBundleDisplayName:'Hobidaş Pusula',CFBundleVersion:num})){
+  for(const [key,value] of Object.entries({CFBundleIdentifier:'com.hobidas.pusula',CFBundleDisplayName:'Hobidaş Pusulam',CFBundleVersion:num})){
     const r=spawnSync('plutil',['-extract',key,'raw',app+'/Info.plist'],{encoding:'utf8'});
     check(r.status===0&&r.stdout.trim()===value,'Invalid archive '+key);
   }

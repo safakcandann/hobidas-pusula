@@ -1,4 +1,4 @@
-# Hobidaş Pusula 1.0.0 · Kapalı beta hazırlığı
+# Hobidaş Pusulam 1.0.0 · Kapalı beta hazırlığı
 
 Bu dal henüz test kullanıcısına dağıtılmadı. Paket kimliği taslak olarak com.hobidas.pusula seçildi. Kimliği her iki geliştirici hesabında doğrula.
 

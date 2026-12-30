@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(f,'utf8');
 const conf=JSON.parse(read('capacitor.config.json'));
 assert.equal(conf.appId,'com.hobidas.pusula');
 assert(!conf.server?.url);
-assert.equal(conf.appName,'Hobidaş Pusula');
+assert.equal(conf.appName,'Hobidaş Pusulam');
 for(const variant of ['debug','main']){
  const strings=read('android/app/src/'+variant+'/res/values/strings.xml');
  assert(strings.includes('name="app_name">'+conf.appName+'</string>'));

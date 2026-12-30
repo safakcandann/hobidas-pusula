@@ -3,6 +3,7 @@ export function apply3(name,source){
   if(!source.includes(before))throw Error('Missing Beta 3 integration point in '+name+' '+before);
   source=source.replace(before,()=>after)
  }
+ if(name==='index.html')swap('>Pusula</span></h1>','>Pusulam</span></h1>');
  if(name==='studio222.js'){
   swap("add(document.body,'div',null,'offline222')","add(document.querySelector('body > header')||document.body,'div',null,'offline222')");
   swap('Çevrimdışısın · Tahminler eski olabilir. Paylaşım için bağlan.','Çevrimdışı · Tahminler eski olabilir');

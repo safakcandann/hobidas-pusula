@@ -19,7 +19,7 @@ export function tracks(plugin,notifications,platform,recordEvent=()=>{}){
    const en=document.documentElement.lang==='en';
    record.started=true;recordEvent('start');
    const id=await plugin.addWatcher({
-    backgroundTitle:'Hobidaş Pusula',
+    backgroundTitle:'Hobidaş Pusulam',
     backgroundMessage:en?'Trip route recording. Open the app to stop.':'Av rotası kaydediliyor. Durdurmak için uygulamayı aç.',
     stale:false,distanceFilter:10,requestPermissions:true
    },(loc,err)=>{

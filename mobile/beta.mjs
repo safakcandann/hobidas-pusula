@@ -16,7 +16,7 @@ export async function schedule(local,at,now=Date.now(),index=0){
   if(+at<=Date.now())throw Error('time');
   const en=document.documentElement.lang==='en';
   await local.schedule({notifications:[{
-    id:reminderId+index,title:'Hobidaş Pusula',
+    id:reminderId+index,title:'Hobidaş Pusulam',
     body:reminders[index][en?3:2],
     schedule:{at}
   }]});
@@ -65,7 +65,7 @@ export function beta({local,push,network,configured,alerts,health}){
       const n=document.createElement(tag);
       n.textContent=label;if(id)n.id=id;box.append(n);return n
     }
-    add('small','HOBİDAŞ PUSULA  ·  1.0.0 Beta 3');
+    add('small','HOBİDAŞ PUSULAM  ·  1.0.0 Beta 3');
     add('h3',t('Av hatırlatıcısı','Fishing reminder'));
     add('small',t('Tek seferlik · Cihaz saati · İnternetsiz çalışır','One time · Device time · Works offline'));
     const kind=add('select','');
