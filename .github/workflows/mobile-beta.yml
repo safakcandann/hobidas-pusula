@@ -39,7 +39,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          export HP_BUILD=6 HP_KEY_ALIAS=ci HP_KEYSTORE="$RUNNER_TEMP/test.p12"
+          export HP_BUILD=7 HP_KEY_ALIAS=ci HP_KEYSTORE="$RUNNER_TEMP/test.p12"
           export HP_STORE_PASSWORD="$(openssl rand -hex 24)"
           export HP_KEY_PASSWORD="$HP_STORE_PASSWORD"
           trap 'rm -f "$HP_KEYSTORE"' EXIT
@@ -71,7 +71,7 @@ jobs:
           test -s "$app/public/bridge.js"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.hobidas.pusula
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = 'Hobidaş Pusulam'
-          test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = 6
+          test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = 7
           xcrun lipo "$app/App" -verify_arch arm64
           echo 'Unsigned iPhone arm64 release verified'
       - name: Launch on an available iPhone simulator
@@ -95,47 +95,47 @@ jobs:
           xcrun simctl terminate "$device" com.hobidas.pusula
 
       - name: Verify and seal requested Android test package
-        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta2]')
+        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta3]')
         run: |
           set -eu
-          apk=Hobidas-Pusulam-1.0.0-Beta2.apk
+          apk=Hobidas-Pusulam-1.0.0-Beta3.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$tools" verify --verbose "$apk"
-          "$(dirname "$tools")/aapt" dump badging "$apk" | grep "^package: name='com.hobidas.pusula.beta2'"
+          "$(dirname "$tools")/aapt" dump badging "$apk" | grep "^package: name='com.hobidas.pusula.beta3'"
           sha256sum "$apk"
           cat > "$RUNNER_TEMP/recipient.pem" <<'CERT'
           -----BEGIN CERTIFICATE-----
-          MIIEIzCCAougAwIBAgIUbVsbVKsNzOb+VTeQquWiNI5+ZEowDQYJKoZIhvcNAQEL
-          BQAwITEfMB0GA1UEAwwWSG9iaWRhcyBiZXRhMiB0cmFuc2ZlcjAeFw0yNjEyMzAx
-          MTQ2MDZaFw0yNzAxMDYxMTQ2MDZaMCExHzAdBgNVBAMMFkhvYmlkYXMgYmV0YTIg
-          dHJhbnNmZXIwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCT8LPFU5Tx
-          D94shUHM7cwDT0ufTZ0c2Z3s44Rdzi5iFeKTlLPfmYnudH5YH0xA747FY2+yMCmm
-          Zd8LQlE+68BI9sIK9tphVxoWati87QJGxsO4t+X1x8gvsi9/v6w2NwC6e1Jw+3P6
-          20gxtqYDEJFiFykxnyloMx1r17e0x7jGU7K4MNtcsEV2x41/rr/yhxhHXjJSyf70
-          Qlh0+ywJkjq884SztckgBNE4WSv4G8UawXxnlC/ZeO92ZVzHw7Y3+6GSIi7raTsd
-          G1vmgKfpQYRGvckjeqPitudoN7Ct2m1xLy3ANYtPJW6eJY7tdERe1/OyAfL+c9ny
-          KcEH4KS4X+iELkO1Y+Eb2mNNyQwvdey4XPvzE9Qt+YIy+SWqA3clKj8ELWeZsIUx
-          0NOUt9rg7Ev0CtYG+IVRAFrb/16vk9Nuvvozhwfv9Ihokykl4Mv4cIC9uLGIHOWf
-          rAOTGO9dwfPN92UL1M5fziDo5EnHl/N2dvvgJ2aE6x6dMFw+HYWXuukCAwEAAaNT
-          MFEwHQYDVR0OBBYEFODJ7m3Jp8vBI3rB74pb0V7p6I6eMB8GA1UdIwQYMBaAFODJ
-          7m3Jp8vBI3rB74pb0V7p6I6eMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL
-          BQADggGBAFoMGDRtA99ZNVxmQ5xP3L/MTfTR1yx605pHwDk35LD7MqI6XWvkSY6x
-          wUeXc7iRcluWr66QVDafgMOEyVliPIw3sdCe1bFrc89bXdJtuqANqYbiYyE2VmI5
-          jvyAsajNvWbluCVvSQRnou7TAdiFTBn96qhWD36lzmzm9RKpyxoZO83kNwckdUcz
-          89dFmJJ4JHYeO45EzFXL+BKgGTMBMtGt+eQawC3IlMnkJPnZp/uHgissTwNAn9XN
-          5ha58gqGJ/EHiq6yhHRurFHo1Srdp+m68e//7o7hi+iKhA1W48fndRCoBLXScMfC
-          EY1CwGi/vWOIi9MXOyXDPgbgWD169gN7rYnuLwTKexv1+W4NNqugSGCKx0APptK4
-          n2X9Ol1lvxJtwB0zgFFr+7y6YzE3cAVhXfuzvTW//i6PD4l6RNG/Hcs6bIrKmVQt
-          kU+4ukE6dnY6ZGtlGZCAYuxdIwj1xTSrjb6kDJM7Jyl+p6zQDiw/vD5cXT1ckEtj
-          NQ2X5n5kfA==
+          MIIEIzCCAougAwIBAgIUCvV7FGVD6CqkG50n+2kDWH/0rhMwDQYJKoZIhvcNAQEL
+          BQAwITEfMB0GA1UEAwwWSG9iaWRhcyBiZXRhMyB0cmFuc2ZlcjAeFw0yNjEyMzAx
+          MjA0MTdaFw0yNzAxMDYxMjA0MTdaMCExHzAdBgNVBAMMFkhvYmlkYXMgYmV0YTMg
+          dHJhbnNmZXIwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCdQ9QN3ZVY
+          WepCcTVMAw58panO+/kRcQBr9p2um4+AR/OaR+gJE7bldHjhsM/5oLIkUWUnhqgK
+          HjPq3jTAQceel3vMQckinBK72CmgBnAYIFBDtkuPfO260xGTSgl9p+Rar0hlK0jT
+          wNirHDy+5XgrcTwOdKmdJL0MMTKGUBeQObxTbGXSlBOhW8uZ08ic/6SK/h4E6AdP
+          k6CaTDmyGy1lMtTdy/aEsvPE/n47TyhoRx6ag4Ze418G4AgPiMkrpmj9kF3ivadR
+          KwBlgwhBwAbVAxxw3RAmgDYrWXZuQFLW/U4amJUshG1b+GhTKOvrL6Crji552Zc5
+          XiIBkeYXQ3+A1eC/AML9oOYBvmt3UIwWHIS4xeEAYr4e1XB90+y1R6vio3tHUi9G
+          6DNbmNwdTefB8sheGlMmC1FoRVzCYAieMFO/FAzGeryyCG/TilAuMq11TIraXMa4
+          XmSQvWma8a3+gi3Mx1kFf/KkB7I/CYkZQgvJk2/ls7jQrtnBPjlsA8ECAwEAAaNT
+          MFEwHQYDVR0OBBYEFArbBKvS4O5ZK2MGQ+nU8H3Ez30dMB8GA1UdIwQYMBaAFArb
+          BKvS4O5ZK2MGQ+nU8H3Ez30dMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL
+          BQADggGBAB5MGc1GvvrnnLm+G46TNd8lZs1fbacjWB3hTnO4X++24CkFQtbZxVWo
+          JC07nPzidFM89LJyu6Wc5kEGTD1QNyTuFLQYLiXfnjLaY5gseVwPES+ICzlnGT6s
+          7IYPC8ReR4B2n7o6IgWHulXI/IoYYIBWp7B4lO5Y2PG0bW4UH3Ke9j4O9cGn5MSq
+          hpDUJGl+hATKxwZz9hkwwIX+NaFWsaDlAC6OR/yOPtXSFOoN9ySyDOqCTiao0WIZ
+          wj8yILNuVz6Ktsp2wMaxcOxxVFnAxZkrPDAEMLDSe2FHbgxYrJL07KYYNvKIcK6H
+          KlwKBnTpAaqE10Pgr29CAKBIBZ8YwTvDpzCHoCEGrjFmWXaxRFSM13cTMqc0b77l
+          oKnqY5wSkVsJenGijY9UaeMMrbm4U67nexgI/J6DtQGmtxjsARrLvT44quTdGchF
+          bUkPwn6lpB6avXzJ5cIJh9EV5Pso2f/jDKrB/yOVJ1sVR+YSERZZdIVGhOawFZTX
+          XcWkpyn+QA==
           -----END CERTIFICATE-----
           CERT
           openssl cms -encrypt -binary -aes-256-cbc -in "$apk" -outform DER -out "$apk.cms" "$RUNNER_TEMP/recipient.pem"
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta2]')
+        if: runner.os == 'Linux' && contains(github.event.head_commit.message, '[apk-beta3]')
         with:
-          name: Hobidas-Beta2-sealed
-          path: mobile/Hobidas-Pusulam-1.0.0-Beta2.apk.cms
+          name: Hobidas-Beta3-sealed
+          path: mobile/Hobidas-Pusulam-1.0.0-Beta3.apk.cms
           retention-days: 1
           if-no-files-found: error

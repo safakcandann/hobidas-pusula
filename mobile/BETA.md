@@ -2,6 +2,16 @@
 
 Bu dal henüz test kullanıcısına dağıtılmadı. Paket kimliği taslak olarak com.hobidas.pusula seçildi. Kimliği her iki geliştirici hesabında doğrula.
 
+## Beta 3 · 30 Aralık 2026
+
+Derleme 7. Android test kimliği com.hobidas.pusula.beta3. Üretim kimliği ve kayıt anahtarları aynı kaldı. Önceki denemelerden bağımsız kurulur.
+- Ana ekranda saat seçimi tahmin kartını değiştirir. Av başlatma ve öneri saati değişmez. Tatlı suda deniz değerleri gösterilmez.
+- Favori katalog meralarına ana ekrandan erişilir. Çevrimdışı durumu başlığın altındadır.
+- Çantada hızlı kategori, stok sayımı ve en fazla üç ürünün geçici karşılaştırması var. Çizimler katalog fotoğrafı sayılmaz.
+- Deniz verisi her hücre için ayrı seçilir. Gelecek, geçersiz ve 36 saati geçen kayıtlar elenir. Kaynakların düzenli çalıştığına dair saha doğrulaması değildir.
+- Beta 2, M21 üzerinde 2261 ms Android soğuk açılış. GPS hizmeti ekran kapanınca gözlendi. Arka planda yeni nokta ve şarjsız pil tüketimi doğrulanmadı.
+- TestFlight, gerçek iPhone, Apple girişi, uzak bildirim ve kodla silme hazırlıkları Beta 2 bölümündeki koşullara bağlıdır.
+
 ## Beta 2 · 30 Aralık 2026
 
 Derleme 6. Android deneme kimliği com.hobidas.pusula.beta2. Beta 1'i silmez. Her iki test uygulaması aynı dönüş şemasını kullanır. Girişte Beta 2'yi seç.
@@ -84,7 +94,7 @@ Canlı kullanıcı verisiyle silme veya moderasyon testi yapma. Mevcut hesapla e
 
 ## İmzalı aday oluşturma
 
-mobile altında Node 24 kullan. HP_BUILD en az 5 olmalı. Her yüklemede artır. HP_PUSH_TEST ayarını kaldır.
+mobile altında Node 24 kullan. HP_BUILD en az 7 olmalı. Her yüklemede artır. HP_PUSH_TEST ayarını kaldır.
 Anahtarları, profilleri veya parolaları depoya ekleme. Gizli değerleri yerel güvenli ortamdan sağla.
 
 - iOS için Mac üzerinde Xcode hesabını ve imzalama profilini hazırla. HP_TEAM_ID ve HP_BUILD tanımlayıp node archive.mjs ios çalıştır.

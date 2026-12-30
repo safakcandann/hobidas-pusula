@@ -32,7 +32,7 @@ for(const dir of ['www','android/app/src/main/assets/public','ios/App/App/public
  const map=JSON.parse(readFileSync(dir+'/coast-rc.json'));
  assert(map.coordinates.length>30);
  assert(map.coordinates.flat(2).every(([x,y])=>x>=24&&x<=46&&y>=34&&y<=44));
- assert.equal(JSON.parse(readFileSync(dir+'/version.json')).stage,'Beta2')
+ assert.equal(JSON.parse(readFileSync(dir+'/version.json')).stage,'Beta3')
 }
 console.log('RC regional atlas, NOAA filtering, gear stats, GPS cancellation and denied permission OK');
 const {bindBars}=await import('./bars.mjs');

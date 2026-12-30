@@ -1,3 +1,4 @@
+import "./release3.mjs";
 import {bindBars} from './bars.mjs';
 import {SystemBars} from '@capacitor/core';
 if(typeof AbortSignal.timeout!=='function'){

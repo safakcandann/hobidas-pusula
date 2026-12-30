@@ -8,7 +8,7 @@ const env=process.env;
 const platform=process.argv[2],num=env.HP_BUILD;
 function check(ok,message){if(!ok){console.error(message);process.exit(1)}}
 check(['ios','android'].includes(platform),'Specify ios or android');
-check(/^[1-9]\d{0,8}$/.test(num)&&Number(num)>=6,'Set HP_BUILD to 6 or higher');
+check(/^[1-9]\d{0,8}$/.test(num)&&Number(num)>=7,'Set HP_BUILD to 7 or higher');
 check(!env.HP_PUSH_TEST,'Disable HP_PUSH_TEST before archiving');
 const ios=platform==='ios';
 const signing=['HP_KEYSTORE','HP_STORE_PASSWORD','HP_KEY_ALIAS','HP_KEY_PASSWORD'];
