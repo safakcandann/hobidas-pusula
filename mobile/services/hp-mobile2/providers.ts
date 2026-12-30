@@ -1,6 +1,6 @@
 import {importPKCS8,SignJWT} from 'npm:jose@6';
 const env=(key:string)=>{const s=Deno.env.get(key);if(!s)throw Error('unconfigured');return s};
-const title='Hobidaş Pusulam';
+const title='Hobidaş Pusula';
 export async function deliver(platform:string,token:string,body:string){
  const signal=AbortSignal.timeout(12000);
  if(platform==='ios'){

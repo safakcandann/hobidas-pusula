@@ -1,4 +1,4 @@
-# Hobidaş Pusulam · Mobil 1.0.0 geliştirme sürümü
+# Hobidaş Pusula · Mobil 1.0.0 geliştirme sürümü
 
 Bu dal V23'ün kaynaklarını yerel uygulama dosyalarına dönüştürür. Canlı web sitesini yüklemez. Paket kimliği com.hobidas.pusula geliştirme için seçildi. Mağaza kaydı veya imza yok.
 

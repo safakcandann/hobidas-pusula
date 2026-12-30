@@ -16,7 +16,7 @@ await schedule(local,date);
 assert.equal(saved.id,reminderId);
 assert.equal(saved.schedule.at,date);
 assert.equal(asked,1);
-assert.equal(saved.title,'Hobidaş Pusulam');
+assert.equal(saved.title,'Hobidaş Pusula');
 for(const [i,target] of ['map','gear','map'].entries()){
  await schedule(local,date,Date.now(),i);
  assert.equal(saved.id,reminderId+i);
