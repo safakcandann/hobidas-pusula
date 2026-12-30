@@ -244,7 +244,7 @@ function init(){
 }
 function alarm(){
  const min=prefs().alarm;
- return [15,30,60,120].includes(min)?['BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+min+'M','DESCRIPTION:Hobidaş Pusulam','END:VALARM']:[]
+ return [15,30,60,120].includes(min)?['BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+min+'M','DESCRIPTION:Hobidaş Pusula','END:VALARM']:[]
 }
 window.HP22={alarm,settings,live,stop,refresh,feedback:()=>{if(prefs().touch)navigator.vibrate?.(28)}};
 navigator.serviceWorker?.addEventListener('controllerchange',syncQuiet);
