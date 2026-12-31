@@ -29,7 +29,7 @@ jobs:
         run: |
           set -eu
           sed -i '/^        release {$/a\            applicationIdSuffix ".beta31"\n            versionNameSuffix "-Beta3.1"' android/app/build.gradle
-          sed -i 's/Beta 3\b/Beta 3.1/g;s/Beta3\b/Beta3.1/g' beta.mjs diagnostics2.mjs build.mjs
+          sed -i 's/Beta 3\b/Beta 3.1/g;/hpCheckUpdate/s/Beta3\b/Beta3.1/g' beta.mjs diagnostics2.mjs build.mjs
           npm ci --no-audit --no-fund
           npm run sync
           npm test
