@@ -260,22 +260,22 @@ body .sheet17[open],.fold17[open]>div,.hp54-overlay:not([hidden])>.hp54-sheet,.p
 .tile17:active,.hp53-nav button:active,.nav10 button:active,.switch10 button:active{transform:scale(.96)}
 }
 /* Dark surfaces, original media colours */
-html.night999{color-scheme:dark;--paper17:#10241f;--card17:#1b342d;--well17:#29463d;--ink17:#f2f6ec;--muted17:#c1d5ca}
+
 html.night999,html.night999 body{background:var(--paper17)!important;color:var(--ink17)!important}
 html.night999 body :is(.hp53-nav,.hp54-sheet,.pub-dialog,.pub-body,.pub-head,.pub-card,.pub-title,.sheet17,.sheet17 header,.picker14,.head14,.fold17,.kit16,.v4card,.sea-card,.sea-subcard,.hp54-intro,.hp54-sea,.guide14,.item994,.tools999,.hp54-row,.chatTop96,.write96,.bubble96,dialog,#hpPubCommunity,#v4module,#pusulaView,#hp53home,#hp55academy,#hp54advice,#fit995,#why14,#sea16,.shore-heading,.switch10,.nav10,.quick10,.pub-tools,.pub-caption,.hp69-disclosure):not(#meraMap *){
- background-color:var(--card17)!important;border-color:#426155!important;color:var(--ink17)!important;text-shadow:none!important}
+ background-color:var(--card17)!important;border-color:var(--line10)!important;color:var(--ink17)!important;text-shadow:none!important}
 html.night999 body :is(.hp53-nav,.sheet17,.pub-dialog,.hp54-sheet,.v4card,.sea-card,.kit16,.guide14,#v4module,#hp53home,#pusulaView,#hp55academy,#hp54advice,#fit995){background-image:none!important}
 html.night999 body :is(#hp53home,#pusulaView,#hp55academy,#hp54advice,#v4module,.pub-body){background-color:var(--paper17)!important}
-html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,.hp53-nav,dialog) :is(h1,h2,h3,h4,p,summary,strong,b,small,span,label,a,div,li,button,input,select,textarea):not(#meraMap *,#sea16 svg *,.edit14 *,.story96 *,[class*=storyViewer] *){
- color:var(--ink17)!important;text-shadow:none!important;border-color:#46685c!important}
-html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,.hp53-nav,dialog) :is(button,input,select,textarea,.tile17,.sea-subcard,.bubble96,.quick10 button,details,.v4btn,.pub-btn,[class*=rounded-],.hp54-row,.hp54-seacopy):not(#meraMap *,img,video,canvas,.story96 *,.edit14 *,[style*="background-image"]){background:var(--well17)!important;color:var(--ink17)!important}
-html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,.hp53-nav,dialog) :is(button[aria-pressed=true],button.on,button.primary17,button.chosen10,button.pub-primary,.mine96,.share981){background:#14684f!important;border-color:#88c9a9!important;color:#fff!important}
-html.night999 body :is(input,textarea)::placeholder{color:#c0d3ca!important;opacity:1}
+html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,dialog) :is(h1,h2,h3,h4,p,summary,strong,b,small,span,label,a,div,li,button,input,select,textarea):not(#meraMap *,#sea16 svg *,.edit14 *,.story96 *,[class*=storyViewer] *){
+ color:var(--ink17)!important;text-shadow:none!important;border-color:var(--line10)!important}
+html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,dialog) :is(button,input,select,textarea,.tile17,.sea-subcard,.bubble96,.quick10 button,details,.v4btn,.pub-btn,[class*=rounded-],.hp54-row,.hp54-seacopy):not(#meraMap *,img,video,canvas,.story96 *,.edit14 *,[style*="background-image"]){background:var(--well17)!important;color:var(--ink17)!important}
+html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,dialog) :is(button[aria-pressed=true],button.on,button.primary17,button.chosen10,button.pub-primary,.mine96,.share981){background: #12534e!important;border-color:var(--accent10)!important;color:#fff!important}
+html.night999 body :is(input,textarea)::placeholder{color:var(--soft10)!important;opacity:1}
 html.night999 body :is(img,video,iframe,canvas,#meraMap){filter:none!important}
 html.night999 body #sea16 svg text{fill:#153f30!important}
 html.hp53-still body :is(.sheet17,.fold17>div,.hp54-sheet,.pub-body){animation:none!important}
-html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,.hp53-nav,dialog) :is(.hp54-option,.hp54-sheet,.hp54-close,.kit16,.pub-card,.pub-head,.pub-tools,.guide14,.tools999,.sea-card,.hp54-sea,.pub-title,.fold17,.hp54-intro,.sheet17 header,.hp54-row,.hp54-seacopy,.place14,.item994,.v4card,.hp69-disclosure,.pub-caption,.switch10,.nav10,.quick10,.shore-heading,.head14,.chatTop96,.write96,.opts14,.list14,.tiles17,.more15,.baitBox15):not(#meraMap *){background:var(--card17)!important}
-html.night999 body .hp53-nav,html.night999 body .sheet17 header,html.night999 body .hp54-sheet{background:#1b342d!important}
+html.night999 body :is(#hp53home,#pusulaView,#v4module,#hp55academy,#hp54advice,.hp54-sheet,dialog) :is(.hp54-option,.hp54-sheet,.hp54-close,.kit16,.pub-card,.pub-head,.pub-tools,.guide14,.tools999,.sea-card,.hp54-sea,.pub-title,.fold17,.hp54-intro,.sheet17 header,.hp54-row,.hp54-seacopy,.place14,.item994,.v4card,.hp69-disclosure,.pub-caption,.switch10,.nav10,.quick10,.shore-heading,.head14,.chatTop96,.write96,.opts14,.list14,.tiles17,.more15,.baitBox15):not(#meraMap *){background:var(--card17)!important}
+html.night999 body .hp53-nav,html.night999 body .sheet17 header,html.night999 body .hp54-sheet{background:var(--surface10)!important}
 
 .chatLog96 .invite18{display:grid;gap:6px;clear:both;overflow-wrap:anywhere}
 .chatLog96 .invite18 a{display:flex;align-items:center;color:inherit!important;text-decoration:underline;min-height:44px;font-weight:700}
@@ -294,7 +294,7 @@ html.night999 body .hp53-nav,html.night999 body .sheet17 header,html.night999 bo
 .chatLog96 .invite18{grid-template-columns:minmax(0,1fr)}
 .chatLog96 .invite18 a{line-height:1.4;text-underline-offset:3px}
 html.night999 body #hp53home #hp53gps{color:#dbede4!important}
-html.night999 body #hp53home .hp54-location :is(#hp53gpsbtn,[data-go=PICK21]){background:#204639!important;color:#f1fff8!important;border:1px solid #719788!important}
+html.night999 body #hp53home .hp54-location :is(#hp53gpsbtn,[data-go=PICK21]){background:var(--well10)!important;color:#f1fff8!important;border:1px solid var(--line10)!important}
 html.night999 body .chatLog96 :is(.invite18 a,.place14 a){color:#c1f5db!important}
 html.night999 body .chatLog96 .mine96 .invite18 a{color:white!important}
 html.night999 body .chatLog96 .invite18 button:disabled{opacity:1;background:#2e4b43!important;color:#e2eee8!important}

@@ -1,8 +1,21 @@
 /* 22.1 · Theme and layout */
-html.night999:root{color-scheme:dark;--paper10:#000;--surface10:#0c0e0e;--well10:#171b1b;--ink10:#f2f8f7;--soft10:#afc4bf;--line10:#28312f;--accent10:#74dfbd;--sky17:#020606;--sea17:#103735}
-html.night999,html.night999 body[data-hp54page],html.night999 body[data-hp54page]>header,html.night999 body[data-hp54page] .hp53-nav,html.night999 body #hp53home,html.night999 body #v4module,html.night999 body .pub-dialog .pub-body{background:#000!important;background-image:none!important}
+/* Shared night palette for web, Android and iOS. */
+html.night999:root {
+ color-scheme:dark;
+ --paper10:#000000; --surface10:#101b24; --well10:#1a2a36;
+ --ink10:#eef5f8; --soft10:#b0c2cf; --line10:#304351;
+ --accent10:#70dfcc; --on10:#072c2a;
+ --sky17:#09131e; --sea17:#133a42; --gold17:#f3cd8e;
+ --paper17:var(--paper10); --card17:var(--surface10); --well17:var(--well10);
+ --ink17:var(--ink10); --muted17:var(--soft10);
+ --b3-ink:var(--ink10); --b3-fill:var(--well10); --b3-surface:var(--surface10);
+ --b3-edge:var(--line10); --b3-muted:var(--soft10); --b3-accent:var(--accent10);
+ accent-color:var(--accent10);
+}
+
+html.night999,html.night999 body[data-hp54page],html.night999 body[data-hp54page]>header,html.night999 body[data-hp54page] .hp53-nav,html.night999 body #hp53home,html.night999 body #v4module,html.night999 body .pub-dialog .pub-body{background:var(--paper10)!important;background-image:none!important}
 html.night999 body .hp53-ocean{display:none!important}
-html.night999 body #hp53home .coast95{background-color:#000!important}
+html.night999 body #hp53home .coast95{background-color:var(--paper10)!important}
 html.night999 body #hp53home #hpToday,html.night999 body #v4module :is(.v4card,.hp91-product,.settingsV10),html.night999 body .panel16,html.night999 body .pub-dialog .pub-head{background:var(--surface10)!important;color:var(--ink10)!important;box-shadow:none!important}
 body[data-hp54page] #hp53home .coast95{position:relative;min-height:96px!important;padding:14px 105px 14px 16px!important}
 body[data-hp54page] #hp53home .coast95 h1{font-size:clamp(19px,5.8vw,26px)!important}
@@ -74,15 +87,79 @@ body .hp95rail button{scroll-snap-align:start}
 @keyframes lift221{from{transform:translateY(35%);opacity:.7}}
 html body.mapMode16[data-hp54page] > header,html body.mapMode16[data-hp54page] nav.hp53-nav{display:none!important}
 html.night999 body[data-hp54page] #hp54menu :is(h1,h1 span,.hp6-menu-label){color:#ecf7f1!important}
-html.night999 body[data-hp54page] nav.hp53-nav:not([hidden]){background:#000!important}
+
 body #center221 .v4card{padding:12px!important;border:none!important}
 body #center221 .field22 h3{font:600 16px/1.3 system-ui!important}
 body #center221 .check15{display:flex!important;justify-content:flex-start!important;align-items:center;gap:10px}
 body #center221 .check15 input{flex:none;width:20px}
-html.night999 body[data-hp54page] :is(#v4module,.sheet17,.pub-dialog) .filter221 button[aria-pressed=true],html.night999 body[data-hp54page] #v4module .modesV10 button[aria-pressed=true],html.night999 body[data-hp54page] #hp53home #hpToday .day101 button[aria-pressed=true],html.night999 body[data-hp54page] #hp53home .hp-home-water button[aria-pressed=true],html.night999 body[data-hp54page] #v4module .hp91-nav button.on,html.night999 body[data-hp54page] #hp53home #hpToday .start17{background:#81e2c7!important;color:#062621!important}
-html.night999 body[data-hp54page] :is(.pub-dialog,.sheet17) .record221 .filter221 button[aria-pressed=true]{outline:2px solid #81e2c7!important}
-html.night999 body[data-hp54page] #hp53home #hpToday .start17:after{color:#062621}
-html.night999 body[data-hp54page] #hp53home #hpToday .slot17.best17{outline:2px solid #f2cc8b!important;outline-offset:-3px}
-html.night999 body[data-hp54page] #hp53home .hp-home-water button.on,html.night999 body[data-hp54page] nav.hp53-nav button[data-hpnav].on,html.night999 body[data-hp54page] #v4module .hp91-nav button[aria-pressed=true]{box-shadow:inset 0 -3px #81e2c7!important}
+html.night999 body[data-hp54page] :is(#v4module,.sheet17,.pub-dialog) .filter221 button[aria-pressed=true],html.night999 body[data-hp54page] #v4module .modesV10 button[aria-pressed=true],html.night999 body[data-hp54page] #hp53home #hpToday .day101 button[aria-pressed=true],html.night999 body[data-hp54page] #hp53home .hp-home-water button[aria-pressed=true],html.night999 body[data-hp54page] #v4module .hp91-nav button.on,html.night999 body[data-hp54page] #hp53home #hpToday .start17{background:var(--accent10)!important;color:var(--on10)!important}
+html.night999 body[data-hp54page] :is(.pub-dialog,.sheet17) .record221 .filter221 button[aria-pressed=true]{outline:2px solid var(--accent10)!important}
+html.night999 body[data-hp54page] #hp53home #hpToday .start17:after{color:var(--on10)}
+
+html.night999 body[data-hp54page] #hp53home .hp-home-water button.on,html.night999 body[data-hp54page] nav.hp53-nav button[data-hpnav].on,html.night999 body[data-hp54page] #v4module .hp91-nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent10)!important}
 body #hp53home .coast95 #greet95{display:block;max-width:calc(100vw - 175px);line-height:1.3}
 html.night999 body[data-hp54page] :is(.sheet17,.pub-dialog) .record221 .filter221 button[aria-pressed=true]{color:#fff!important;background:#15594d!important}
+
+html.night999 body[data-hp54page]>header,
+html.night999 body[data-hp54page] nav.hp53-nav:not([hidden]) {
+ background:var(--hp-bars,#0b141d)!important; border-color:var(--line10)!important;
+ box-shadow:0 0 20px #0003!important;
+}
+html.night999 body[data-hp54page] nav.hp53-nav button[data-hpnav] {
+ background:transparent!important; color:var(--soft10)!important; box-shadow:none!important;
+}
+html.night999 body[data-hp54page] nav.hp53-nav button[data-hpnav].on {
+ background:#103737!important; color:var(--accent10)!important;
+ box-shadow:inset 0 -2px var(--accent10)!important;
+}
+html.night999 body[data-hp54page] nav.hp53-nav button[data-hpnav] :is(i,span,small,svg) {
+ color:inherit!important;
+}
+html.night999 body[data-hp54page] #hp53home #hpToday {
+ background:linear-gradient(145deg,#142833,var(--surface10) 64%)!important;
+ border-color:var(--line10)!important;
+}
+html.night999 body[data-hp54page] :is(#v4module,#hp53home,#hp55academy,.pub-dialog,.sheet17) :is(.b3metrics span,.b3metrics small,.hp91-copy small,.b3hint,.pub-caption small,.b3product small,.hp-today-k) {
+ color:var(--soft10)!important;
+}
+html.night999 body[data-hp54page] :is(#v4module,.sheet17,.pub-dialog) button:is(.on,[aria-pressed=true],.start17) :is(i,span,small,b,strong) {
+ color:inherit!important;
+}
+html.night999 body[data-hp54page] #hp53home #hpToday .slot17.best17 {
+ background:var(--sea17)!important; outline:2px solid var(--gold17)!important; outline-offset:-3px;
+}
+html.night999 body[data-hp54page] #hp53home #hpToday :is(.slot17.danger17,.start17.warn17,.b3warn),
+html.night999 body[data-hp54page] :is(#v4module,.b3dialog) .b3warn {
+ background:#44242a!important; color:#ffcdc1!important; border-color:#b56152!important; outline-color:#fb987c!important;
+}
+html.night999 body[data-hp54page] #hp53home #hpToday :is(.danger17,.warn17,.b3warn) :is(b,span,small,strong),
+html.night999 body[data-hp54page] #hp53home #hpToday .start17.warn17:after {color:inherit!important}
+html.night999 body[data-hp54page] .b3dialog .hp91-product .hp91-select {
+ background:transparent!important; box-shadow:none!important;
+}
+html.night999 body[data-hp54page] :is(#v4module,.b3dialog) :is(.product10,.b3photo,.hp91-select img) {
+ background-color:#dce5e8!important; object-fit:contain;
+}
+html.night999 body[data-hp54page] :is(#hpPubCommunity,.pub-dialog) .pub-photo {
+ background-color:var(--paper10)!important;
+}
+html.night999 body[data-hp54page] :is(#hpPubCommunity,.pub-dialog,dialog) .chatLog96 .bubble96.mine96 {
+ background:#12534e!important; color:var(--ink10)!important;
+}
+html.night999 body[data-hp54page] :is(#v4module,#hp53home,.pub-dialog,.sheet17,.hp54-sheet) :is(input:not([type=range],[type=checkbox],[type=radio]),textarea,select):not(.edit14 *,.studio222 *,#meraMap *) {
+ background:var(--well10)!important; border-color:#607986!important; color:var(--ink10)!important;
+}
+html.night999 :focus-visible {outline:2px solid var(--accent10)!important;outline-offset:2px}
+html.night999 body[data-hp54page] #hp53home #hpToday .b3metrics :is(small,span),
+html.night999 body[data-hp54page] #v4module #hpGearResults .hp91-copy small {
+ color:var(--soft10)!important;
+}
+html.night999 body[data-hp54page] #v4module #hpGearResults .hp91-product .hp91-select {
+ background:transparent!important;
+}
+html.night999 body[data-hp54page] #v4module #hpGearResults .hp91-product .hp91-select img {
+ background-color:#dce5e8!important;
+}
+html.night999 body[data-hp54page] #hp53home #hpToday button:is(.on,[aria-pressed=true],.start17) :is(i,span,small,b,strong) {
+ color:inherit!important;
+}
