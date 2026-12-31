@@ -264,3 +264,40 @@ html.night999 body[data-hp54page] #v4module :is(.field22,.settingsV10) input[typ
 html.night999 body[data-hp54page] #v4module .settingsV10 .beta04 button:first-of-type{background:var(--accent10)!important;color:var(--on10)!important}
 
 }
+
+/* Base contrast for older WebViews without cascade layers and for detached map panels. */
+html.night999 body #shore97,html.night999 body #fit995{
+ background:#101b24!important;color:#eef5f8!important;border-color:#304351!important
+}
+html.night999 body #shore97 #fit995 .ring15::before,
+html.night999 body #shore97 #fit995 .ring15 strong,
+html.night999 body #shore97 #fit995 .ring15 strong small{
+ background:#0a2228!important;color:#f0fffa!important
+}
+html.night999 body #shore97 #fit995 .when15,
+html.night999 body #v4module #hp56inventory .hp91-inv-card .hp91-qty,
+html.night999 body #hp53home .hp8-plan .hp9-origin:not(#meraMap *){
+ background:#143b40!important;color:#a2f2e4!important;border-color:#31605e!important
+}
+html.night999 body #v4module .preferencesV10 .modesV10 button[aria-pressed=true]:not(#meraMap *){
+ background:#70dfcc!important;color:#072c2a!important
+}
+html body dialog.pub-dialog.account24{width:min(430px,calc(100vw - 24px))!important;max-height:calc(100vh - 56px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px)!important;border-radius:24px!important;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+html body dialog.pub-dialog.account24::backdrop{background:#03111ad6;backdrop-filter:blur(6px)}
+html body dialog.account24 .pub-head h2{font:650 22px/1.25 Georgia,serif;letter-spacing:-.02em}
+html body dialog.account24 .pub-body{padding:16px 20px 22px!important}
+html body dialog.account24 .pub-body>p:first-child{font:400 14px/1.5 system-ui;margin:0 0 16px}
+html body dialog.account24 .authModes24{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--well10);border-radius:15px;padding:4px;margin:0 0 16px}
+html body dialog.account24 .authModes24 button,html body dialog.account24 .guest24{width:100%;min-height:44px;font:650 14px/1.25 system-ui;border:0!important;background:transparent!important;border-radius:12px;color:var(--ink10)!important}
+html body dialog.account24 .authModes24 button[aria-pressed=true],html body dialog.account24 form button.pub-primary{background:var(--accent10)!important;color:var(--on10)!important;border:0!important}
+html body dialog.account24 form input{width:100%;min-width:0;min-height:48px;box-sizing:border-box;font-size:16px!important;border-radius:12px}
+html body dialog.account24 form button.pub-primary{width:100%;min-height:48px;border-radius:14px}
+html body dialog.account24 .guest24{margin-top:12px;border-top:1px solid var(--line10)!important}
+html body dialog.account24 .pub-body>p:first-child,html body dialog.account24 #passwordHint24{color:var(--soft10)!important}
+html.night999 body dialog.account24 :is(.pub-status,.pub-head,.auth19,.hp-legal-note){background:#101b24!important;color:#eef5f8!important}
+html.night999 body dialog.account24 .pub-body .authModes24 button:not(#meraMap *),
+html.night999 body dialog.account24 .pub-body button.guest24:not(#meraMap *){background:transparent!important;color:#eef5f8!important}
+html.night999 body dialog.account24 .pub-body .authModes24 button[aria-pressed=true]:not(#meraMap *),
+html.night999 body dialog.account24 .pub-body form button.pub-primary:not(#meraMap *){background:#70dfcc!important;color:#072c2a!important}
+html.night999 body dialog.account24 .pub-body form input:not(#meraMap *){background:#1a2a36!important;color:#eef5f8!important;border:1px solid #607986!important}
+html.night999 body dialog.account24 .hp-legal-note a:not(#meraMap *){color:#95e8d7!important;text-decoration:underline}
