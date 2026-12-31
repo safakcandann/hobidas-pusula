@@ -1,0 +1,85 @@
+name: Android Beta 3.1
+on:
+  push:
+    branches: [mobile-v1]
+    paths: ['.github/workflows/android-beta31.yml']
+permissions:
+  contents: read
+concurrency: android-beta31
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c75ec3bf5fd34a59368d06a6d456ef6ed0b59192
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Prepare isolated beta identity
+        run: |
+          set -eu
+          sed -i '/^        release {$/a\            applicationIdSuffix ".beta31"\n            versionNameSuffix "-Beta3.1"' android/app/build.gradle
+          sed -i 's/Beta 3\b/Beta 3.1/g;s/Beta3\b/Beta3.1/g' beta.mjs diagnostics2.mjs build.mjs
+          npm ci --no-audit --no-fund
+          npm run sync
+          npm test
+      - name: Sign and verify Android preview
+        run: |
+          set -euo pipefail
+          export HP_BUILD=8 HP_KEY_ALIAS=beta31 HP_KEYSTORE="$RUNNER_TEMP/beta31.p12"
+          export HP_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export HP_KEY_PASSWORD="$HP_STORE_PASSWORD"
+          trap 'rm -f "$HP_KEYSTORE"' EXIT
+          keytool -genkeypair -storetype PKCS12 -keystore "$HP_KEYSTORE" -alias beta31 -keyalg RSA -keysize 3072 \
+            -validity 10000 -dname "CN=Hobidas Pusulam Android Beta 3.1" -storepass:env HP_STORE_PASSWORD -noprompt
+          chmod +x android/gradlew
+          (cd android && ./gradlew --no-daemon -PhpSignedBeta=true :app:assembleRelease)
+          apk=Hobidas-Pusulam-1.0.0-Beta3.1.apk
+          mkdir dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/$apk"
+          cd dist
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify --verbose --print-certs "$apk"
+          "$(dirname "$tools")/aapt" dump badging "$apk" > ../badging.txt
+          grep "^package: name='com.hobidas.pusula.beta31' versionCode='8' versionName='1.0.0-Beta3.1'" ../badging.txt
+          ! grep -q application-debuggable ../badging.txt
+          unzip -p "$apk" assets/public/ui221.css > ../theme-check.css
+          grep -Fq '#70dfcc' ../theme-check.css
+          sha256sum "$apk" | tee "$apk.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-beta31
+          path: mobile/dist/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-beta31
+      - name: Publish beta APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=Hobidas-Pusulam-1.0.0-Beta3.1.apk
+          sha256sum -c "$apk.sha256"
+          gh release create v1.0.0-beta.3.1 "$apk" "$apk.sha256" --target "$GITHUB_SHA" --prerelease \
+            --title "Hobidaş Pusulam 1.0.0 Beta 3.1 · Android" \
+            --notes "Android 8 ve üzeri için test sürümü. OLED koyu tema, yeni kart renkleri ve okunaklı seçimler. Beta 3 ile yan yana kurulur. Önceki yerel kayıtlar otomatik taşınmaz. Bu sürüme özel geçici imza kullanıldı. Sonraki sürüm ayrı kurulum gerektirebilir. SHA-256: $(cut -d' ' -f1 "$apk.sha256")"
+          gh release view v1.0.0-beta.3.1 --json url,assets
