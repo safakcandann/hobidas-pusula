@@ -19,7 +19,7 @@ const publicIdentityNotice='İlk açık işleminde mevcut profil adın ve fotoğ
 async function ensurePublicProfile(){if(!user)return false;if(!me){setupProfile();return false}return true}
 async function action(b,fn){const stamp=epoch;b.disabled=true;try{await fn()}catch(e){if(stamp===epoch)error(e)}finally{b.disabled=false}}
 async function compress(file,small=false){if(!file?.size)return null;if(file.size>20e6)throw Error('Fotoğraf 20 MB altında olmalı.');const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas'),s=Math.min(1,(small?256:900)/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(let q=small?.72:.81;q>=.15;q-=.1){const x=c.toDataURL('image/jpeg',q);if(x.length<=(small?100000:350000))return x}throw Error('Fotoğraf sıkıştırılamadı.')}finally{URL.revokeObjectURL(url)}}
-function account(register=false){const r=modal(register?'Hesap oluştur':'Hesabım');r.innerHTML=`<p>Hobidaş Pusula herkese açık. Gönderi, yorum ve ilan için hesabına giriş yap.</p><form><label>E-posta<input name="email" type="email" required autocomplete="email"></label><label>Parola<input name="password" type="password" minlength="${register?10:1}" required autocomplete="${register?'new-password':'current-password'}"></label>${register?'<p class="hp-legal-note">Hesap oluşturmadan önce <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve KVKK aydınlatma metnini</a> okuyabilirsin.</p>':''}<button type="submit" class="pub-primary">${register?'Hesap oluştur':'Giriş yap'}</button></form>`;r.append(button(register?'Zaten hesabım var':'Yeni hesap oluştur',()=>account(!register)));if(!register){r.append(button('Parolamı unuttum',()=>resetPassword()));window.HP19?.login(r,db)}const f=r.querySelector('form');f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),b=f.querySelector('button');action(b,async()=>{const email=String(v.get('email')).trim(),password=String(v.get('password'));if(register){const data=await query(db.auth.signUp({email,password,options:{emailRedirectTo:'https://safakcandann.github.io/hobidas-pusula/'}}));if(!data?.session)status('Doğrulama e-postası gönderildiyse bağlantıyı açıp giriş yap.');}else await query(db.auth.signInWithPassword({email,password}));})}}
+function account(register=false,welcome=false,email=''){const r=modal(welcome?'Hobidaş Pusulam':register?'Kayıt ol':'Giriş yap');r.innerHTML=`<p>Hobidaş Pusula herkese açık. Gönderi, yorum ve ilan için hesabına giriş yap.</p><form><label>E-posta<input name="email" type="email" required autocomplete="email"></label><label>Parola<input name="password" type="password" minlength="${register?10:1}" required autocomplete="${register?'new-password':'current-password'}"></label>${register?'<p class="hp-legal-note">Hesap oluşturmadan önce <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve KVKK aydınlatma metnini</a> okuyabilirsin.</p>':''}<button type="submit" class="pub-primary">${register?'Hesap oluştur':'Giriş yap'}</button></form>`;accountHeader(r,register,welcome,email);if(!register){r.append(button('Parolamı unuttum',()=>resetPassword()));window.HP19?.login(r,db)}const f=r.querySelector('form');f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),b=f.querySelector('button');action(b,async()=>{const email=String(v.get('email')).trim(),password=String(v.get('password'));if(register){const data=await query(db.auth.signUp({email,password,options:{emailRedirectTo:'https://safakcandann.github.io/hobidas-pusula/'}}));if(!data?.session)status('Doğrulama e-postası gönderildiyse bağlantıyı açıp giriş yap.');}else await query(db.auth.signInWithPassword({email,password}));})}}
 function resetPassword(){const r=modal('Parola sıfırla');r.innerHTML='<form><label>E-posta<input name="email" type="email" required></label><button class="pub-primary">Bağlantı iste</button></form>';r.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target;action(f.querySelector('button'),async()=>{await query(db.auth.resetPasswordForEmail(new FormData(f).get('email'),{redirectTo:'https://safakcandann.github.io/hobidas-pusula/'}));status('Hesap varsa sıfırlama bağlantısı gönderilir.')})}}
 function recovery(){const r=modal('Yeni parola');r.innerHTML='<form><label>Yeni parola<input name="password" type="password" minlength="10" required autocomplete="new-password"></label><button class="pub-primary">Kaydet</button></form>';r.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target;action(f.querySelector('button'),async()=>{await query(db.auth.updateUser({password:new FormData(f).get('password')}));d.close()})}}
 function setupProfile(){if(!user)return account();const uid=auth(),r=modal(me?'Profili düzenle':'Hobidaş profilini oluştur');r.innerHTML=`<p>Adın, seçtiğin fotoğrafın ve açıkça paylaştığın içerikler kayıtlı tüm kullanıcılara görünür. Herkese açık gönderiler tüm üyelere, arkadaş gönderileri yalnızca arkadaşlarına görünür. Kaydettiğinde mevcut profil adın ve seçtiğin fotoğraf genel profilinde kullanılır.</p><form><label>Görünen ad<input name="name" required minlength="2" maxlength="60" value="${E(me?.name||oldPeople.get(uid)?.name||'')}"></label><label>Profil fotoğrafı (isteğe bağlı)<input name="photo" type="file" accept="image/*"></label><label class="pub-check"><input name="remove" type="checkbox"> Mevcut fotoğrafı kaldır</label><label class="pub-check"><input type="checkbox" required> Profilimin tüm kayıtlı kullanıcılara görünmesini kabul ediyorum.</label><button class="pub-primary">Kaydet</button></form>`;r.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target,v=new FormData(f);action(f.querySelector('button'),async()=>{let photo=v.get('remove')?null:(me?.photo??oldPeople.get(uid)?.photo??null);if(v.get('photo')?.size)photo=await compress(v.get('photo'),true);if(auth()!==uid)return;me=await query(table('profiles').upsert({owner:uid,name:String(v.get('name')).trim(),photo}).select('owner,name,photo,bag').single());people.set(uid,me);oldPeople.set(uid,me);paintHeader();d.close();renderPublic()})}}
@@ -714,7 +714,73 @@ hpViews.add('community','public',0,()=>{viewLegacy=false;mod.replaceChildren();c
 window.hp62Club=section=>tools96(section);
 window.hp62OpenCompose=()=>compose('posts');
 async function change(event,session){const uid=session?.user?.id||null;if(uid===auth()&&event!=='PASSWORD_RECOVERY')return;const t=++epoch;++req;++dialogSeq;window.dispatchEvent(new Event('hp-session13'));start13(null);user=session?.user||null;me=null;legacy=false;accountReady=false;refresh98();friendsOnly=false;feedLimit=50;people.clear();oldPeople.clear();if(d.open)d.close();paintHeader();renderPublic();if(event==='PASSWORD_RECOVERY'){recovery();return}window.hp96Session=null;if(viewLegacy)renderCommunity();if(!user){if(waiting96)document.querySelector('[data-hpnav=COMMUNITY]')?.click();return}try{await query(db.rpc('hp96_join'));if(t!==epoch)return;const [p,l]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',uid).maybeSingle()),query(db.from('hp_members').select('id').eq('id',uid).maybeSingle())]);if(t!==epoch)return;me=p;legacy=!!l;if(p)people.set(uid,p);if(legacy)await legacyProfiles();if(t!==epoch)return;accountReady=true;refresh98();paintHeader();renderPublic();start13(uid);badges96();destination96()}catch(e){if(t===epoch){modal('Bağlantı hatası');error(e)}}}
-paintHeader();db.auth.onAuthStateChange((event,s)=>setTimeout(()=>change(event,s),0));db.auth.getSession().then(({data})=>change('INITIAL_SESSION',data?.session)).catch(()=>{});
+const welcomeKey='hp.welcome.v1';
+function rememberWelcome(){
+ try{localStorage.setItem(welcomeKey,'1')}catch{}
+}
+function prepareWelcome(){
+ if(user||location.search.match(/[?&](code|error|token_hash|type)=/)||/access_token=|type=recovery/.test(location.hash))return;
+ try{if(localStorage.getItem(welcomeKey))return}catch{}
+ function show(){
+  if(user||d.open||document.querySelector('dialog[open]'))return;
+  try{if(localStorage.getItem(welcomeKey))return}catch{}
+  account(false,true)
+ }
+ const splash=$('hp53splash');
+ if(!splash||splash.hidden){show();return}
+ const observer=new MutationObserver(()=>{
+  if(!splash.hidden)return;
+  observer.disconnect();show()
+ });
+ observer.observe(splash,{attributes:true,attributeFilter:['hidden']})
+}
+function accountHeader(root,register,welcome,email){
+ d.classList.add('account24');
+ const en=localStorage.getItem('hp10_locale')==='en',t=(a,b)=>en?b:a;
+ const form=root.querySelector('form');
+ form.elements.email.value=email;
+ const tabs=document.createElement('div');
+ tabs.className='authModes24';tabs.setAttribute('role','group');
+ tabs.setAttribute('aria-label',t('Hesap işlemi','Account action'));
+ for(const [mode,label] of [[false,t('Giriş yap','Sign in')],[true,t('Kayıt ol','Register')]]){
+  const pick=button(label,()=>{
+   if(mode===register)return;
+   account(mode,welcome,form.elements.email.value);
+   body.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  });
+  pick.setAttribute('aria-pressed',String(mode===register));tabs.append(pick)
+ }
+ const intro=root.querySelector('p');
+ intro.textContent=register?t('Avlarını yedeklemek ve topluluğa katılmak için hesabını oluştur.','Create an account to back up catches and join the community.'):t('Av kayıtlarına ve arkadaşlarına ulaşmak için giriş yap.','Sign in to access your catches and friends.');
+ intro.after(tabs);
+ if(register){
+  const hint=document.createElement('small');hint.id='passwordHint24';
+  hint.textContent=t('En az 10 karakter','At least 10 characters');
+  form.elements.password.setAttribute('aria-describedby',hint.id);
+  form.elements.password.after(hint)
+ }
+ if(welcome){
+  d.classList.add('welcome24');
+  root.append(button(t('Misafir olarak devam et','Continue as guest'),()=>d.close(),'guest24'));
+  rememberWelcome()
+ }
+}
+let sessionChanged24=false;
+paintHeader();
+db.auth.onAuthStateChange((event,s)=>{
+ if(event==='INITIAL_SESSION')return;
+ sessionChanged24=true;
+ if(s?.user)rememberWelcome();
+ setTimeout(()=>change(event,s),0)
+});
+db.auth.getSession().then(async({data,error})=>{
+ if(error||sessionChanged24)return;
+ const session=data?.session;
+ if(session?.user)rememberWelcome();
+ await change('INITIAL_SESSION',session);
+ if(!session?.user&&!sessionChanged24)prepareWelcome()
+}).catch(()=>{});
+
 
 const other=x=>x.sender===auth()?x.recipient:x.sender;
 const pairs=()=>query(table('friends').select('*'));
@@ -759,7 +825,7 @@ function addStory(){
  f.onsubmit=e=>{e.preventDefault();action(submit,async()=>{const photo=render14();if(s!==dialogSeq||!await ensurePublicProfile())return;await query(table('stories').insert({photo,card999:choice.value||null,area:area.value.trim(),friends_only:audience.value==='friends'}));d.close();renderPublic()})}
 }
 let cleanup96=()=>{},waiting96=new URLSearchParams(location.search).get('hpnotify');
-function endView(){refreshInbox13=null;cleanup96();cleanup96=()=>{};d.classList.remove('chat96','story96','compose223')}
+function endView(){refreshInbox13=null;cleanup96();cleanup96=()=>{};d.classList.remove('chat96','story96','compose223','account24','welcome24')}
 d.addEventListener('close',()=>{if(!d.open){++dialogSeq;endView()}});
 const el96=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;parent.append(e);return e};
 const memberName=id=>people.get(id)?.name||oldPeople.get(id)?.name||'Hobidaş';

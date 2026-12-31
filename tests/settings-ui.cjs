@@ -49,6 +49,42 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
    return ['.modesV10 [aria-pressed=true]','.modesV10 [aria-pressed=false]'].map(color);
   });
   console.log('Theme states',styles);assert.notEqual(...styles);
+  // Exercise the real sign-in UI with an isolated auth client, no production accounts.
+  await p.route('**/public-social.js*',route=>{
+   const fake=`window.hpPushClient={
+    auth:{onAuthStateChange(cb){window.testSession=cb},async getSession(){
+     return {data:{session:localStorage.mockExisting?{user:{id:'local'}}:null}}},async signInWithPassword(){window.mockLogin=true;return {data:{}}},async signUp(){window.mockRegister=true;return {data:{}}}},
+    rpc:()=>Promise.resolve({data:[]}),
+    from:()=>new Proxy({}, {get(t,k,r){return k==='then'?undefined:()=>r}})
+   };\n`;
+   return route.fulfill({contentType:'application/javascript',body:fake+fs.readFileSync('public-social.js','utf8')})
+  });
+  await p.reload();
+  const modal=p.locator('dialog.welcome24[open]');
+  await modal.waitFor({state:'visible',timeout:7500});
+  assert.equal(await modal.locator('.authModes24 button').count(),2);
+  assert.equal(await modal.locator('input[type=password]').getAttribute('autocomplete'),'current-password');
+  await modal.locator('input[type=email]').fill('ui-test@example.invalid');
+  await modal.locator('.authModes24 button').last().click();
+  assert.equal(await modal.locator('input[type=email]').inputValue(),'ui-test@example.invalid');
+  assert.equal(await modal.locator('input[type=password]').getAttribute('autocomplete'),'new-password');
+  await modal.locator('input[type=password]').fill('example-only-1234');
+  await modal.locator('button[type=submit]').click();
+  await p.waitForFunction(()=>window.mockRegister,null,{timeout:3000});
+  await modal.locator('.authModes24 button').first().click();
+  await modal.locator('input[type=password]').fill('example-only-1234');
+  await modal.locator('button[type=submit]').click();
+  await p.waitForFunction(()=>window.mockLogin,null,{timeout:3000});
+  await modal.locator('.guest24').click();
+  await p.reload();
+  await p.waitForFunction(()=>document.querySelector('#hp53splash').hidden);
+  assert.equal(await modal.count(),0);
+  await p.evaluate(()=>{localStorage.removeItem('hp.welcome.v1');localStorage.mockExisting='1'});
+  await p.reload();
+  await p.waitForFunction(()=>document.querySelector('#hp53splash').hidden);
+  assert.equal(await modal.count(),0);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('hp.welcome.v1')),'1');
+  console.log(platform,'first launch, sign-up, sign-in, guest and session checks passed');
   await p.close()
  }
  }finally{await browser.close()}
