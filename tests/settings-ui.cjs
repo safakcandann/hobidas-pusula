@@ -49,6 +49,33 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
    return ['.modesV10 [aria-pressed=true]','.modesV10 [aria-pressed=false]'].map(color);
   });
   console.log('Theme states',styles);assert.notEqual(...styles);
+  // Check small-screen contrast with both dark palettes, including the fishing lamp.
+  const samples=await p.evaluate(()=>{
+   const result=[];
+   const L=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(x=>x/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+   const block=document.createElement('div');
+   block.innerHTML='<div id="hp56inventory"><article class="hp91-inv-card"><div class="hp91-inv-main"><span class="hp91-qty">1 adet</span></div></article></div>';
+   document.querySelector('#v4module').prepend(block);
+   const place=document.createElement('div');
+   place.innerHTML='<section id="fit995"><div class="head15"><div class="ring15" style="--arc:320deg"><strong>89<small>/100</small></strong></div></div><p class="when15">09:00</p></section>';
+   document.getElementById('pusulaView').prepend(place);
+   const chat=document.createElement('dialog');chat.className='pub-dialog';
+   chat.innerHTML='<div class="pub-body"><button class="mini96"><span class="pub-avatar">F</span></button><div class="chatLog96"><div class="bubble96">A</div><div class="bubble96 mine96">B</div></div></div>';
+   document.body.append(chat);
+   for(const lamp of [false,true]){
+    document.documentElement.classList.toggle('dim13',lamp);
+    for(const selector of ['.hp91-qty','.ring15 strong','.ring15 small','.when15','.mini96 .pub-avatar','.bubble96','.mine96','.hp8-plan .hp9-origin','.modesV10 [aria-pressed=true]']){
+     const node=document.querySelector(selector);
+     if(!node)throw Error(selector);
+     const s=getComputedStyle(node);
+     const [low,high]=[L(s.color),L(s.backgroundColor)].sort((a,b)=>a-b);
+     result.push([selector,s.color,s.backgroundColor,((high+.05)/(low+.05)).toFixed(2)]);
+    }
+   }
+   return result
+  });
+  console.log('Contrast',samples);
+  for(const [name,fg,bg,ratio] of samples)assert(Number(ratio)>=4.5&&bg!=='rgba(0, 0, 0, 0)',name+' '+fg+' '+bg);
   await p.close()
  }
  }finally{await browser.close()}
