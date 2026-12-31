@@ -68,6 +68,15 @@ if (Capacitor.isNativePlatform()) {
   }catch{}
   bindBars(root,document.querySelector('meta[name=theme-color]'),SystemBars,
     Capacitor.getPlatform()==='android'?registerPlugin('BarSurface'):null,window);
+  window.hpPermissions23 = async () => {
+    // Read current states only. Opening settings never requests access.
+    const [camera, geo, notifications] = await Promise.all(
+      [Camera, Geolocation, LocalNotifications].map(async plugin => {
+        try { return await plugin.checkPermissions() } catch { return {} }
+      })
+    );
+    return { camera:camera.camera, location:geo.location, display:notifications.display };
+  };
   window.hpTouchMobile = () => Haptics.impact({style:ImpactStyle.Light}).catch(()=>{});
   window.hpDevice03=device03({
     camera:Camera,gps:Geolocation,scanner:CapacitorBarcodeScanner,

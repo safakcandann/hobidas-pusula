@@ -1,0 +1,20 @@
+name: Settings and night theme
+on:
+  push:
+    branches: [main, mobile-v1]
+    paths: [v10.js, ui221.css, app-features.js, mobile/bridge.js, tests/settings-ui.cjs, .github/workflows/settings-ui.yml]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/ui" playwright-core@1.55.0 --ignore-scripts --no-audit --no-fund
+      - run: NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/settings-ui.cjs
