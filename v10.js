@@ -146,7 +146,7 @@ settingsSections.set('appearance',()=>{
   const data=make('details','settingsV10');
   data.id='backup15';data.append(make('summary','','Yedekleme ve eşitleme'));
   window.HP15?.backup(data);
-  const sync=by('get999')?.closest('details');
+  const sync=by('sync18')||by('get999')?.closest('details');
   if(sync)data.append(sync);
   if(by('copy999'))data.append(by('copy999'));
   const danger=personal.querySelector('form')?.closest('details');
@@ -268,4 +268,114 @@ if(en){
  });
  observer.observe(document.body,{childList:true,subtree:true})
 }
+})();
+
+// Keep the original handlers and form state when grouping settings.
+(()=>{
+ const native=document.documentElement.dataset.native;
+ const en=localStorage.getItem('hp10_locale')==='en';
+ const t=(a,b)=>en?b:a;
+ const el=(tag,label,cls='')=>Object.assign(document.createElement(tag),{className:cls,textContent:label});
+ function action(label,run){
+  const b=el('button',label,'v4btn');b.type='button';b.onclick=run;return b
+ }
+ let install;
+ const refreshInstall=()=>document.querySelector(".device23")?.dispatchEvent(new Event("installstatus"));
+ if(!native){
+  window.addEventListener('beforeinstallprompt',e=>{install=e;refreshInstall?.()});
+  window.addEventListener('appinstalled',()=>{install=null;refreshInstall?.()})
+ }
+ function platformPanel(){
+  const panel=el('details','','settingsV10 device23');
+  const title=el('summary',native?t('Cihaz izinleri','Device permissions'):t('Kurulum ve çevrimdışı kullanım','Install and offline access'));
+  const status=el('div','','status23');status.setAttribute('role','status');
+  panel.append(title,status);
+  if(native){
+   const ios=native==='ios';
+   async function check(){
+    if(!panel.open)return;
+    status.textContent=t('Kontrol ediliyor…','Checking…');
+    try{
+     const {camera,location,display}=await window.hpPermissions23();
+     const labels={granted:t('İzin verildi','Allowed'),denied:t('Kapalı','Denied'),limited:t('Sınırlı','Limited'),prompt:t('İzin istenecek','Ask first'),'prompt-with-rationale':t('İzin istenecek','Ask first')};
+     status.replaceChildren();
+     for(const [name,value] of [[t('Konum','Location'),location],[t('Kamera','Camera'),camera],[t('Yerel bildirimler','Local notifications'),display]]){
+      const row=el('div',name);row.append(el('b',labels[value]||t('Okunamadı','Unavailable')));status.append(row)
+     }
+    }catch{status.textContent=t('İzinler okunamadı. Cihaz ayarlarını kontrol et.','Check permissions in device settings.')}
+   }
+   panel.ontoggle=check;
+   panel.append(el('p',ios?t('İzinleri değiştirmek için iPhone Ayarları → Uygulamalar → Hobidaş Pusulam.','iPhone Settings → Apps → Hobidaş Pusulam.'):t('Android Ayarları → Uygulamalar → Hobidaş Pusulam → İzinler veya Bildirimler.','Android Settings → Apps → Hobidaş Pusulam → Permissions or Notifications.')),
+    action(t('İzinleri yenile','Refresh permissions'),check));
+   if(window.hpTouchMobile)panel.append(action(t('Titreşimi dene','Test haptics'),()=>window.hpTouchMobile()));
+  }else{
+   const btn=action(t('Ana ekrana ekle','Install'),async()=>{
+    const p=install;if(!p)return;
+    install=null;btn.hidden=true;
+    try{await p.prompt();await p.userChoice}catch{}finally{paint()}
+   });
+   const guide=el('p','');
+   function paint(){
+    const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+    btn.hidden=!!standalone||!install;
+    guide.textContent=standalone?t('Ana ekrandan açıldı.','Opened from the home screen.'):install?t('Tarayıcının kurulum penceresini aç.','Open the browser install prompt.'):t('Safari’de Paylaş → Ana Ekrana Ekle. Chrome’da menüden Yükle veya Ana ekrana ekle seçeneğini kullan.','Safari: Share → Add to Home Screen. Chrome: Menu → Install or Add to Home Screen.');
+    status.textContent=(navigator.onLine?t('Çevrimiçi','Online'):t('Çevrimdışı','Offline'))+' · '+(navigator.serviceWorker?.controller?t('Çevrimdışı arayüz etkin','Offline shell active'):t('Çevrimdışı arayüz etkin değil','Offline shell inactive'));
+   }
+   panel.append(guide,btn,el('small',t('Yeni tahmin ve mesajlar internet gerektirir.','New forecasts and messages require internet.')),action(t('Durumu yenile','Refresh status'),paint));
+   panel.addEventListener("installstatus",paint);panel.ontoggle=paint;paint()
+  }
+  return panel
+ }
+ settingsSections.set('platform23',()=>{
+  const root=mod.querySelector('.preferencesV10');if(!root)return;
+  const get=id=>mod.querySelector('#'+id);
+  const folds=[...root.querySelectorAll(':scope > details')];
+  const field=get('pref22compact')?.closest('details');
+  const home=root.querySelector('.redToggle16')?.closest('details');
+  const about=folds.find(d=>d.classList.contains("fold15")&&d!==home&&d!==field);
+  const badges=folds.find(d=>!d.id&&d!==field&&d!==home&&d!==about&&!d.className);
+  const language=mod.querySelector('select[aria-label="Dil / Language"]')?.closest('details');
+  const hero=mod.querySelector('.v4hero');
+  const label=native==='ios'?'iOS':native==='android'?'Android':'Web';
+  if(hero)hero.append(el('small',label+' · '+(window.hpRelease?.version||''),'platform23'));
+  const all=[...mod.querySelectorAll(':scope > details')];
+  const update=mod.querySelector('[onclick*="hpCheckUpdate"]')?.closest('details');
+  if(native)update?.remove();
+  else if(update)update.firstElementChild.textContent=t('Web sürümü ve güncelleme','Web version and updates');
+  if(!native&&!navigator.vibrate)get('pref22touch')?.closest('label')?.remove();
+  const alerts=get('center221')||get('hpPushStatus')?.closest('details');
+  if(alerts)alerts.firstElementChild.textContent=native?t('Av hatırlatıcıları ve bildirimler','Reminders and notifications'):t('Web bildirimleri ve uyarılar','Web notifications and alerts');
+  const records=get('connection05')?.closest('.beta04');
+  let saved;
+  if(records){
+   const start=get('connection05').previousElementSibling;
+   if(start?.tagName==='H3'){
+    saved=el('details','','settingsV10');saved.append(el('summary',t('Saha kayıtları ve tanılama','Field records and diagnostics')));
+    const box=el('section','','v4card beta04');saved.append(box);
+    while(start.nextSibling)box.append(start.nextSibling);
+    start.remove()
+   }
+  }
+  const rename=(node,text)=>{if(node)node.firstElementChild.textContent=text};
+  rename(home,t('Kısayollar ve kırmızı ışık','Shortcuts and red light'));
+  rename(field,t('Saha, GPS ve hareket','Field, GPS and motion'));
+  const used=new Set();
+  function group(name,...items){
+   const rows=items.filter(x=>x&&!used.has(x));if(!rows.length)return;
+   mod.append(el('h3',name,'group23'));
+   for(const row of rows){used.add(row);row.classList.add('settingsV10');mod.append(row)}
+  }
+  const device=platformPanel();
+  const profile=get('pName')?.closest('details');
+  const danger=mod.querySelector('.dangerV10');
+  const map=mod.querySelector('a[href*="emodnet"]')?.closest('details');
+  const privacy=all.find(d=>d.querySelector('a[href="gizlilik.html"]'));
+  const extra=all.filter(d=>d.isConnected&&![alerts,language,profile,update,map,privacy,danger,get('backup15'),get('security20'),get('methods19')].includes(d));
+  group(label,device,alerts,saved,native?null:update);
+  group(t('Kişiselleştirme','Personalisation'),language,home,field,profile,badges);
+  group(t('Hesap ve veriler','Account and data'),get('security20'),get('methods19'),get('backup15'),...extra,privacy);
+  group(t('Bilgi ve destek','Help and information'),map,about);
+  group(t('Hesap işlemleri','Account actions'),danger);
+  if(get('copy999')&&get('backup15')?.querySelector('[onclick*="backupAll"]'))get('copy999').remove()
+ })
 })();
