@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
  try{
  for(const platform of fs.existsSync('mobile/bridge.js')?['android','ios']:['web']){
   const p=await browser.newPage({viewport:{width:375,height:812},serviceWorkers:'block'});
-  p.on('pageerror',e=>console.error(e.message.slice(0,150)));
+  const errors=[];p.on('pageerror',e=>errors.push(e.message.slice(0,150)));
   await p.route('**/*',r=>{
    const u=new URL(r.request().url()),file=u.pathname.slice(1);
    if(u.origin!=='http://localhost'||!/^[-\w.]+\.(js|css|png|json|html|webmanifest)$/.test(file)||!fs.existsSync(file))return r.abort();
@@ -82,7 +82,7 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
     auth:{onAuthStateChange(cb){window.testSession=cb},async getSession(){
      return {data:{session:localStorage.mockExisting?{user:{id:'local'}}:null}}},async signInWithPassword(){window.mockLogin=true;return {data:{}}},async signUp(){window.mockRegister=true;return {data:{}}}},
     rpc:()=>Promise.resolve({data:[]}),
-    from:()=>new Proxy({}, {get(t,k,r){return k==='then'?undefined:()=>r}})
+    from:()=>new Proxy({}, {get(t,k,r){if(k==='maybeSingle')return async()=>({data:null,error:null});return k==='then'?undefined:()=>r}})
    };\n`;
    return route.fulfill({contentType:'application/javascript',body:fake+fs.readFileSync('public-social.js','utf8')})
   });
@@ -112,7 +112,7 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
   assert.equal(await modal.count(),0);
   assert.equal(await p.evaluate(()=>localStorage.getItem('hp.welcome.v1')),'1');
   console.log(platform,'first launch, sign-up, sign-in, guest and session checks passed');
-  await p.close()
+  assert.deepEqual(errors,[]);await p.close()
  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
