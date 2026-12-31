@@ -44,7 +44,7 @@ html[data-native] .offline222:not([hidden]){
 
 /* Beta 3 · Home and field kit */
 :root{--b3-ink:#103d38;--b3-fill:#edf5f1;--b3-surface:#fff;--b3-edge:#c8dfd7;--b3-muted:#44665e;--b3-accent:#006356}
-html.night999{--b3-ink:#effff9;--b3-fill:#10221e;--b3-surface:#050b09;--b3-edge:#284d43;--b3-muted:#accac1;--b3-accent:#80e6ca}
+
 html body>header .offline222:not([hidden]){position:static!important;inset:auto!important;margin:4px auto 2px!important;max-width:100%;text-align:center;font:600 12px/1.35 system-ui;padding:5px 14px;background:#ffedc4;color:#664008;border-radius:14px}
 html.night999 body>header .offline222:not([hidden]){background:#332510;color:#ffe0a0}
 .b3weather,.b3dialog,.b3tray,.b3rail{font:500 14px/1.4 system-ui;color:var(--b3-ink);min-width:0}
@@ -87,5 +87,5 @@ html body dialog.b3dialog{background:var(--b3-surface)!important;color:var(--b3-
 .b3product:not(.b3example) .b3photo:has(img) + .b3caption{display:none}
 #hpToday .style222 .rail222 button{padding-inline:10px;font-size:13px}
 #hpToday .style222 .rail222 button:last-child{border-color:transparent}
-html.night999 .b3dialog header{background:#061813!important;color:#fff!important}
+html.night999 .b3dialog header{background:var(--surface10)!important;color:#fff!important}
 .b3dialog .b3product .b3button{width:100%}
