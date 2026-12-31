@@ -1,1 +1,1 @@
-{"version":"23.1.1","stage":"production","date":"2026-12-31","changes":["Mera puanı, av saatleri ve ekipman adedi için net renkler","İlk açılışta giriş, kayıt ve misafir seçenekleri","Web tarayıcısına özel ayarlar"]}
+{"version":"23.1.2","stage":"production","date":"2026-12-31","changes":["Normal görünüm açık temayı geri getirir","Gece ve Ayarlar aynı tema tercihini kullanır","Sistem seçeneği cihaz görünümünü izler"]}

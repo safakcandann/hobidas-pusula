@@ -3,7 +3,25 @@
 const db=window.hpPushClient;
 const {status,mount,uid,storage}=window.HPBackup18(db);
 const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
-function theme(){const mode=localStorage.getItem('hp999theme');document.documentElement.classList.toggle('night999',mode==='dark'||(mode==='system'&&systemTheme.matches))}
+function theme(){
+ const root=document.documentElement,mode=localStorage.getItem('hp999theme')||'light';
+ const dark=mode==='dark'||(mode==='system'&&systemTheme.matches);
+ const lamp=mode==='dark'&&localStorage.getItem('hp4_dim13')==='true';
+ root.classList.toggle('night999',dark);
+ root.classList.toggle('dim13',lamp);
+ root.dataset.theme23=dark?'dark':'light';
+ root.style.colorScheme=root.dataset.theme23;
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#09131e':'#f3f7f6');
+ for(const b of document.querySelectorAll('.modesV10 [data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ window.dispatchEvent(new Event('hp-theme23'));
+}
+window.hpSetTheme23=(mode,lamp=false)=>{
+ localStorage.setItem('hp4_dim13',String(mode==='dark'&&lamp));
+ localStorage.setItem('hp999theme',mode);
+ theme()
+};
+window.hpToggleTheme23=(lamp=false)=>window.hpSetTheme23(document.documentElement.classList.contains('night999')?'light':'dark',lamp);
+window.addEventListener('storage',e=>{if(!e.key||['hp999theme','hp4_dim13'].includes(e.key))theme()});
 window.hpThemeV10=theme;
 systemTheme.addEventListener?.('change',theme);
 theme();
@@ -11,7 +29,7 @@ settingsSections.set('account',()=>{const root=document.createElement('section')
  root.innerHTML='<h3>Görünüm ve kişisel veriler</h3><button class="v4btn" id="theme999"></button><details><summary>Tür koleksiyonu ve aylık rozetler</summary>'+hp999.book()+'</details><details id="sync18"><summary>Hesap yedeği</summary></details><button id="copy999" class="v4btn">Yerel verilerimi indir</button><details><summary>Hesabı sil</summary><p>Hesap ve ona bağlı sunucu kayıtları kalıcı silinir. Cihazdaki yerel kayıtlar korunur. Yönetici hesabı korunur.</p><form><label>Mevcut şifre<input type="password" autocomplete="current-password" required></label><label>HESABIMI SİL yaz<input required autocomplete="off"></label><button class="v4btn">Hesabımı kalıcı sil</button></form></details>';
  mod.prepend(root);mount(root.querySelector("#sync18"));
  const b=root.querySelector('#theme999'),label=()=>b.textContent=document.documentElement.classList.contains('night999')?'Açık temaya geç':'Koyu temaya geç';label();
- b.onclick=()=>{localStorage.setItem('hp999theme',localStorage.getItem('hp999theme')==='dark'?'light':'dark');theme();label()};
+ b.onclick=()=>{window.hpToggleTheme23();label()};
  root.querySelector('#copy999').onclick=backupAll;
  root.querySelector('form').onsubmit=async e=>{
  e.preventDefault();const f=e.target;

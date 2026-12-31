@@ -12,7 +12,7 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
    return r.fulfill({path:file})
   });
   await p.addInitScript(name=>{
-   localStorage.hp999theme='dark';
+   localStorage.hp999theme||='dark';
   },platform);
   await p.route('http://localhost/index.html',r=>{
    let html=fs.readFileSync('index.html','utf8');
@@ -20,6 +20,31 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
    return r.fulfill({contentType:'text/html',body:html})
   });
   await p.goto('http://localhost/index.html');
+  if(platform==='web'){
+   const check=async(dark,lamp=false)=>{
+    await p.waitForFunction(d=>document.documentElement.dataset.theme23===d,dark?'dark':'light',{timeout:3000});
+    const state=await p.evaluate(()=>{
+     const root=document.documentElement;
+     const colors=['body','#hp53home','.hp53-nav','body>header'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor);
+     return [root.classList.contains('night999'),root.classList.contains('dim13'),getComputedStyle(root).colorScheme,document.querySelector('#lamp23').textContent,colors]
+    });
+    console.log('Theme check',state);
+    assert.deepEqual(state.slice(0,4),[dark,lamp,dark?'dark':'light',dark?'Normal':'Gece']);
+    for(const c of state[4])assert.ok(dark?parseInt(c.slice(4))<65:parseInt(c.slice(4))>220,c)
+   };
+   const toggle=()=>p.evaluate(()=>document.querySelector('#lamp23').click());
+   await p.emulateMedia({colorScheme:'dark'});
+   await check(true);await toggle();await check(false);await toggle();await check(true,true);
+   await p.evaluate(()=>window.hpOpen17('SETTINGS'));
+   const select=mode=>p.locator('.modesV10 [data-mode="'+mode+'"]').click({timeout:3500});
+   await select('light');await check(false);
+   await p.evaluate(()=>localStorage.hp4_dim13='true');
+   await p.reload();await check(false);
+   await p.evaluate(()=>window.hpOpen17('SETTINGS'));
+   await select('system');await check(true);
+   await p.emulateMedia({colorScheme:'light'});await check(false);
+   await select('dark');await check(true);
+  }
   const report=await p.evaluate(platform=>{
    if(platform!=='web'){
     window.hpPermissions23=async()=>({camera:'granted',location:'denied',display:'prompt'});

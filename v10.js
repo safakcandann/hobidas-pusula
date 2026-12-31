@@ -137,7 +137,7 @@ settingsSections.set('appearance',()=>{
    const modes=make('div','modesV10');modes.setAttribute('role','group');modes.setAttribute('aria-label','Tema');
    for(const [id,title] of [['light','Açık'],['dark','Koyu'],['system','Sistem']]){
     const b=make('button','',title);b.type='button';b.dataset.mode=id;
-    b.onclick=()=>{localStorage.setItem('hp999theme',id);window.hpThemeV10();refresh()};
+    b.onclick=()=>{window.hpSetTheme23(id)};
     modes.append(b)
    }
    function refresh(){for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===(localStorage.getItem('hp999theme')||'light')))}
