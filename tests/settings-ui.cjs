@@ -104,14 +104,25 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
   // Exercise the real sign-in UI with an isolated auth client, no production accounts.
   await p.route('**/public-social.js*',route=>{
    const fake=`window.hpPushClient={
-    auth:{onAuthStateChange(cb){window.testSession=cb},async getSession(){
-     return {data:{session:localStorage.mockExisting?{user:{id:'local'}}:null}}},async signInWithPassword(){window.mockLogin=true;return {data:{}}},async signUp(){window.mockRegister=true;return {data:{}}}},
+    auth:{onAuthStateChange(cb){(window.listeners24??=[]).push(cb);window.testSession=(...args)=>window.listeners24.forEach(fn=>fn(...args))},async getSession(){
+     return {data:{session:localStorage.mockExisting?{user:{id:'local'}}:window.testAccount||null}}},async signInWithPassword(){window.mockLogin=true;return {data:{}}},async signUp(){window.mockRegister=true;return {data:{}}}},
     rpc:()=>Promise.resolve({data:[]}),
-    from:()=>new Proxy({}, {get(t,k,r){if(k==='maybeSingle')return async()=>({data:null,error:null});return k==='then'?undefined:()=>r}})
+    from:name=>new Proxy({}, {get(t,k,r){
+     if(k==='data')return [];if(k==='maybeSingle')return async()=>({data:name==='hp_public_profiles'&&localStorage.mockExisting?{owner:'local',name:'Eski'}:null,error:null});
+     if(k==='upsert'&&name==='hp_onboarding24')return async v=>{window.privateRow=v;return {error:null}};
+     if(k==='insert'&&name==='hp_public_profiles')return v=>{window.publicRow=v;return r};
+     if(k==='single')return async()=>({data:window.publicRow,error:null});
+     return k==='then'?undefined:()=>r}})
    };\n`;
    return route.fulfill({contentType:'application/javascript',body:fake+fs.readFileSync('public-social.js','utf8')})
   });
   await p.reload();
+  const tour=p.locator('#tour24[open]');
+  await tour.waitFor({state:'visible',timeout:10000});
+  await p.screenshot({path:'/tmp/'+platform+'-tour.png'});
+  await tour.locator('.next24').click();await tour.locator('.back24').click();
+  assert.equal(await tour.locator('h2').innerText(),'Meranı keşfet');
+  for(let i=0;i<3;i++)await tour.locator('.next24').click();
   const modal=p.locator('dialog.welcome24[open]');
   await modal.waitFor({state:'visible',timeout:7500});
   assert.equal(await modal.locator('.authModes24 button').count(),2);
@@ -134,12 +145,51 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
   await p.reload();
   await p.waitForFunction(()=>document.querySelector('#hp53splash').hidden);
   assert.equal(await modal.count(),0);
+  assert.equal(await tour.count(),0);
+  for(const provider of ['apple','google','email']){
+   await p.evaluate(provider=>{
+    window.privateRow=window.publicRow=null;
+    window.testAccount={user:{id:provider,app_metadata:{provider}}};
+    window.testSession('SIGNED_IN',window.testAccount)
+   },provider);
+   const profile=p.locator('#profile24[open]');
+   await profile.waitFor({timeout:6000});
+   await profile.locator('input[name=age]:enabled').waitFor();
+   if(provider==='apple')await p.screenshot({path:'/tmp/'+platform+'-details.png'});
+   await profile.locator('[name=nickname]').fill('Mavi');
+   await profile.locator('[name=age]').fill('15');
+   await profile.locator('[name=visible]').check();
+   await profile.locator('button[type=submit]').click();
+   assert.equal(await p.evaluate(()=>window.privateRow),null);
+   await profile.locator('[name=age]').fill('22');
+   if(provider==='apple'){
+    await profile.locator('[name=phone]').fill('0555 000 00 00');
+    await profile.locator('[name=source]').selectOption('instagram')
+   }
+   await profile.locator('button[type=submit]').click();
+   await profile.waitFor({state:'detached',timeout:5000});
+   assert.deepEqual(await p.evaluate(()=>window.publicRow),{owner:provider,name:'Mavi'});
+   assert.deepEqual(await p.evaluate(()=>window.privateRow),{owner:provider,age_at_signup:22,contact_phone:provider==='apple'?'+905550000000':null,discovery:provider==='apple'?'instagram':null});
+   await p.evaluate(()=>{window.testAccount=null;window.testSession('SIGNED_OUT',null)});
+   await p.waitForTimeout(100);
+  }
   await p.evaluate(()=>{localStorage.removeItem('hp.welcome.v1');localStorage.mockExisting='1'});
   await p.reload();
   await p.waitForFunction(()=>document.querySelector('#hp53splash').hidden);
   assert.equal(await modal.count(),0);
   assert.equal(await p.evaluate(()=>localStorage.getItem('hp.welcome.v1')),'1');
-  console.log(platform,'first launch, sign-up, sign-in, guest and session checks passed');
+  assert.equal(await p.locator('#tour24,#profile24').count(),0);
+  await p.evaluate(()=>window.hpOpen17('SETTINGS'));
+  const replay=p.locator('details.settingsV10').filter({hasText:'Tanıtım ve özel bilgiler'});
+  await replay.locator('summary').click({timeout:5000});
+  await replay.getByText('Tanıtımı tekrar izle').click({timeout:5000});
+  await tour.locator('.skip24').click({timeout:5000});
+  assert.equal(await modal.count(),0);
+  await replay.getByText('Bilgilerimi düzenle').click({timeout:5000});
+  await p.locator('#profile24 input[name=age]:enabled').waitFor({timeout:5000});
+  assert.equal(await p.locator('#profile24 input[name=nickname]').count(),0);
+  await p.locator('#profile24 .skip24').click();
+  console.log(platform,'Apple Google email privacy, first launch, sign-up, sign-in, guest and session checks passed');
   assert.deepEqual(errors,[]);await p.close()
  }
  }finally{await browser.close()}

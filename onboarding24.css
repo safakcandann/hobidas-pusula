@@ -1,0 +1,32 @@
+html body dialog.hp-start24 {
+ --paper:#f9fcfa;--ink:#102e34;--muted:#445e65;--edge:#b9ccca;--action:#00665d;--label:white;--field:white;
+ background:var(--paper)!important;color:var(--ink)!important;position:fixed!important;inset:0!important;margin:auto!important;
+ box-sizing:border-box;width:min(420px,94vw)!important;max-width:94vw!important;height:fit-content!important;
+ max-height:91vh!important;max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+ padding:clamp(16px,5vw,26px)!important;border:1px solid var(--edge)!important;border-radius:26px!important;
+ overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 65px #041f2944;font:16px/1.45 system-ui,sans-serif;text-align:left
+}
+html.night999 body dialog.hp-start24{--paper:#11212c;--ink:#f2fcfb;--muted:#b5cdd1;--edge:#38525c;--field:#192e3a;--action:#78e2cd;--label:#073537;color-scheme:dark}
+html body .hp-start24::backdrop{background:#021821bf;backdrop-filter:blur(7px)}
+html body dialog.hp-start24 :is(header,footer){display:flex!important;align-items:center;justify-content:space-between;gap:12px;background:transparent!important;border:none!important;position:static!important;padding:0!important;margin:0!important}
+html body .hp-start24 :is(strong,h2,label){color:var(--ink)!important}
+html body .hp-start24 h2{font:700 clamp(23px,6vw,30px)/1.16 Georgia,serif;margin:10px 0}
+html body .hp-start24 p,html body .hp-start24 [role=status]{font-size:14px;line-height:1.55;color:var(--muted)!important;margin:9px 0}
+html body .hp-start24 a{color:inherit!important;text-decoration:underline}
+html body .hp-start24 button{min-height:46px!important;padding:10px 15px!important;font:bold 15px system-ui!important;border:0!important;border-radius:15px!important;cursor:pointer;color:var(--action)!important;background:transparent!important}
+html body .hp-start24 button.next24{flex:1;background:var(--action)!important;color:var(--label)!important}
+html body .hp-start24 button:disabled{opacity:.6;cursor:wait}
+html body .hp-start24 button[hidden]{display:none!important}
+#tour24 section{margin:8px 0 21px}
+#tour24 section svg{display:block;width:100%;max-height:24vh;border-radius:18px;background:linear-gradient(145deg,#093341,#105961);touch-action:pan-y}
+#tour24 .dots24{display:flex;gap:6px;margin:19px 0}
+#tour24 .dots24 i{width:8px;height:7px;border-radius:6px;background:var(--edge)}
+#tour24 .dots24 i.active{width:25px;background:var(--action)}
+#tour24 section p{min-height:4.6em;font-size:16px}
+html body #profile24 label{display:block;font-size:14px;font-weight:600;margin:12px 0}
+html body #profile24 :is(input:not([type=checkbox]),select){box-sizing:border-box;width:100%;display:block;background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;font:16px system-ui;padding:11px;border-radius:12px;margin:5px 0;min-height:46px}
+html body #profile24 input::placeholder{color:var(--muted)!important;opacity:1}
+html body #profile24 .agree24{display:flex;align-items:center;gap:9px}
+html body #profile24 input[type=checkbox]{width:21px;height:21px;min-height:0;flex:none;accent-color:var(--action)}
+html body dialog:is(#tour24,#profile24).hp-start24 button:not(#meraMap *).next24{background:var(--action)!important;color:var(--label)!important;-webkit-text-fill-color:var(--label)!important}
+html body dialog:is(#tour24,#profile24).hp-start24 button:not(#meraMap *):is(.skip24,.back24){background:transparent!important;color:var(--action)!important;-webkit-text-fill-color:var(--action)!important}

@@ -699,7 +699,23 @@ list.append(fragment);if((old.length===feedLimit||latest.length===feedLimit)&&fe
 hpViews.add('community','public',0,()=>{viewLegacy=false;mod.replaceChildren();const root=document.createElement('section');root.id='hpPubCommunity';mod.append(root);renderPublic()});
 window.hp62Club=section=>tools96(section);
 window.hp62OpenCompose=()=>compose('posts');
-async function change(event,session){const uid=session?.user?.id||null;if(uid===auth()&&event!=='PASSWORD_RECOVERY')return;const t=++epoch;++req;++dialogSeq;window.dispatchEvent(new Event('hp-session13'));start13(null);user=session?.user||null;me=null;legacy=false;accountReady=false;refresh98();friendsOnly=false;feedLimit=50;people.clear();oldPeople.clear();if(d.open)d.close();paintHeader();renderPublic();if(event==='PASSWORD_RECOVERY'){recovery();return}window.hp96Session=null;if(viewLegacy)renderCommunity();if(!user){if(waiting96)document.querySelector('[data-hpnav=COMMUNITY]')?.click();return}try{await query(db.rpc('hp96_join'));if(t!==epoch)return;const [p,l]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',uid).maybeSingle()),query(db.from('hp_members').select('id').eq('id',uid).maybeSingle())]);if(t!==epoch)return;me=p;legacy=!!l;if(p)people.set(uid,p);if(legacy)await legacyProfiles();if(t!==epoch)return;accountReady=true;refresh98();paintHeader();renderPublic();start13(uid);badges96();destination96()}catch(e){if(t===epoch){modal('Bağlantı hatası');error(e)}}}
+async function change(event,session){const uid=session?.user?.id||null;if(uid===auth()&&event!=='PASSWORD_RECOVERY')return;const t=++epoch;++req;++dialogSeq;window.dispatchEvent(new Event('hp-session13'));start13(null);user=session?.user||null;me=null;legacy=false;accountReady=false;refresh98();friendsOnly=false;feedLimit=50;people.clear();oldPeople.clear();if(d.open)d.close();paintHeader();renderPublic();if(event==='PASSWORD_RECOVERY'){recovery();return}window.hp96Session=null;if(viewLegacy)renderCommunity();if(!user){if(waiting96)document.querySelector('[data-hpnav=COMMUNITY]')?.click();return}try{await query(db.rpc('hp96_join'));if(t!==epoch)return;const [p,l]=await Promise.all([query(table('profiles').select('owner,name,photo,bag').eq('owner',uid).maybeSingle()),query(db.from('hp_members').select('id').eq('id',uid).maybeSingle())]);if(t!==epoch)return;me=p;legacy=!!l;if(p)people.set(uid,p);if(legacy)await legacyProfiles();if(t!==epoch)return;accountReady=true;refresh98();paintHeader();renderPublic();start13(uid);badges96();destination96();
+ if(!p&&!d.open&&!document.querySelector('dialog[open]'))openDetails24()
+ }catch(e){if(t===epoch){modal('Bağlantı hatası');error(e)}}}
+function openDetails24(){
+ const uid=auth(),stamp=epoch;
+ if(!uid)return account();
+ if(!accountReady)return;
+ const active=()=>auth()===uid&&epoch===stamp;
+ window.HPIntro24.profile({db,uid,active,create:!me,priorName:oldPeople.get(uid)?.name,
+  complete:async name=>{
+   if(!active())return;
+   const saved=await query(table('profiles').insert({owner:uid,name}).select('owner,name,photo,bag').single());
+   if(!active())return;
+   me=saved;people.set(uid,me);oldPeople.set(uid,me);paintHeader();renderPublic()
+  }})
+}
+window.hpPrivate24=openDetails24;
 const welcomeKey='hp.welcome.v1';
 function rememberWelcome(){
  try{localStorage.setItem(welcomeKey,'1')}catch{}
@@ -710,7 +726,7 @@ function prepareWelcome(){
  function show(){
   if(user||d.open||document.querySelector('dialog[open]'))return;
   try{if(localStorage.getItem(welcomeKey))return}catch{}
-  account(false,true)
+  window.HPIntro24.tour(()=>{if(!user&&!d.open)account(false,true)})
  }
  const splash=$('hp53splash');
  if(!splash||splash.hidden){show();return}
