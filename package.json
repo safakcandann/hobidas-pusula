@@ -4,7 +4,7 @@
   "scripts": {
     "test": "node tests/forecast.test.cjs && node tests/game.test.cjs && node tests/release.test.cjs && node tests95.cjs && node check994.cjs && node check995.cjs && node check999.cjs && node tests/v10-data.cjs && node tests/services-v10.cjs && node tests/feeds10.mjs && node tests/oneri.test.cjs && node tests/store.cjs",
     "start": "python -m http.server 8765",
-    "test:db": "node tests/postgres-v10.cjs && node tests/store-db.cjs"
+    "test:db": "node tests/postgres-v10.cjs && node tests/store-db.cjs && node tests/onboarding-db.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.3.14"

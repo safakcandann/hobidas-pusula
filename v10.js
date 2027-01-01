@@ -150,6 +150,14 @@ settingsSections.set('appearance',()=>{
   if(sync)data.append(sync);
   if(by('copy999'))data.append(by('copy999'));
   const danger=personal.querySelector('form')?.closest('details');
+  const intro=make('details','settingsV10');
+  intro.append(make('summary','',document.documentElement.lang==='en'?'Welcome & private details':'Tanıtım ve özel bilgiler'));
+  const replay=make('button','v4btn',document.documentElement.lang==='en'?'Replay tour':'Tanıtımı tekrar izle');
+  replay.type='button';replay.onclick=()=>window.HPIntro24.tour(()=>{});
+  const details=make('button','v4btn',document.documentElement.lang==='en'?'Edit my details':'Bilgilerimi düzenle');
+  details.type='button';details.onclick=()=>window.hpPrivate24?window.hpPrivate24():window.showToast?.('Bağlantını kontrol et.');
+  intro.append(replay,details);
+  personal.after(intro);
   personal.after(data);window.hpSecurity20(data,window.hpPushClient);window.HP19?.settings(data,window.hpPushClient);if(danger){danger.classList.add('settingsV10','dangerV10');mod.append(danger)}
  }
  for(const card of [...mod.querySelectorAll(':scope>.v4card:not(.preferencesV10)')]){
