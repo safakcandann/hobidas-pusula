@@ -26,7 +26,7 @@ window.hpThemeV10=theme;
 systemTheme.addEventListener?.('change',theme);
 theme();
 settingsSections.set('account',()=>{const root=document.createElement('section');root.className='v4card tools999';
- root.innerHTML='<h3>Görünüm ve kişisel veriler</h3><button class="v4btn" id="theme999"></button><details><summary>Tür koleksiyonu ve aylık rozetler</summary>'+hp999.book()+'</details><details id="sync18"><summary>Hesap yedeği</summary></details><button id="copy999" class="v4btn">Yerel verilerimi indir</button><details><summary>Hesabı sil</summary><p><a href="hesap-sil.html">Parolasız hesaplar ve web üzerinden silme talebi</a></p><p>Hesap ve ona bağlı sunucu kayıtları kalıcı silinir. Cihazdaki yerel kayıtlar korunur. Yönetici hesabı korunur.</p><p>Google veya Apple ile son 5 dakikada giriş yaptıysan şifreyi boş bırakabilirsin. İki aşamalı doğrulama açıksa önce doğrulamayı tamamla.</p><form><label>Mevcut şifre<input type="password" autocomplete="current-password"></label><label>HESABIMI SİL yaz<input required autocomplete="off"></label><button class="v4btn">Hesabımı kalıcı sil</button></form></details>';
+ root.innerHTML='<h3>Görünüm ve kişisel veriler</h3><button class="v4btn" id="theme999"></button><details><summary>Tür koleksiyonu ve aylık rozetler</summary>'+hp999.book()+'</details><details id="sync18"><summary>Hesap yedeği</summary></details><button id="copy999" class="v4btn">Yerel verilerimi indir</button><details><summary>Hesabı sil</summary><p><a href="hesap-sil.html">Parolasız hesaplar ve web üzerinden silme talebi</a></p><p>Hesap ve ona bağlı sunucu kayıtları kalıcı silinir. Cihazdaki yerel kayıtlar korunur. Yönetici hesabı korunur.</p><p>Parolan yoksa yukarıdaki silme talebi bağlantısını kullan. İki aşamalı doğrulama açıksa önce doğrulamayı tamamla.</p><form><label>Mevcut şifre<input type="password" autocomplete="current-password" required></label><label>HESABIMI SİL yaz<input required autocomplete="off"></label><button class="v4btn">Hesabımı kalıcı sil</button></form></details>';
  mod.prepend(root);mount(root.querySelector("#sync18"));
  window.HPRoutes.mount(root);
  const b=root.querySelector('#theme999'),label=()=>b.textContent=document.documentElement.classList.contains('night999')?'Açık temaya geç':'Koyu temaya geç';label();
@@ -38,9 +38,7 @@ settingsSections.set('account',()=>{const root=document.createElement('section')
  const submit=f.querySelector('button');if(submit.disabled)return;submit.disabled=true;
  try{const id=await uid(),{data:{session}}=await db.auth.getSession();
  if(!id||session?.user?.id!==id)throw Error('Hesabına yeniden giriş yap.');
- const apple=session.user.app_metadata?.provider==='apple';
- const {data,error}=await db.functions.invoke('hp-close999',{body:{owner:id,password:f.elements[0].value,confirm:f.elements[1].value,
-  appleRefresh:apple?session.provider_refresh_token:undefined}});
+ const {data,error}=await db.functions.invoke('hp-close999',{body:{owner:id,password:f.elements[0].value,confirm:f.elements[1].value}});
  if(error||!data?.ok)throw Error('Silme tamamlanamadı. Yeniden giriş yap veya yukarıdaki silme talebi bağlantısını kullan.');
  localStorage.removeItem(storage(id));await db.auth.signOut({scope:'local'});location.reload()
  }catch(err){status.textContent=err.message}finally{submit.disabled=false;f.reset()}}
