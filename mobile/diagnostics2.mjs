@@ -39,7 +39,7 @@ export function diagnostics(native,platform){
    if(!details.open)return;
    const d=read(),os=await native.snapshot().catch(()=>({}));
    const battery=d.start&&d.end?d.start+'% → '+d.end+'%':'—';
-   out.textContent=['Hobidaş Pusulam · 1.0.0 Beta 3 · '+platform,
+   out.textContent=['Hobidaş Pusulam · 1.0.0 RC · '+platform,
     (en?'Crash / hang reports':'Çökme / donma raporları')+' · '+(os.crashes??'—')+' / '+(os.hangs??'—'),
     'JS / Promise / GPS · '+[d.script,d.promise,d.gps].join(' / '),
     (en?'Last GPS run · minutes / points / hidden':'Son GPS · dakika / nokta / arka planda')+' · '+[d.minutes,d.points,d.hidden].join(' / '),

@@ -32,6 +32,6 @@
     "sync": "npm run build && cap sync",
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios",
-    "test": "node verify.mjs && node test03.mjs && node testBeta.mjs && node testRC.mjs && node testSafety2.mjs && node testRelease3.mjs"
+    "test": "node verify.mjs && node test03.mjs && node testBeta.mjs && node testRC.mjs && node testSafety2.mjs && node testRelease3.mjs && cd .. && node tests/store-close.cjs"
   }
 }

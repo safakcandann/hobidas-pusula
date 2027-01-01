@@ -65,7 +65,7 @@ export function beta({local,push,network,configured,alerts,health}){
       const n=document.createElement(tag);
       n.textContent=label;if(id)n.id=id;box.append(n);return n
     }
-    add('small','HOBİDAŞ PUSULAM  ·  1.0.0 Beta 3');
+    add('small','HOBİDAŞ PUSULAM  ·  1.0.0 RC');
     add('h3',t('Av hatırlatıcısı','Fishing reminder'));
     add('small',t('Tek seferlik · Cihaz saati · İnternetsiz çalışır','One time · Device time · Works offline'));
     const kind=add('select','');
