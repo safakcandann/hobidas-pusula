@@ -30,13 +30,21 @@
  'use strict';
  const pattern=/^hp22route_[0-9]{1,16}$/;
  function validate(archive){
+  if(archive?.type==='Feature'&&archive.geometry?.type==='LineString'){
+   const id=archive.properties?.start,points=archive.geometry.coordinates;
+   if(!Number.isSafeInteger(id)||id<=0||id>8640000000000000||
+     !Array.isArray(points)||points.length<2||points.length>3000||
+     points.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Geçersiz Hobidaş GeoJSON dosyası.');
+   // Beta exported positions only. Never invent timestamps or accuracy.
+   archive={format:'hobidas-routes-v1',rows:[['hp22route_'+id,points]]};
+  }
   if(archive?.format!=='hobidas-routes-v1'||!Array.isArray(archive.rows)||archive.rows.length>2000)throw Error('Geçersiz arşiv.');
   const seen=new Set();
   for(const pair of archive.rows){
    if(!Array.isArray(pair)||pair.length!==2)throw Error('Geçersiz kayıt.');
    const [key,points]=pair;
-   if(typeof key!=='string'||!pattern.test(key)||seen.has(key)||!Array.isArray(points)||points.length>3000||
-     points.some(p=>!Array.isArray(p)||p.length!==4||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>90||
+   if(typeof key!=='string'||!pattern.test(key)||Number(key.slice(10))>8640000000000000||seen.has(key)||!Array.isArray(points)||points.length>3000||
+     points.some(p=>!Array.isArray(p)||![2,4].includes(p.length)||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>90||
      p[2]<0||p[2]>8640000000000000||p[3]<0||p[3]>50))throw Error('Geçersiz GPS kaydı.');
    seen.add(key);
   }
@@ -44,7 +52,7 @@
  }
  function mount(root){
   const d=document.createElement('details');
-  d.innerHTML='<summary>GPS rotalarını taşı</summary><p>Önce avı bitir. Kişisel yedeği ve fotoğraf arşivini ayrıca indir. Rota dosyası hassas konum içerir. Başkalarıyla paylaşma.</p><button class="v4btn" type="button">Rotaları indir</button><label>Rota arşivini al<input type="file" accept=".json,application/json"></label><p role="status"></p>';
+  d.innerHTML='<summary>GPS rotalarını taşı</summary><p>Önce avı bitir. Kişisel yedeği ve fotoğraf arşivini ayrıca indir. Rota dosyası hassas konum içerir. Başkalarıyla paylaşma.</p><button class="v4btn" type="button">Rotaları indir</button><label>Rota arşivini veya eski Hobidaş GeoJSON dosyasını al<input type="file" accept=".geojson,.json,application/json,application/geo+json"></label><p role="status"></p>';
   root.append(d);
   const out=d.lastChild;
   function idle(){if(JSON.parse(localStorage.getItem('hp4_v5_live')||'null')?.start)throw Error('Önce açık avı bitir.')}
@@ -64,7 +72,7 @@
    const file=e.target.files[0];if(!file)return;
    let n=0;
    try{
-    if(file.size>12e6)throw Error('Dosya 12 MB sınırını aşıyor.');
+    if(file.size>16e6)throw Error('Dosya 12 MB sınırını aşıyor.');
     const rows=validate(JSON.parse(await file.text()));idle();
     if(!confirm(rows.length+' rota kontrol edilecek. Mevcut rotalar korunacak. Devam edilsin mi?'))return;
     for(const [key,points] of rows){

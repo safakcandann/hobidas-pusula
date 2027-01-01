@@ -14,3 +14,9 @@ for(const ref of JSON.parse(fs.readFileSync('sw.js','utf8').match(/const ASSETS=
  for(const [,payload] of code.matchAll(/eyJ[\w-]+\.([\w-]+)\.[\w-]+/g))assert(!Buffer.from(payload,'base64url').toString().includes('service_role'));
 }
 console.log('Local route validation, moderation, client secrets and remote fish analysis checks OK');
+
+const old={type:'Feature',properties:{start:123},geometry:{type:'LineString',coordinates:[[28,41],[28.1,41.1]]}};
+assert.equal(validate(old)[0][0],'hp22route_123');
+assert.deepEqual(validate(old)[0][1],old.geometry.coordinates);
+assert.throws(()=>validate({...old,properties:{start:'hp4_gear'}}));
+assert.throws(()=>validate({...old,geometry:{type:'LineString',coordinates:[[28,41],[181,41]]}}));
