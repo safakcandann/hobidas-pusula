@@ -282,8 +282,8 @@ function trip(item,insert){
  })
 }
 function connection(){
- const n=add(document.body,'div',null,'offline222');n.setAttribute('role','status');
- function sync(){n.hidden=navigator.onLine;n.textContent=t('Çevrimdışısın · Tahminler eski olabilir. Paylaşım için bağlan.','Offline · Forecasts may be stale. Reconnect to share.')}
+ const n=add(document.querySelector('body > header')||document.body,'div',null,'offline222');n.setAttribute('role','status');
+ function sync(){n.hidden=navigator.onLine;n.textContent=t('Çevrimdışı · Tahminler eski olabilir','Offline · Forecasts may be outdated')}
  addEventListener('online',sync);addEventListener('offline',sync);sync()
 }
 window.HP222={mentions,links,editor,annual,home,cover,feedback,trip};

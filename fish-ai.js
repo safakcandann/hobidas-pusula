@@ -16,11 +16,24 @@ e.innerHTML=`<section class="hp54-sheet" role="dialog" aria-modal="true" aria-la
 <button type="button" class="retry10" hidden>Yeniden çek</button>
 <input type="range" aria-label="Yakınlaştır" hidden>
 </div>
-<div class="decision10" hidden><label class="hp61-consent"><input type="checkbox"> Fotoğrafın analiz için Google Gemini'ye gönderilmesini kabul ediyorum. Ücretsiz hizmette içerik ürün geliştirmede kullanılabilir.</label><button type="button" class="v4btn primary hp61-analyze" disabled>Balığı analiz et</button><p class="hp54-muted">Günlük 3 deneme · Sonuç kesin tür teşhisi, yenilebilirlik veya av izni değildir.</p></div>
+<div class="decision10" hidden><p>Fotoğraf cihazında kalır. Görünüşüne göre benzer türleri karşılaştır.</p>
+<label>Renk, vücut şekli veya tür <input type="search" placeholder="Örn. gümüş, çizgi, levrek"></label>
+<p>Bu rehber otomatik teşhis yapmaz. Yenilebilirlik veya av izni için kullanma.</p></div>
 <div role="status" aria-live="polite" class="hp61-result"></div></section>`;
 document.body.append(e);
-const q=s=>e.querySelector(s),video=q('video'),img=q('img'),snap=q('.snap10'),retry=q('.retry10'),torch=q('.torch10'),zoom=q('input[type=range]'),guide=q('.guide10'),decision=q('.decision10'),consent=q('input[type=checkbox]'),btn=q('.hp61-analyze'),out=q('.hp61-result');
-function update(){btn.disabled=busy||!photo||!consent.checked;consent.disabled=busy}
+const q=s=>e.querySelector(s),video=q('video'),img=q('img'),snap=q('.snap10'),retry=q('.retry10'),torch=q('.torch10'),zoom=q('input[type=range]'),guide=q('.guide10'),decision=q('.decision10'),search=q('input[type=search]'),out=q('.hp61-result');
+function update(){
+ if(!photo)return;
+ const norm=v=>v.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+ const terms=norm(search.value).trim().split(/\s+/);
+ const rows=HP6_FISH.filter(r=>terms.every(t=>norm([r[1],r[2],r[6]].join(' ')).includes(t)));
+ out.replaceChildren();
+ out.textContent=rows.length?rows.length+' tür':'Eşleşme yok. Başka bir özellik dene.';
+ for(const [,name,latin,,place,,marks] of rows){
+  const item=document.createElement('details'),title=document.createElement('summary');
+  title.textContent=name;item.append(title,latin+' · '+marks+' · '+place);out.append(item)
+ }
+ }
 function stop(){
  const old=stream;stream=null;
  if(old)old.getTracks().forEach(t=>t.stop());
@@ -29,7 +42,7 @@ function stop(){
  snap.disabled=true
 }
 function reset(){
- seq++;stop();photo='';busy=false;consent.checked=false;decision.hidden=img.hidden=retry.hidden=true;
+ seq++;stop();photo='';busy=false;search.value='';decision.hidden=img.hidden=retry.hidden=true;
  img.removeAttribute('src');retry.disabled=false;video.hidden=guide.hidden=snap.hidden=false;
  out.textContent='';update()
 }
@@ -37,7 +50,7 @@ let previous;
 function close(){reset();e.hidden=true;previous?.focus?.({preventScroll:true});previous=null}
 e.addEventListener('keydown',ev=>{
  if(ev.key!=='Tab')return;
- const controls=[...e.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(x=>x.getClientRects().length);
+ const controls=[...e.querySelectorAll('button:not(:disabled),input:not(:disabled),summary')].filter(x=>x.getClientRects().length);
  const first=controls[0],last=controls.at(-1);
  if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last?.focus()}
  else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first?.focus()}
@@ -109,11 +122,11 @@ function preview03(source,width,height){
   retry.textContent='Yeniden çek';out.textContent='';update()
  }catch{out.textContent='Çekim tamamlanamadı. Tekrar dene.'}
 };
-retry.onclick=start;consent.onchange=update;
+retry.onclick=start;search.oninput=update;
 window.hpFishAI={open(){previous=document.activeElement;window.HPV10?.visit('FISH_AI');e.hidden=false;start();q('.hp54-close').focus()},close};
 q('.hp54-close').onclick=close;
 e.onclick=x=>{if(x.target===e)close()};
 document.addEventListener('keydown',x=>{if(x.key==='Escape'&&!e.hidden)close()});
 window.addEventListener('pagehide',close);
 document.addEventListener('visibilitychange',()=>{if(!window.hpDevice03&&document.hidden&&!e.hidden&&!photo){seq++;issue('Kamera duraklatıldı.')}});
-btn.onclick=async()=>{if(!photo||!consent.checked||busy)return;if(!navigator.onLine){out.textContent='Analiz için internet bağlantısı gerekiyor.';return}const ticket=++seq;busy=true;retry.disabled=true;update();out.textContent='Balığın görünür özellikleri inceleniyor…';try{const db=window.hpPushClient;if(!db)throw Error('Bağlantı yok.');const {data:s}=await db.auth.getSession();if(ticket!==seq||!photo||!consent.checked)return;if(!s?.session)throw Error('Önce Topluluk bölümünden giriş yap.');const r=await db.functions.invoke('hp-fish-ai',{body:{image:photo,mime:'image/jpeg'}});if(ticket!==seq)return;if(r.error){let msg='Analiz servisine ulaşılamadı. Bağlantını kontrol et.';try{msg=(await r.error.context.json()).error||msg}catch{}throw Error(msg)}const a=r.data;if(a.error)throw Error(a.error);out.replaceChildren();const h=document.createElement('h3');h.textContent=a.unknown?'Tür belirlenemedi':(a.name||'Muhtemel tür');out.append(h);for(const t of [a.scientific_name,a.confidence?'Tahmini güven: '+a.confidence:'',...(a.features||[]),a.alternatives?.length?'Benzer türler: '+a.alternatives.join(', '):'',a.note,'Kalan deneme: '+a.remaining])if(t){const p=document.createElement('p');p.textContent=t;out.append(p)}window.HP222?.feedback(out,a);out.tabIndex=-1;out.focus({preventScroll:true});out.scrollIntoView({block:'nearest'})}catch(err){if(ticket===seq)out.textContent=err.message||'Analiz yapılamadı.'}finally{if(ticket===seq){busy=false;retry.disabled=false;update()}}};})();
+})();

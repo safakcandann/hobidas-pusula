@@ -18,25 +18,21 @@ function nearest(rows,s,limit,ttl,now=Date.now()){
  for(const r of rows||[]){
   if(![r.lat,r.lon,r.at].every(Number.isFinite)||now-r.at>ttl||r.at>now+300000)continue;
   const km=haversineKm(s.lat,s.lon,r.lat,r.lon);
-  if(km<=limit&&(!best||km<best.km))best={...r,km}
+  if(km<=limit&&(!best||km<best.km||km===best.km&&r.at>best.at))best={...r,km}
  }
  return best
 }
 function combine12(feeds,now=Date.now()){
  const stations=new Map();
- let marine=[],biology=[],latest=0;
+ const quality=typeof module!=='undefined'&&module.exports?require('./web231.js'):window.hp3;
  for(const f of feeds){
   for(const r of Array.isArray(f?.stations)?f.stations:[]){
    if(!r||typeof r.id!=='string'||!/^[A-Z0-9]{4}$/.test(r.id)||![r.lat,r.lon,r.at,r.temp,r.wind].every(Number.isFinite))continue;
    if(r.at>now||now-r.at>7200000||r.wind<0||r.wind>371||r.temp< -60||r.temp>60||r.lat<35||r.lat>43||r.lon<25||r.lon>45)continue;
    if((stations.get(r.id)?.at||0)<r.at)stations.set(r.id,r)
   }
-  const bio=(Array.isArray(f?.biology)?f.biology:[]).filter(r=>r&&[r.lat,r.lon,r.at,r.chl,r.o2,r.kd].every(Number.isFinite)&&r.at<=now&&now-r.at<129600000&&r.chl>=0&&r.chl<500&&r.o2>=0&&r.o2<1000&&r.kd>=0&&r.kd<100);
-  if(bio.length&&bio[0].at>(biology[0]?.at||0))biology=bio;
-  const good=(Array.isArray(f?.marine)?f.marine:[]).filter(r=>r&&[r.lat,r.lon,r.at,r.temp,r.salt,r.speed].every(Number.isFinite)&&r.at<=now&&now-r.at<=129600000&&r.temp> -5&&r.temp<45&&r.salt>=0&&r.salt<50&&r.speed>=0&&r.speed<8);
-  if(good.length&&good[0].at>latest){marine=good;latest=good[0].at}
  }
- return {stations:[...stations.values()],marine,...(biology.length?{biology}:{})}
+ return {stations:[...stations.values()],...quality.marine(feeds,now)}
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={combine12,summarize,nearest,season};return}
 const tr11=(a,b)=>document.documentElement.lang==='en'?b:a;

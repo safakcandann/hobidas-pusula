@@ -301,3 +301,33 @@ html.night999 body dialog.account24 .pub-body .authModes24 button[aria-pressed=t
 html.night999 body dialog.account24 .pub-body form button.pub-primary:not(#meraMap *){background:#70dfcc!important;color:#072c2a!important}
 html.night999 body dialog.account24 .pub-body form input:not(#meraMap *){background:#1a2a36!important;color:#eef5f8!important;border:1px solid #607986!important}
 html.night999 body dialog.account24 .hp-legal-note a:not(#meraMap *){color:#95e8d7!important;text-decoration:underline}
+
+/* Keep the daytime shell independent of time of day and device appearance. */
+@layer hpSettings23 {
+ html[data-theme23="light"] {
+  color-scheme:light;--paper10:#f3f7f6;--surface10:#fff;--ink10:#102f30;
+  --well10:#e6efec;--accent10:#076558;--on10:#fff;--soft10:#476260;--line10:#d3e1dd;
+ }
+ html[data-theme23="light"],html[data-theme23="light"] body,
+ html[data-theme23="light"] body :is(#hp53home,#v4module){
+  background:var(--paper10)!important;color:var(--ink10)!important
+ }
+ html[data-theme23="light"] body>header,html[data-theme23="light"] body .hp53-nav,
+ html[data-theme23="light"] body #hp53home #hpToday,
+ html[data-theme23="light"] body #v4module :is(.v4card,.preferencesV10,.settingsV10){
+  background:var(--surface10)!important;color:var(--ink10)!important;border-color:var(--line10)!important
+ }
+ html[data-theme23="light"] body #hp53home .coast95{
+  background-color:#d9f2eb!important;background-blend-mode:normal!important;
+  background-image:linear-gradient(90deg,#def4ef 12%,#def4eff5 54%,#def4ef44 100%),var(--coast95)!important
+ }
+ html[data-theme23="light"] body #hp53home .coast95 :is(h1,#greet95,small){
+  color:var(--ink10)!important;text-shadow:none!important
+ }
+ html[data-theme23="light"] body #v4module .modesV10 button[aria-pressed=true]{
+  background:var(--accent10)!important;color:white!important
+ }
+ html[data-theme23="light"] body #v4module .modesV10 button[aria-pressed=false]{
+  background:transparent!important;color:var(--ink10)!important
+ }
+}

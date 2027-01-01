@@ -1,4 +1,4 @@
-import {apply3} from "./apply3.mjs";
+// The web source now contains the stock, marine and forecast integrations.
 import {atlas} from './atlas.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,12 +64,12 @@ for(const ref of [...files,'./auth19.html','./conditions10.json']){
  }
  if(name==='app-features.js')content=replace(content,"if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)",'');
  if(name==='field22.js')content=replace(content,'navigator.vibrate?.(28)','window.hpTouchMobile?.()');
- if(name==='premium17.js')content=replace(content,'Hobidaş Pusula · '+web,'Hobidaş Pusula · '+version);
+ if(name==='premium17.js')content=replace(content,'Hobidaş Pusulam · '+web,'Hobidaş Pusulam · '+version);
  if(name==='update.js')content=content.split('function banner(')[0]+"window.hpCheckUpdate=async manual=>{if(manual)window.showToast?.('Mobil V'+VERSION+' Beta3')};})();";
  if(name==='auth19.js'&&!content.includes('hpOAuth02'))throw Error('Missing mobile auth handler');
  content=content.replace(/Hobidaş Pusula(?![a-z])/g,'Hobidaş Pusulam')
                 .replace(/HOBİDAŞ PUSULA(?![A-Z])/g,'HOBİDAŞ PUSULAM');
- fs.writeFileSync(out+name,apply3(name,content));
+ fs.writeFileSync(out+name,name==='web231.js'?content.replace('else window.hp3=', 'else window.hp3??='):content);
 }
 fs.writeFileSync(out+'version.json',JSON.stringify({version,stage:'Beta3',web}));
 const logo='../logo-512.png',bg='#ffffff';

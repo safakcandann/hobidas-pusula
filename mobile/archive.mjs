@@ -37,7 +37,7 @@ if(ios){
   run('xcodebuild',['-project','ios/App/App.xcodeproj','-scheme','App','-configuration','Release',
     '-destination','generic/platform=iOS','-archivePath',output,'DEVELOPMENT_TEAM='+env.HP_TEAM_ID,
     'CURRENT_PROJECT_VERSION='+num,
-    ...((env.HP_MOBILE_SERVICES||'').split(',').includes('ios')?['CODE_SIGN_ENTITLEMENTS=App/Push.entitlements']:[]),'archive']);
+    ...((env.HP_MOBILE_SERVICES||'').split(',').includes('ios')?['CODE_SIGN_ENTITLEMENTS=App/Distribution.entitlements']:[]),'archive']);
   check(existsSync(output+'/Products/Applications/App.app'),'App archive missing');
   const app=output+'/Products/Applications/App.app';
   run('codesign',['--verify','--deep','--strict',app]);

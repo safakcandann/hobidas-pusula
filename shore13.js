@@ -106,18 +106,15 @@ if(typeof window!=='undefined'&&window.Shore13)(()=>{
  const en=document.documentElement.lang==='en',t=(a,b)=>en?b:a;
  const intro=document.querySelector('#hp53home .coast95');
  if(intro){
-  const lamp=Shore13.button(intro,'',()=>{write('dim13',!document.documentElement.classList.contains('dim13'));light()});
+  const lamp=Shore13.button(intro,'',()=>window.hpToggleTheme23(true));
+  lamp.id='lamp23';
   function light(){
-   const on=!!read('dim13',false);document.documentElement.classList.toggle('dim13',on);
-   if(on)document.documentElement.classList.add('night999');else window.hpThemeV10?.();
-   lamp.setAttribute('aria-pressed',String(on));lamp.textContent=on?t('Normal','Normal'):t('Gece','Night')
+   const on=document.documentElement.classList.contains('night999');
+   lamp.setAttribute('aria-pressed',String(on));
+   lamp.textContent=on?'Normal':t('Gece','Night')
   }
+  window.addEventListener('hp-theme23',light);
   light();
-  new MutationObserver(()=>{
-   if(document.documentElement.classList.contains('dim13')&&!document.documentElement.classList.contains('night999')){
-    write('dim13',false);document.documentElement.classList.remove('dim13');lamp.textContent=t('Gece','Night');lamp.setAttribute('aria-pressed','false')
-   }
-  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
  }
  let pin,stamp=0;
  const clear=()=>{stamp++;pin?.remove();pin=null};

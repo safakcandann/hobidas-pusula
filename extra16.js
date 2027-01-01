@@ -47,7 +47,7 @@ if(home){
  const pref=make(card,'details');make(pref,'summary','Görünüm ve bildirimler');
  const modes=make(pref,'div');modes.className='actions16';
  btn(modes,'Sade / detaylı',function(){const val=!read('detail16',false);write('detail16',val);this.textContent=val?'Detaylı':'Sade';document.querySelectorAll('#fit995 .more15').forEach(d=>d.open=val)});
- btn(modes,'Gece / gündüz',()=>{const dark=document.documentElement.classList.toggle('night999');localStorage.setItem('hp999theme',dark?'dark':'light')});
+ btn(modes,'Gece / gündüz',()=>window.hpToggleTheme23());
  btn(pref,'Bildirim durumunu göster',async()=>{const result=make(pref,'p');try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager?.getSubscription();result.textContent=Notification.permission==='granted'&&sub?'Cihaz aboneliği açık. Teslimat doğrulanmadı.':'Ayarlar’dan bildirimleri aç.'}catch{result.textContent='Cihaz aboneliğine erişilemiyor.'}});
  const offline=make(card,'p');
  function refresh(){offline.hidden=navigator.onLine;if(offline.hidden)return;offline.textContent='Çevrimdışı · Güncel veri yok.';

@@ -1,4 +1,15 @@
-# Hobidaş Pusula 23.0.0 · 25 Aralık 2026
+# Hobidaş Pusulam 23.1.0 · 30 Aralık 2026
+
+Web sürümü mobil Beta 3 ile aynı saatlik tahmin kartını, favori mera kısayollarını, stok filtrelerini ve ürün karşılaştırmasını kullanır.
+Telefon uygulamalarının dalı mobile-v1 olarak kaldı. PWA kimliği, yedek anahtarları, hesap servisleri ve Supabase şeması değişmedi.
+
+- Deniz kayıtları koordinat başına en yeni geçerli satırdan alınır. Tahmin saati seçimi av planını değiştirmez.
+- Günlük İngilizce ipucu yalnızca çevirisi ve dersi bulunan kayıtlardan seçilir.
+- Tarayıcı denemeleri Türkçe 390 ve İngilizce 320 piksel genişliğinde örnek hava verisiyle yapıldı. Saat değiştirme, meralar haritası, üç model karşılaştırma ve ürün seçimi geçti.
+- Önceki kayıtları korumak için tarayıcı verilerini temizleme. Uygulamayı kapatıp bağlantı varken tekrar aç.
+- Mobil imzalama, uzaktan bildirim ve gerçek cihaz testleri ayrı yürütülür. Ürün görselleri ve kaynak erişiminde önceki sınırlamalar sürer.
+
+## Hobidaş Pusula 23.0.0 · 25 Aralık 2026
 
 Son planlı web sürümü. Mobil ürün sürümü 1.0.0 olarak ayrı dalda geliştirilecek. Mevcut web oturumları ve Supabase şeması değişmez.
 
