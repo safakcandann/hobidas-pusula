@@ -1,7 +1,7 @@
 // Isolated UI checks. No credentials, network requests or actual device permissions.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true});
+ const browser=await chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'}),headless:true});
  try{
  for(const platform of fs.existsSync('mobile/bridge.js')?['android','ios']:['web']){
   const p=await browser.newPage({viewport:{width:375,height:812},serviceWorkers:'block'});
@@ -122,6 +122,9 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require
   assert.equal(await modal.locator('input[type=password]').getAttribute('autocomplete'),'new-password');
   await modal.locator('input[type=password]').fill('example-only-1234');
   await modal.locator('button[type=submit]').click();
+  assert.equal(await p.evaluate(()=>Boolean(window.mockRegister)),false);
+  await modal.locator("input[name=ageTerms]").check();
+  await modal.locator("button[type=submit]").click();
   await p.waitForFunction(()=>window.mockRegister,null,{timeout:3000});
   await modal.locator('.authModes24 button').first().click();
   await modal.locator('input[type=password]').fill('example-only-1234');

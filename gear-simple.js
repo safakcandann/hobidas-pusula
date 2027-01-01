@@ -45,6 +45,7 @@
  ]);
  const sample12=p=>p?.category==='accessory'&&!p.brand&&!p.source&&examples12.get(p.model||p.listedName);
  function photoUrl10(x){
+  if(window.HPStore?.externalProductPhotos===false)return null;
   const sample=sample12(x);
   if(sample)return 'https://upload.wikimedia.org/wikipedia/commons/'+sample[0];
   const title=productTitle(x),url=photos10[title.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[^a-z0-9]/g,'')];

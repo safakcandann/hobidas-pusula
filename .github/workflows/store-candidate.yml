@@ -1,0 +1,56 @@
+name: Store candidate
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Unused Play build number (10 or higher)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: hobidas-android-release
+jobs:
+  play:
+    if: github.ref == 'refs/heads/mobile-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: play-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci && npm test && npm run test:db
+      - run: npm ci --prefix mobile
+      - name: Verify upload certificate and sign
+        working-directory: mobile
+        env:
+          HP_BUILD: ${{ inputs.build }}
+          HP_KEYSTORE_B64: ${{ secrets.HP_KEYSTORE_B64 }}
+          HP_KEY_ALIAS: ${{ secrets.HP_KEY_ALIAS }}
+          HP_STORE_PASSWORD: ${{ secrets.HP_STORE_PASSWORD }}
+          HP_KEY_PASSWORD: ${{ secrets.HP_KEY_PASSWORD }}
+          CERT_SHA256: ${{ vars.HP_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ $HP_BUILD =~ ^[1-9][0-9]{1,8}$ ]]
+          umask 077
+          export HP_KEYSTORE="$RUNNER_TEMP/hobidas-upload.p12"
+          trap 'rm -f "$HP_KEYSTORE"' EXIT
+          printf '%s' "$HP_KEYSTORE_B64" | base64 -d > "$HP_KEYSTORE"
+          unset HP_KEYSTORE_B64
+          actual="$(keytool -exportcert -keystore "$HP_KEYSTORE" -alias "$HP_KEY_ALIAS" -storepass:env HP_STORE_PASSWORD | sha256sum | cut -d' ' -f1)"
+          [[ "$actual" == "$CERT_SHA256" ]]
+          node archive.mjs android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-${{ inputs.build }}
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7

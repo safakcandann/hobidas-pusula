@@ -44,3 +44,18 @@ html body dialog.b3dialog{background:var(--b3-surface)!important;color:var(--b3-
 #hpToday .style222 .rail222 button:last-child{border-color:transparent}
 html.night999 .b3dialog header{background:var(--surface10)!important;color:#fff!important}
 .b3dialog .b3product .b3button{width:100%}
+
+.pub-dialog label.hp-store-agreement{display:block;line-height:1.55;margin:12px 0;font-size:15px;color:inherit}
+.pub-dialog .hp-store-agreement input[type=checkbox]{display:inline-block;width:22px;height:22px;min-height:0;vertical-align:middle;accent-color:#007662}
+.hp-store-agreement a,.tools999 a{color:inherit;text-decoration:underline}
+.hp61-result details{padding:10px 0}.hp61-result summary{cursor:pointer;font-weight:600}
+html.night999 body #v4module :is(.hp6-guide-card,.v4hero,.hp91-empty,.hp91-qty,.v4badge,.hp6-source,.hp6-guide-card div,.hp6-guide-card aside){
+ background:#192e3a!important;color:#f2fbff!important;border-color:#39515b!important
+}
+html.night999 body #v4module :is(.hp6-guide-card,.v4hero) :is(small,p,b,h2,span,strong,a){
+ color:#e0f1f4!important
+}
+html.night999 body #v4module :is(.hp6-guide-card,.v4hero) :is(small,span,p){
+ background-color:transparent!important
+}
+html.night999 body #v4module :is(.hp91-qty,.v4badge){background:#154341!important;color:#abfae7!important}

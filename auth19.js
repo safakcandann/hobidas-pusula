@@ -80,12 +80,15 @@ async function panel(root,db,owner){
   }
   const external=await providers();if(!host.isConnected)return;
   const buttons=[];
+  const agreement=owner?null:window.HPStore.agreement();
+  if(agreement)host.append(agreement);
   for(const [provider,name] of Object.entries(names)){
    if(linked.has(provider)){add('small',name+t(' bağlı',' linked'));continue}
    if(external[provider]!==true)continue;
    const b=add('button',owner?name+t(' bağla',' · Link'):en?'Continue with '+name:name+' ile devam et');
    b.type='button';b.className=provider+'19';buttons.push(b);
    b.onclick=async()=>{
+    if(agreement&&!agreement.querySelector('input').reportValidity())return;
     buttons.forEach(n=>n.disabled=true);
     try{await start(db,owner,provider,host)}
     catch(e){clear();note.textContent=message(e)}
@@ -149,7 +152,7 @@ function settings(after,db){
    }
    await panel(content,db,current.user.id);
    const note=document.createElement('p');
-   note.textContent=t('Özel kayıtlar için Hesap yedeğini ayrıca kontrol et. Hesap silme parola ister. Parolan yoksa giriş ekranındaki Parolamı unuttum seçeneğini kullan.','Check your account backup separately. Deletion requires a password. If needed, use Forgot password on the sign-in screen.');
+   note.textContent=t('Hesabı silmeden önce kişisel yedeğini kontrol et.','Check your device backup before deleting your account.');
    content.append(note)
   }catch{content.textContent=t('Oturum doğrulanamadı.','Session unavailable.')}
  };
